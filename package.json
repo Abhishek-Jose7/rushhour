@@ -8,7 +8,7 @@
     "build": "node scripts/build.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "scan:coverage": "node skill/rushhour/scripts/dist/rushhour.js scan --coverage"
+    "scan:coverage": "node skills/rushhour/scripts/dist/rushhour.js scan --coverage"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

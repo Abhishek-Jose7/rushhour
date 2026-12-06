@@ -8,7 +8,7 @@ async function main(): Promise<void> {
   const seed = await readFile(resolve(root, "docs/catalog-seed.md"), "utf8");
   const parsed = parseCatalogSeed(seed);
   await writeFile(resolve(root, "src/catalog/seed.generated.ts"), renderGeneratedCatalog(parsed), "utf8");
-  const recipeDir = resolve(root, "skill/rushhour/references/rules");
+  const recipeDir = resolve(root, "skills/rushhour/references/rules");
   await mkdir(recipeDir, { recursive: true });
   for (const family of parsed.families.filter((entry) => entry.status === "D2")) {
     const recipePath = resolve(recipeDir, `${family.name}.md`);

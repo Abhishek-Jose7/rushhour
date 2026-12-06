@@ -16,7 +16,7 @@ describe("D2 catalog placeholders", () => {
       expect(rule?.planned, family).toBe(true);
       expect(rule?.confidence, family).toBe("low");
       expect(rule?.detect({} as never), family).toEqual([]);
-      const recipePath = `skill/rushhour/references/rules/${family}.md`;
+      const recipePath = `skills/rushhour/references/rules/${family}.md`;
       expect(existsSync(recipePath), family).toBe(true);
       expect(readFileSync(recipePath, "utf8"), family).toContain("UNVERIFIED");
     }

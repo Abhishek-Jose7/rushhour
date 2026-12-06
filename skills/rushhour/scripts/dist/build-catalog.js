@@ -72,7 +72,7 @@ async function main() {
   const seed = await (0, import_promises.readFile)((0, import_node_path.resolve)(root, "docs/catalog-seed.md"), "utf8");
   const parsed = parseCatalogSeed(seed);
   await (0, import_promises.writeFile)((0, import_node_path.resolve)(root, "src/catalog/seed.generated.ts"), renderGeneratedCatalog(parsed), "utf8");
-  const recipeDir = (0, import_node_path.resolve)(root, "skill/rushhour/references/rules");
+  const recipeDir = (0, import_node_path.resolve)(root, "skills/rushhour/references/rules");
   await (0, import_promises.mkdir)(recipeDir, { recursive: true });
   for (const family of parsed.families.filter((entry) => entry.status === "D2")) {
     const recipePath = (0, import_node_path.resolve)(recipeDir, `${family.name}.md`);

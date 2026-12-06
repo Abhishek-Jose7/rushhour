@@ -3,7 +3,7 @@
 ## 2026-12-06 — Initial implementation
 
 - Keep the single rename point in `src/product.ts` as `PRODUCT_NAME`; scripts derive their user-facing label and local state directory from it.
-- Keep the skill framework-neutral. `skill/rushhour/SKILL.md` is the install entry point and documents equivalent invocation for Codex, Claude Code, and Cursor.
+- Keep the skill framework-neutral. `skills/rushhour/SKILL.md` is the install entry point and documents equivalent invocation for Codex, Claude Code, and Cursor.
 - Treat missing scale configuration as unknown. Scale-gated catalog items stay `not yet` until `.rushhour/config.json` provides a target; the tool will not invent expected user or RPS figures.
 - Make `scan` and `audit` read-only. `report` and `recheck` are the explicit commands that write `.rushhour/` state and report files.
 - Bundle TypeScript, ts-morph, and the scanner with esbuild so installed users only need Node 20+ and the repository being scanned.
