@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title desc">
+  <title id="title">rushhour logo</title>
+  <desc id="desc">A road-shaped letter R with a signal-orange arrow moving forward.</desc>
+  <rect x="4" y="4" width="88" height="88" rx="24" fill="#111827"/>
+  <path d="M30 68V27h19c10 0 16 6 16 15S59 57 49 57H30l24 13" fill="none" stroke="#F8FAFC" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M51 68h16m-7-7 7 7-7 7" fill="none" stroke="#FF845B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
+  <title id="title">The rushhour workflow</title>
+  <desc id="desc">Open an app repository, scan and prioritize findings, fix one safe issue at a time, then recheck and report.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0 0 8 4 0 8" fill="none" stroke="#F47B55" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="320" rx="26" fill="#F3F6FA"/>
+  <text x="48" y="46" fill="#67758A" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="2.2">THE RUSHHOUR LOOP</text>
+  <text x="48" y="76" fill="#111827" font-family="Segoe UI,Arial,sans-serif" font-size="22" font-weight="700">From first scan to a reviewable fix</text>
+
+  <path d="M293 191h27m253 0h27m253 0h27" fill="none" stroke="#F47B55" stroke-width="2" marker-end="url(#arrow)"/>
+  <circle cx="306" cy="191" r="3" fill="#F47B55"/>
+  <circle cx="586" cy="191" r="3" fill="#F47B55"/>
+  <circle cx="866" cy="191" r="3" fill="#F47B55"/>
+
+  <g font-family="Segoe UI,Arial,sans-serif">
+    <g transform="translate(38 106)">
+      <rect width="255" height="166" rx="18" fill="#FFFFFF" stroke="#DEE5EE"/>
+      <rect x="18" y="18" width="38" height="38" rx="11" fill="#EAF5F4"/>
+      <path d="M27 31h8l4 4h9v12H27zM27 31v-3h9l3 3" fill="none" stroke="#188B83" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="222" y="42" text-anchor="end" fill="#A1AAB7" font-size="12" font-weight="700" letter-spacing="1">01</text>
+      <text x="18" y="88" fill="#111827" font-size="16" font-weight="700" letter-spacing=".3">OPEN THE APP</text>
+      <text x="18" y="115" fill="#5E6B80" font-size="13">Use the repository already</text>
+      <text x="18" y="135" fill="#5E6B80" font-size="13">open in your coding agent.</text>
+    </g>
+
+    <g transform="translate(318 106)">
+      <rect width="255" height="166" rx="18" fill="#FFFFFF" stroke="#DEE5EE"/>
+      <rect x="18" y="18" width="38" height="38" rx="11" fill="#FFF1E8"/>
+      <circle cx="34" cy="34" r="8" fill="none" stroke="#E6754F" stroke-width="2.2"/>
+      <path d="m40 40 7 7M30 34h8m-4-4v8" fill="none" stroke="#E6754F" stroke-width="2.2" stroke-linecap="round"/>
+      <text x="222" y="42" text-anchor="end" fill="#A1AAB7" font-size="12" font-weight="700" letter-spacing="1">02</text>
+      <text x="18" y="88" fill="#111827" font-size="15" font-weight="700" letter-spacing=".2">DETECT + PRIORITIZE</text>
+      <text x="18" y="115" fill="#5E6B80" font-size="13">Static findings, grouped by</text>
+      <text x="18" y="135" fill="#5E6B80" font-size="13">route, risk and confidence.</text>
+    </g>
+
+    <g transform="translate(598 106)">
+      <rect width="255" height="166" rx="18" fill="#FFFFFF" stroke="#DEE5EE"/>
+      <rect x="18" y="18" width="38" height="38" rx="11" fill="#EEF0FB"/>
+      <path d="m27 29-5 8 5 8m17-16 5 8-5 8m-5-12-4 9" transform="translate(3 0)" fill="none" stroke="#6259B7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="222" y="42" text-anchor="end" fill="#A1AAB7" font-size="12" font-weight="700" letter-spacing="1">03</text>
+      <text x="18" y="88" fill="#111827" font-size="16" font-weight="700" letter-spacing=".3">FIX WITH CARE</text>
+      <text x="18" y="115" fill="#5E6B80" font-size="13">One minimal safe change at</text>
+      <text x="18" y="135" fill="#5E6B80" font-size="13">a time; uncertain items stay open.</text>
+    </g>
+
+    <g transform="translate(878 106)">
+      <rect width="284" height="166" rx="18" fill="#FFFFFF" stroke="#DEE5EE"/>
+      <rect x="18" y="18" width="38" height="38" rx="11" fill="#EAF5F4"/>
+      <path d="M29 27h12l5 5v17H29zM41 27v6h5m-13 4h9m-9 5h9" fill="none" stroke="#188B83" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="m35 45 2 2 4-4" fill="none" stroke="#F47B55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="250" y="42" text-anchor="end" fill="#A1AAB7" font-size="12" font-weight="700" letter-spacing="1">04</text>
+      <text x="18" y="88" fill="#111827" font-size="15" font-weight="700" letter-spacing=".2">RECHECK + REPORT</text>
+      <text x="18" y="115" fill="#5E6B80" font-size="13">Rescan the rule, then save</text>
+      <text x="18" y="135" fill="#5E6B80" font-size="13">the result to .rushhour/report.md.</text>
+    </g>
+  </g>
+</svg>

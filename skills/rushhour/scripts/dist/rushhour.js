@@ -276689,7 +276689,16 @@ function renderCoverage(items, families, scale = "unknown", supported = true, ha
     else state = family.status === "CAT" ? "reference" : "UNVERIFIED";
     states.set(state, [...states.get(state) ?? [], item.id]);
   }
-  const lines = [`Catalog coverage: ${items.length} items / ${families.length} families`, `Stack: ${supported ? "supported" : "unsupported; framework-specific checks are unverified"}`, `Status: ${Object.entries(counts).sort(([a], [b]) => a.localeCompare(b)).map(([name2, count]) => `${name2}=${count}`).join(" ")}`, `Class: ${Object.entries(classCounts).sort(([a], [b]) => a.localeCompare(b)).map(([name2, count]) => `${name2}=${count}`).join(" ")}`];
+  const implementedCatalogFamilies = families.filter((family) => implemented2.has(family.name));
+  const implementedD1 = implementedCatalogFamilies.filter((family) => family.status === "D1").length;
+  const implementedD2 = implementedCatalogFamilies.filter((family) => family.status === "D2").length;
+  const lines = [
+    `Catalog coverage: ${items.length} items / ${families.length} families`,
+    `Stack: ${supported ? "supported" : "unsupported; framework-specific checks are unverified"}`,
+    `Implemented detectors: ${implementedCatalogFamilies.length} families (${implementedD1} D1, ${implementedD2} D2)`,
+    `Status: ${Object.entries(counts).sort(([a], [b]) => a.localeCompare(b)).map(([name2, count]) => `${name2}=${count}`).join(" ")}`,
+    `Class: ${Object.entries(classCounts).sort(([a], [b]) => a.localeCompare(b)).map(([name2, count]) => `${name2}=${count}`).join(" ")}`
+  ];
   for (const [state, ids] of [...states.entries()].sort(([a], [b]) => a.localeCompare(b))) lines.push(`${state}: ${ranges(ids)}`);
   return lines.join("\n");
 }
