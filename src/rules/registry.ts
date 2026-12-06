@@ -1,7 +1,9 @@
 import type { Family } from "../catalog/types.js";
+import { FAMILIES } from "../catalog/seed.generated.js";
 import { nPlusOneRule, missingTimeoutRule } from "./d1/m1.js";
 import { m2Rules } from "./d1/m2.js";
 import { budgetsAndCiRule } from "./d1/m4.js";
+import { d2Stubs, implementedD2Rules } from "./d2/stubs.js";
 import type { RuleContext, RuleDefinition, ScaleContext } from "./types.js";
 import type { Finding } from "./types.js";
 
@@ -10,16 +12,20 @@ const implemented = new Map<string, RuleDefinition>([
   [missingTimeoutRule.family, missingTimeoutRule],
   [budgetsAndCiRule.family, budgetsAndCiRule],
   ...m2Rules.map((rule) => [rule.family, rule] as const),
+  ...d2Stubs.map((rule) => [rule.family, rule] as const),
+  ...implementedD2Rules.map((rule) => [rule.family, rule] as const),
 ]);
 
 export function getRule(family: string): RuleDefinition | undefined { return implemented.get(family); }
-export function implementedFamilies(): string[] { return [...implemented.keys()].sort(); }
+export function implementedFamilies(): string[] { return [...implemented.values()].filter((rule) => !rule.planned).map((rule) => rule.family).sort(); }
+export function implementedD1Families(): string[] { return [...implemented.values()].filter((rule) => !rule.planned && FAMILIES.some((family) => family.name === rule.family && family.status === "D1")).map((rule) => rule.family).sort(); }
+export function plannedFamilies(): string[] { return [...implemented.values()].filter((rule) => rule.planned).map((rule) => rule.family).sort(); }
 
 export function runRules(families: Family[], ctx: RuleContext, scale: ScaleContext = { expectedUsers: null, targetRps: null }): Finding[] {
   const findings: Finding[] = [];
   for (const family of families) {
     const rule = implemented.get(family.name);
-    if (!rule || !rule.appliesWhen(ctx.stack, scale)) continue;
+    if (!rule || rule.planned || !rule.appliesWhen(ctx.stack, scale)) continue;
     findings.push(...rule.detect(ctx));
   }
   const routePriority = new Map(ctx.routes.map((route) => [route.route, route.priority]));

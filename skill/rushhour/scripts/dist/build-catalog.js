@@ -2,6 +2,7 @@
 
 // src/catalog/build-catalog.ts
 var import_promises = require("node:fs/promises");
+var import_node_fs = require("node:fs");
 var import_node_path = require("node:path");
 
 // src/catalog/parse-seed.ts
@@ -71,6 +72,21 @@ async function main() {
   const seed = await (0, import_promises.readFile)((0, import_node_path.resolve)(root, "docs/catalog-seed.md"), "utf8");
   const parsed = parseCatalogSeed(seed);
   await (0, import_promises.writeFile)((0, import_node_path.resolve)(root, "src/catalog/seed.generated.ts"), renderGeneratedCatalog(parsed), "utf8");
+  const recipeDir = (0, import_node_path.resolve)(root, "skill/rushhour/references/rules");
+  await (0, import_promises.mkdir)(recipeDir, { recursive: true });
+  for (const family of parsed.families.filter((entry) => entry.status === "D2")) {
+    const recipePath = (0, import_node_path.resolve)(recipeDir, `${family.name}.md`);
+    if ((0, import_node_fs.existsSync)(recipePath)) continue;
+    const recipe = `# ${family.name}
+
+Status: planned. This family remains UNVERIFIED until its detector is implemented and reviewed.
+
+Catalog scope: ${family.description}
+
+Do not infer a pass or recommend a change from this placeholder.
+`;
+    await (0, import_promises.writeFile)(recipePath, recipe, "utf8");
+  }
   process.stdout.write(`Generated catalog: ${parsed.items.length} items, ${parsed.families.length} families
 `);
 }

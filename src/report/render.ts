@@ -2,6 +2,7 @@ import type { Finding } from "../rules/types.js";
 import type { CatalogItem, Family } from "../catalog/types.js";
 import type { Snapshot, SnapshotDiff, ToolConfig, Waiver } from "../state/state.js";
 import { PRODUCT_NAME } from "../product.js";
+import { plannedFamilies } from "../rules/registry.js";
 
 export type Diff = SnapshotDiff;
 
@@ -45,7 +46,8 @@ export function renderReport(snapshot: Snapshot, families: Family[], items: Cata
   const expiredWaivers = waivers.filter((waiver) => !activeWaivers.includes(waiver));
   const isWaived = (finding: Finding) => activeWaivers.some((waiver) => waiver.family === finding.family && (!waiver.route || waiver.route === finding.route));
   for (const finding of snapshot.findings) if (!isWaived(finding)) byRoute.set(finding.route, [...(byRoute.get(finding.route) ?? []), finding]);
-  const planned = families.filter((family) => family.status === "D2");
+  const plannedSet = new Set(plannedFamilies());
+  const planned = families.filter((family) => family.status === "D2" && plannedSet.has(family.name));
   const scaleGated = families.filter((family) => family.itemClass === "scale-gated");
   const measure = families.filter((family) => family.itemClass === "measure-only");
   const manual = families.filter((family) => family.itemClass === "manual");
@@ -81,6 +83,7 @@ export function renderReport(snapshot: Snapshot, families: Family[], items: Cata
   lines.push("", "## Coverage", `- Catalog: ${items.length}/${items.length} items across ${families.length} families.`, `- D1 implemented: ${families.filter((family) => family.status === "D1").length} families in the full registry; findings listed above are static only.`, `- Routes inventoried: ${snapshot.routes.length}.`);
   lines.push(`- Security pack: ${items.filter((item) => item.itemClass === "security-pack").length} catalog entries, not audited.`);
   lines.push(`- Not-a-check items: ${items.filter((item) => item.itemClass === "not-a-check").length}; never scored.`);
+  lines.push(`- D2 static detectors: ${families.filter((family) => family.status === "D2" && !plannedSet.has(family.name)).length} implemented; ${planned.length} remain unverified.`);
   if (diff.regressions.length) lines.push(`- Regressions: ${diff.regressions.length} new finding(s).`);
   if (diff.stale.length) lines.push(`- Stale evidence: ${diff.stale.length} finding(s) reference files changed since the previous snapshot.`);
   lines.push("");

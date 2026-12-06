@@ -42,6 +42,7 @@ export interface RuleContext {
 export interface RuleDefinition {
   family: string;
   tier: 1 | 2 | 3;
+  planned?: boolean;
   minEvidence: EvidenceLevel;
   confidence: Confidence;
   appliesWhen: (stack: AppStack, scale: ScaleContext) => boolean;

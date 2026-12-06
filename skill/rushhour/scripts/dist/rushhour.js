@@ -189,7 +189,7 @@ var require_typescript = __commonJS({
         SymbolDisplayPartKind: () => SymbolDisplayPartKind,
         SymbolFlags: () => SymbolFlags,
         SymbolFormatFlags: () => SymbolFormatFlags,
-        SyntaxKind: () => SyntaxKind5,
+        SyntaxKind: () => SyntaxKind6,
         Ternary: () => Ternary,
         ThrottledCancellationToken: () => ThrottledCancellationToken,
         TokenClass: () => TokenClass,
@@ -4069,7 +4069,7 @@ Node ${formatSyntaxKind(node.kind)} was unexpected.`,
         function formatSyntaxKind(kind) {
           return formatEnum(
             kind,
-            SyntaxKind5,
+            SyntaxKind6,
             /*isFlags*/
             false
           );
@@ -5517,7 +5517,7 @@ ${lanes.join("\n")}
       })(tracingEnabled || (tracingEnabled = {}));
       var startTracing = tracingEnabled.startTracing;
       var dumpTracingLegend = tracingEnabled.dumpLegend;
-      var SyntaxKind5 = /* @__PURE__ */ ((SyntaxKind52) => {
+      var SyntaxKind6 = /* @__PURE__ */ ((SyntaxKind52) => {
         SyntaxKind52[SyntaxKind52["Unknown"] = 0] = "Unknown";
         SyntaxKind52[SyntaxKind52["EndOfFileToken"] = 1] = "EndOfFileToken";
         SyntaxKind52[SyntaxKind52["SingleLineCommentTrivia"] = 2] = "SingleLineCommentTrivia";
@@ -6022,7 +6022,7 @@ ${lanes.join("\n")}
           /* OfKeyword */
         ] = "LastContextualKeyword";
         return SyntaxKind52;
-      })(SyntaxKind5 || {});
+      })(SyntaxKind6 || {});
       var NodeFlags = /* @__PURE__ */ ((NodeFlags3) => {
         NodeFlags3[NodeFlags3["None"] = 0] = "None";
         NodeFlags3[NodeFlags3["Let"] = 1] = "Let";
@@ -9325,11 +9325,11 @@ ${lanes.join("\n")}
           return toComponents;
         }
         const components = toComponents.slice(start);
-        const relative6 = [];
+        const relative7 = [];
         for (; start < fromComponents.length; start++) {
-          relative6.push("..");
+          relative7.push("..");
         }
-        return ["", ...relative6, ...components];
+        return ["", ...relative7, ...components];
       }
       function getRelativePathFromDirectory(fromDirectory, to, getCanonicalFileNameOrIgnoreCase) {
         Debug.assert(getRootLength(fromDirectory) > 0 === getRootLength(to) > 0, "Paths must either both be absolute or both be relative");
@@ -47545,11 +47545,11 @@ ${lanes.join("\n")}
             if (i < rootLength) {
               return void 0;
             }
-            const sep6 = directory.lastIndexOf(directorySeparator, i - 1);
-            if (sep6 === -1) {
+            const sep7 = directory.lastIndexOf(directorySeparator, i - 1);
+            if (sep7 === -1) {
               return void 0;
             }
-            return directory.substr(0, Math.max(sep6, rootLength));
+            return directory.substr(0, Math.max(sep7, rootLength));
           }
         }
       }
@@ -53432,9 +53432,9 @@ ${lanes.join("\n")}
               if (!startsWithDirectory(target, realPathDirectory, getCanonicalFileName)) {
                 return;
               }
-              const relative6 = getRelativePathFromDirectory(realPathDirectory, target, getCanonicalFileName);
+              const relative7 = getRelativePathFromDirectory(realPathDirectory, target, getCanonicalFileName);
               for (const symlinkDirectory of symlinkDirectories) {
-                const option = resolvePath(symlinkDirectory, relative6);
+                const option = resolvePath(symlinkDirectory, relative7);
                 const result2 = cb(option, target === referenceRedirect);
                 shouldFilterIgnoredPaths = true;
                 if (result2) return result2;
@@ -194070,7 +194070,7 @@ ${options.prefix}` : "\n" : options.prefix
         SymbolDisplayPartKind: () => SymbolDisplayPartKind,
         SymbolFlags: () => SymbolFlags,
         SymbolFormatFlags: () => SymbolFormatFlags,
-        SyntaxKind: () => SyntaxKind5,
+        SyntaxKind: () => SyntaxKind6,
         Ternary: () => Ternary,
         ThrottledCancellationToken: () => ThrottledCancellationToken,
         TokenClass: () => TokenClass,
@@ -214617,15 +214617,15 @@ var require_pattern = __commonJS({
     exports2.removeDuplicateSlashes = removeDuplicateSlashes;
     function partitionAbsoluteAndRelative(patterns) {
       const absolute = [];
-      const relative6 = [];
+      const relative7 = [];
       for (const pattern of patterns) {
         if (isAbsolute(pattern)) {
           absolute.push(pattern);
         } else {
-          relative6.push(pattern);
+          relative7.push(pattern);
         }
       }
-      return [absolute, relative6];
+      return [absolute, relative7];
     }
     exports2.partitionAbsoluteAndRelative = partitionAbsoluteAndRelative;
     function isAbsolute(pattern) {
@@ -217007,7 +217007,7 @@ var require_path_browserify = __commonJS({
       }
       return res;
     }
-    function _format(sep6, pathObject) {
+    function _format(sep7, pathObject) {
       var dir = pathObject.dir || pathObject.root;
       var base = pathObject.base || (pathObject.name || "") + (pathObject.ext || "");
       if (!dir) {
@@ -217016,7 +217016,7 @@ var require_path_browserify = __commonJS({
       if (dir === pathObject.root) {
         return dir + base;
       }
-      return dir + sep6 + base;
+      return dir + sep7 + base;
     }
     var posix = {
       // path.resolve([from ...], to)
@@ -217067,7 +217067,7 @@ var require_path_browserify = __commonJS({
         assertPath(path);
         return path.length > 0 && path.charCodeAt(0) === 47;
       },
-      join: function join6() {
+      join: function join7() {
         if (arguments.length === 0)
           return ".";
         var joined;
@@ -217085,7 +217085,7 @@ var require_path_browserify = __commonJS({
           return ".";
         return posix.normalize(joined);
       },
-      relative: function relative6(from, to) {
+      relative: function relative7(from, to) {
         assertPath(from);
         assertPath(to);
         if (from === to) return "";
@@ -272431,8 +272431,8 @@ Node text: ${this.#forgottenText}`;
 
 // src/cli.ts
 var import_promises2 = require("node:fs/promises");
-var import_node_fs6 = require("node:fs");
-var import_node_path9 = require("node:path");
+var import_node_fs7 = require("node:fs");
+var import_node_path11 = require("node:path");
 
 // src/catalog/seed.generated.ts
 var FAMILIES = [
@@ -276544,21 +276544,111 @@ var budgetsAndCiRule = {
   }
 };
 
+// src/rules/d2/health-checks.ts
+var import_ts_morph6 = __toESM(require_ts_morph(), 1);
+var import_node_path8 = require("node:path");
+var healthChecksRule = {
+  family: "health-checks",
+  tier: 1,
+  minEvidence: "static",
+  confidence: "high",
+  appliesWhen: (stack) => stack.supported,
+  whyItHurts: "Database and upstream calls in health probes add load to the dependency being checked and can slow orchestration decisions.",
+  fixRecipe: "references/rules/health-checks.md",
+  detect(ctx) {
+    const findings = [];
+    for (const route of ctx.routes.filter((entry) => entry.kind === "api" && /(?:health|healthz|ready|readiness|live|liveness)/i.test(entry.route))) {
+      const file = ctx.sourceFiles.find((sourceFile) => (0, import_node_path8.relative)(ctx.root, sourceFile.getFilePath()).split(import_node_path8.sep).join("/") === route.file);
+      if (!file) continue;
+      const call = file.getDescendantsOfKind(import_ts_morph6.SyntaxKind.CallExpression).find((node) => {
+        const name2 = node.getExpression().getText().split(".").pop() ?? "";
+        return /^(findMany|findFirst|findUnique|query|execute|select|\$queryRaw|\$executeRaw)$/.test(name2) || node.getExpression().getText() === "fetch";
+      });
+      if (call) findings.push(finding(ctx, this, call, "Health/readiness probe performs a database or upstream request."));
+    }
+    return findings;
+  }
+};
+
+// src/rules/d2/dockerfile-quality.ts
+var import_node_fs5 = require("node:fs");
+var import_node_path9 = require("node:path");
+var dockerfileQualityRule = {
+  family: "dockerfile-quality",
+  tier: 2,
+  minEvidence: "config",
+  confidence: "medium",
+  appliesWhen: (stack) => stack.deploy.includes("Dockerfile"),
+  whyItHurts: "Development dependencies in the runtime image increase image size and can slow cold starts and deployments.",
+  fixRecipe: "references/rules/dockerfile-quality.md",
+  detect(ctx) {
+    const dockerfile = (0, import_node_path9.join)(ctx.root, "Dockerfile");
+    const packageFile = (0, import_node_path9.join)(ctx.root, "package.json");
+    if (!(0, import_node_fs5.existsSync)(dockerfile) || !(0, import_node_fs5.existsSync)(packageFile)) return [];
+    let hasDevDependencies = false;
+    try {
+      const packageJson = JSON.parse((0, import_node_fs5.readFileSync)(packageFile, "utf8"));
+      hasDevDependencies = Object.keys(packageJson.devDependencies ?? {}).length > 0;
+    } catch {
+      return [];
+    }
+    if (!hasDevDependencies) return [];
+    const text = (0, import_node_fs5.readFileSync)(dockerfile, "utf8");
+    const lines = text.split(/\r?\n/);
+    const finalFrom = lines.reduce((last, line, index) => /^\s*FROM\b/i.test(line) ? index : last, -1);
+    if (finalFrom < 0) return [];
+    const stage = lines.slice(finalFrom);
+    const installIndex = stage.findIndex((line) => /^\s*RUN\s+npm\s+(?:install|ci)\b/i.test(line));
+    const copyModulesIndex = stage.findIndex((line) => /^\s*COPY\s+--from=.+node_modules/i.test(line));
+    const runtime = stage.some((line) => /^\s*(?:CMD|ENTRYPOINT)\b/i.test(line));
+    const productionInstall = stage.some((line) => /npm\s+(?:install|ci)\b[^\r\n]*(?:--omit=dev|--production)/i.test(line));
+    const productionEnvIndex = stage.findIndex((line) => /^\s*ENV\s+NODE_ENV\s*=\s*production\b/i.test(line));
+    const prune = stage.some((line) => /npm\s+prune\s+--omit=dev/i.test(line));
+    const usesNodeInstall = installIndex >= 0 || copyModulesIndex >= 0;
+    const envBeforeInstall = installIndex >= 0 && productionEnvIndex >= 0 && productionEnvIndex < installIndex;
+    const evidenceIndex = installIndex >= 0 ? installIndex : copyModulesIndex;
+    if (runtime && usesNodeInstall && !productionInstall && !envBeforeInstall && !prune) {
+      return [findingAtFile(ctx, this, dockerfile, finalFrom + evidenceIndex + 1, "Runtime image includes development dependencies without a visible production-only install or prune.", "config")];
+    }
+    return [];
+  }
+};
+
+// src/rules/d2/stubs.ts
+var implementedD2Rules = [healthChecksRule, dockerfileQualityRule];
+var implementedNames = new Set(implementedD2Rules.map((rule) => rule.family));
+var d2Stubs = FAMILIES.filter((family) => family.status === "D2" && !implementedNames.has(family.name)).map((family) => ({
+  family: family.name,
+  tier: family.itemClass === "config" ? 1 : 2,
+  planned: true,
+  minEvidence: family.itemClass === "config" ? "config" : "static",
+  confidence: "low",
+  appliesWhen: () => true,
+  detect: () => [],
+  whyItHurts: family.description,
+  fixRecipe: `references/rules/${family.name}.md`
+}));
+
 // src/rules/registry.ts
 var implemented = new Map([
   [nPlusOneRule.family, nPlusOneRule],
   [missingTimeoutRule.family, missingTimeoutRule],
   [budgetsAndCiRule.family, budgetsAndCiRule],
-  ...m2Rules.map((rule) => [rule.family, rule])
+  ...m2Rules.map((rule) => [rule.family, rule]),
+  ...d2Stubs.map((rule) => [rule.family, rule]),
+  ...implementedD2Rules.map((rule) => [rule.family, rule])
 ]);
 function implementedFamilies() {
-  return [...implemented.keys()].sort();
+  return [...implemented.values()].filter((rule) => !rule.planned).map((rule) => rule.family).sort();
+}
+function plannedFamilies() {
+  return [...implemented.values()].filter((rule) => rule.planned).map((rule) => rule.family).sort();
 }
 function runRules(families, ctx, scale = { expectedUsers: null, targetRps: null }) {
   const findings = [];
   for (const family of families) {
     const rule = implemented.get(family.name);
-    if (!rule || !rule.appliesWhen(ctx.stack, scale)) continue;
+    if (!rule || rule.planned || !rule.appliesWhen(ctx.stack, scale)) continue;
     findings.push(...rule.detect(ctx));
   }
   const routePriority = new Map(ctx.routes.map((route) => [route.route, route.priority]));
@@ -276577,6 +276667,7 @@ function ranges(ids) {
 }
 function renderCoverage(items, families, scale = "unknown", supported = true, hasBudgets = true) {
   const implemented2 = new Set(implementedFamilies());
+  const planned = new Set(plannedFamilies());
   const counts = {};
   const classCounts = {};
   for (const item of items) {
@@ -276588,7 +276679,7 @@ function renderCoverage(items, families, scale = "unknown", supported = true, ha
     const family = families.find((entry) => entry.name === item.family);
     let state;
     if (item.status === "D1") state = !supported ? "UNVERIFIED (unsupported stack)" : item.family === "budgets-and-ci" && !hasBudgets ? "UNVERIFIED (no static budgets configured)" : implemented2.has(item.family) ? "checked statically" : "UNVERIFIED (D1 pending)";
-    else if (item.status === "D2") state = "UNVERIFIED (planned)";
+    else if (item.status === "D2") state = planned.has(item.family) ? "UNVERIFIED (planned)" : "checked statically";
     else if (item.itemClass === "scale-gated") state = scale === "above" ? "advisory (scale gate met)" : scale === "below" ? "not yet (below scale gate)" : "not yet (scale target unset)";
     else if (item.itemClass === "measure-only") state = "UNVERIFIED (measure scripts)";
     else if (item.itemClass === "reference" || item.itemClass === "advisory") state = "reference";
@@ -276640,7 +276731,8 @@ function renderReport(snapshot, families, items, diff, scale = "unknown", waiver
   const expiredWaivers = waivers.filter((waiver) => !activeWaivers.includes(waiver));
   const isWaived = (finding2) => activeWaivers.some((waiver) => waiver.family === finding2.family && (!waiver.route || waiver.route === finding2.route));
   for (const finding2 of snapshot.findings) if (!isWaived(finding2)) byRoute2.set(finding2.route, [...byRoute2.get(finding2.route) ?? [], finding2]);
-  const planned = families.filter((family) => family.status === "D2");
+  const plannedSet = new Set(plannedFamilies());
+  const planned = families.filter((family) => family.status === "D2" && plannedSet.has(family.name));
   const scaleGated = families.filter((family) => family.itemClass === "scale-gated");
   const measure = families.filter((family) => family.itemClass === "measure-only");
   const manual = families.filter((family) => family.itemClass === "manual");
@@ -276676,6 +276768,7 @@ function renderReport(snapshot, families, items, diff, scale = "unknown", waiver
   lines.push("", "## Coverage", `- Catalog: ${items.length}/${items.length} items across ${families.length} families.`, `- D1 implemented: ${families.filter((family) => family.status === "D1").length} families in the full registry; findings listed above are static only.`, `- Routes inventoried: ${snapshot.routes.length}.`);
   lines.push(`- Security pack: ${items.filter((item) => item.itemClass === "security-pack").length} catalog entries, not audited.`);
   lines.push(`- Not-a-check items: ${items.filter((item) => item.itemClass === "not-a-check").length}; never scored.`);
+  lines.push(`- D2 static detectors: ${families.filter((family) => family.status === "D2" && !plannedSet.has(family.name)).length} implemented; ${planned.length} remain unverified.`);
   if (diff.regressions.length) lines.push(`- Regressions: ${diff.regressions.length} new finding(s).`);
   if (diff.stale.length) lines.push(`- Stale evidence: ${diff.stale.length} finding(s) reference files changed since the previous snapshot.`);
   lines.push("");
@@ -276684,8 +276777,8 @@ function renderReport(snapshot, families, items, diff, scale = "unknown", waiver
 
 // src/state/state.ts
 var import_promises = require("node:fs/promises");
-var import_node_fs5 = require("node:fs");
-var import_node_path8 = require("node:path");
+var import_node_fs6 = require("node:fs");
+var import_node_path10 = require("node:path");
 async function readJson(path, fallback) {
   try {
     return JSON.parse(await (0, import_promises.readFile)(path, "utf8"));
@@ -276694,17 +276787,17 @@ async function readJson(path, fallback) {
   }
 }
 async function initializeState(root) {
-  const stateDir = (0, import_node_path8.join)(root, `.${PRODUCT_NAME}`);
+  const stateDir = (0, import_node_path10.join)(root, `.${PRODUCT_NAME}`);
   await (0, import_promises.mkdir)(stateDir, { recursive: true });
-  const configPath = (0, import_node_path8.join)(stateDir, "config.json");
-  const budgetsPath = (0, import_node_path8.join)(stateDir, "budgets.json");
-  const waiversPath = (0, import_node_path8.join)(stateDir, "waivers.json");
-  if (!(0, import_node_fs5.existsSync)(configPath)) await (0, import_promises.writeFile)(configPath, JSON.stringify({ expectedUsers: null, targetRps: null, scaleNotes: "Set expected users and target RPS before scale-gated advice is enabled.", scaleGate: { expectedUsers: 1e4, targetRps: 100 } }, null, 2) + "\n");
-  if (!(0, import_node_fs5.existsSync)(budgetsPath)) await (0, import_promises.writeFile)(budgetsPath, JSON.stringify({ defaults: { maxDbCalls: 5, maxOutboundFetches: 5, maxSequentialAwaits: 3, maxClientComponents: 2, maxHeavyImports: 0 }, routes: {} }, null, 2) + "\n");
-  if (!(0, import_node_fs5.existsSync)(waiversPath)) await (0, import_promises.writeFile)(waiversPath, "[]\n");
+  const configPath = (0, import_node_path10.join)(stateDir, "config.json");
+  const budgetsPath = (0, import_node_path10.join)(stateDir, "budgets.json");
+  const waiversPath = (0, import_node_path10.join)(stateDir, "waivers.json");
+  if (!(0, import_node_fs6.existsSync)(configPath)) await (0, import_promises.writeFile)(configPath, JSON.stringify({ expectedUsers: null, targetRps: null, scaleNotes: "Set expected users and target RPS before scale-gated advice is enabled.", scaleGate: { expectedUsers: 1e4, targetRps: 100 } }, null, 2) + "\n");
+  if (!(0, import_node_fs6.existsSync)(budgetsPath)) await (0, import_promises.writeFile)(budgetsPath, JSON.stringify({ defaults: { maxDbCalls: 5, maxOutboundFetches: 5, maxSequentialAwaits: 3, maxClientComponents: 2, maxHeavyImports: 0 }, routes: {} }, null, 2) + "\n");
+  if (!(0, import_node_fs6.existsSync)(waiversPath)) await (0, import_promises.writeFile)(waiversPath, "[]\n");
 }
 async function readSnapshot(root) {
-  return readJson((0, import_node_path8.join)(root, `.${PRODUCT_NAME}`, "state.json"), null);
+  return readJson((0, import_node_path10.join)(root, `.${PRODUCT_NAME}`, "state.json"), null);
 }
 async function writeSnapshot(root, snapshot) {
   await initializeState(root);
@@ -276713,7 +276806,7 @@ async function writeSnapshot(root, snapshot) {
     findings: [...snapshot.findings].sort((a, b) => a.route.localeCompare(b.route) || a.ruleId.localeCompare(b.ruleId) || a.evidence.file.localeCompare(b.evidence.file) || a.evidence.line - b.evidence.line),
     fileHashes: Object.fromEntries(Object.entries(snapshot.fileHashes).sort(([a], [b]) => a.localeCompare(b)))
   };
-  await (0, import_promises.writeFile)((0, import_node_path8.join)(root, `.${PRODUCT_NAME}`, "state.json"), JSON.stringify(stable, null, 2) + "\n", "utf8");
+  await (0, import_promises.writeFile)((0, import_node_path10.join)(root, `.${PRODUCT_NAME}`, "state.json"), JSON.stringify(stable, null, 2) + "\n", "utf8");
 }
 
 // src/cli.ts
@@ -276727,7 +276820,7 @@ function redact(value2) {
 }
 async function makeSnapshot(root) {
   const result = detect(root);
-  const config = await readJson((0, import_node_path9.join)(root, `.${PRODUCT_NAME}`, "config.json"), null);
+  const config = await readJson((0, import_node_path11.join)(root, `.${PRODUCT_NAME}`, "config.json"), null);
   const findings = result.stack.supported ? runRules(FAMILIES, {
     root: result.root,
     stack: result.stack,
@@ -276738,13 +276831,13 @@ async function makeSnapshot(root) {
   }, { expectedUsers: config?.expectedUsers ?? null, targetRps: config?.targetRps ?? null }) : [];
   const fileHashes = {};
   for (const file of result.project.sourceFiles) {
-    const rel = (0, import_node_path9.relative)(root, file.getFilePath()).split(import_node_path9.sep).join("/");
+    const rel = (0, import_node_path11.relative)(root, file.getFilePath()).split(import_node_path11.sep).join("/");
     fileHashes[rel] = (0, import_node_crypto2.createHash)("sha256").update(await (0, import_promises2.readFile)(file.getFilePath())).digest("hex");
   }
   for (const finding2 of findings) {
     if (fileHashes[finding2.evidence.file]) continue;
     try {
-      fileHashes[finding2.evidence.file] = (0, import_node_crypto2.createHash)("sha256").update(await (0, import_promises2.readFile)((0, import_node_path9.resolve)(root, finding2.evidence.file))).digest("hex");
+      fileHashes[finding2.evidence.file] = (0, import_node_crypto2.createHash)("sha256").update(await (0, import_promises2.readFile)((0, import_node_path11.resolve)(root, finding2.evidence.file))).digest("hex");
     } catch {
     }
   }
@@ -276775,11 +276868,11 @@ function snapshotSignature(snapshot) {
 async function main() {
   const args = process.argv.slice(2);
   const command = args[0] && !args[0].startsWith("-") ? args[0] : "scan";
-  const root = (0, import_node_path9.resolve)(value(args, "--root") ?? process.cwd());
+  const root = (0, import_node_path11.resolve)(value(args, "--root") ?? process.cwd());
   if (command === "coverage" || args.includes("--coverage")) {
-    const config = await readJson((0, import_node_path9.join)(root, `.${PRODUCT_NAME}`, "config.json"), null);
+    const config = await readJson((0, import_node_path11.join)(root, `.${PRODUCT_NAME}`, "config.json"), null);
     const stack = detectStack(root);
-    const hasBudgets = (0, import_node_fs6.existsSync)((0, import_node_path9.join)(root, `.${PRODUCT_NAME}`, "budgets.json"));
+    const hasBudgets = (0, import_node_fs7.existsSync)((0, import_node_path11.join)(root, `.${PRODUCT_NAME}`, "budgets.json"));
     process.stdout.write(renderCoverage(CATALOG_ITEMS, FAMILIES, scaleState(config), stack.supported, hasBudgets) + "\n");
     return;
   }
@@ -276798,6 +276891,7 @@ async function main() {
       stack: snapshot.stack.framework,
       supported: snapshot.stack.supported,
       routeCount: snapshot.routes.length,
+      unverifiedD2Families: plannedFamilies().length,
       ...ruleFilter ? { rule: ruleFilter } : {},
       byRoute: byRoute(findings.slice(0, limit)),
       findings: compactFindings(findings, limit),
@@ -276824,11 +276918,11 @@ async function main() {
     const unchanged = previous && snapshotSignature(previous) === snapshotSignature(snapshot);
     const diff = command === "report" && unchanged && previous?.lastDiff ? previous.lastDiff : diffSnapshots(previous, snapshot);
     const state = { ...snapshot, lastDiff: diff };
-    const config = await readJson((0, import_node_path9.join)(root, `.${PRODUCT_NAME}`, "config.json"), null);
-    const waivers = await readJson((0, import_node_path9.join)(root, `.${PRODUCT_NAME}`, "waivers.json"), []);
+    const config = await readJson((0, import_node_path11.join)(root, `.${PRODUCT_NAME}`, "config.json"), null);
+    const waivers = await readJson((0, import_node_path11.join)(root, `.${PRODUCT_NAME}`, "waivers.json"), []);
     await writeSnapshot(root, state);
     const report = renderReport(state, FAMILIES, CATALOG_ITEMS, diff, scaleState(config), waivers);
-    await (0, import_promises2.writeFile)((0, import_node_path9.join)(root, `.${PRODUCT_NAME}`, "report.md"), report, "utf8");
+    await (0, import_promises2.writeFile)((0, import_node_path11.join)(root, `.${PRODUCT_NAME}`, "report.md"), report, "utf8");
     process.stdout.write(JSON.stringify({ product: PRODUCT_NAME, report: `.${PRODUCT_NAME}/report.md`, findings: snapshot.findings.length, fixed: diff.fixed.length, regressions: diff.regressions.length, stale: diff.stale.length }) + "\n");
     return;
   }

@@ -23,3 +23,4 @@
 - Default scale gate is 10,000 expected users or 100 target RPS, configurable in `.rushhour/config.json`; either threshold enables advisory-only scale-gated entries.
 - Treat an unavailable CI regression baseline as a failing check when `regression` is requested, rather than reporting an unverifiable pass.
 - Preserve the most recent recheck diff in state so a following report retains the static deltas and stale-evidence list.
+- Register all 73 D2 families with generated recipe stubs. Implement only two clear static/config cases in M5: production dependency handling in Dockerfiles that declare dev dependencies, and DB/upstream work inside health probes. Leave the other 71 planned, low-confidence families UNVERIFIED; do not turn absence of optional telemetry or deployment config into a finding.

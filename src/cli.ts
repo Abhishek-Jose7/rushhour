@@ -5,7 +5,7 @@ import { CATALOG_ITEMS, FAMILIES } from "./catalog/seed.generated.js";
 import { PRODUCT_NAME } from "./product.js";
 import { detect } from "./detect/index.js";
 import { detectStack } from "./detect/stack.js";
-import { runRules } from "./rules/registry.js";
+import { plannedFamilies, runRules } from "./rules/registry.js";
 import type { Finding } from "./rules/types.js";
 import { renderCoverage } from "./report/coverage.js";
 import { diffSnapshots, renderReport, scaleState } from "./report/render.js";
@@ -99,6 +99,7 @@ async function main(): Promise<void> {
       stack: snapshot.stack.framework,
       supported: snapshot.stack.supported,
       routeCount: snapshot.routes.length,
+      unverifiedD2Families: plannedFamilies().length,
       ...(ruleFilter ? { rule: ruleFilter } : {}),
       byRoute: byRoute(findings.slice(0, limit)),
       findings: compactFindings(findings, limit),

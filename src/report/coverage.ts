@@ -1,5 +1,5 @@
 import type { CatalogItem, Family } from "../catalog/types.js";
-import { implementedFamilies } from "../rules/registry.js";
+import { implementedFamilies, plannedFamilies } from "../rules/registry.js";
 
 function ranges(ids: string[]): string {
   const ordered = [...ids].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
@@ -8,6 +8,7 @@ function ranges(ids: string[]): string {
 
 export function renderCoverage(items: CatalogItem[], families: Family[], scale: "unknown" | "below" | "above" = "unknown", supported = true, hasBudgets = true): string {
   const implemented = new Set(implementedFamilies());
+  const planned = new Set(plannedFamilies());
   const counts: Record<string, number> = {};
   const classCounts: Record<string, number> = {};
   for (const item of items) {
@@ -19,7 +20,7 @@ export function renderCoverage(items: CatalogItem[], families: Family[], scale: 
     const family = families.find((entry) => entry.name === item.family)!;
     let state: string;
     if (item.status === "D1") state = !supported ? "UNVERIFIED (unsupported stack)" : item.family === "budgets-and-ci" && !hasBudgets ? "UNVERIFIED (no static budgets configured)" : implemented.has(item.family) ? "checked statically" : "UNVERIFIED (D1 pending)";
-    else if (item.status === "D2") state = "UNVERIFIED (planned)";
+    else if (item.status === "D2") state = planned.has(item.family) ? "UNVERIFIED (planned)" : "checked statically";
     else if (item.itemClass === "scale-gated") state = scale === "above" ? "advisory (scale gate met)" : scale === "below" ? "not yet (below scale gate)" : "not yet (scale target unset)";
     else if (item.itemClass === "measure-only") state = "UNVERIFIED (measure scripts)";
     else if (item.itemClass === "reference" || item.itemClass === "advisory") state = "reference";

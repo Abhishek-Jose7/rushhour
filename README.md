@@ -46,7 +46,7 @@ Evidence levels emitted by v1:
 - `static`: AST or source/config structure, with file, line, and SHA-256 hash.
 - `config`: explicit static budgets or deployment configuration.
 
-`claimed`, `measured`, and `production` are not emitted in v1. No evidence means no pass. D2 entries remain `UNVERIFIED`; runtime-only checks remain unverified and point to the opt-in measurement design. `scan` and `audit` do not write the repo. `report` and `recheck` are explicit state-writing commands.
+`claimed`, `measured`, and `production` are not emitted in v1. No evidence means no pass. D2 families without a detector remain `UNVERIFIED`; the Dockerfile production-dependency and heavy health-probe checks are implemented with static/config evidence. Runtime-only checks remain unverified and point to the opt-in measurement design. `scan` and `audit` do not write the repo. `report` and `recheck` are explicit state-writing commands.
 
 ## Add a rule
 
