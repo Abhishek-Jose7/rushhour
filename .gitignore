@@ -1,0 +1,5 @@
+node_modules/
+.rushhour/
+.next/
+/dist/
+coverage/

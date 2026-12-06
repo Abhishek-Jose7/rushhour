@@ -1,0 +1,35 @@
+import type { CatalogItem, Family } from "../catalog/types.js";
+import { implementedFamilies } from "../rules/registry.js";
+
+function ranges(ids: string[]): string {
+  const ordered = [...ids].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  return ordered.join(",");
+}
+
+export function renderCoverage(items: CatalogItem[], families: Family[]): string {
+  const implemented = new Set(implementedFamilies());
+  const counts: Record<string, number> = {};
+  const classCounts: Record<string, number> = {};
+  for (const item of items) {
+    counts[item.status] = (counts[item.status] ?? 0) + 1;
+    classCounts[item.itemClass] = (classCounts[item.itemClass] ?? 0) + 1;
+  }
+  const states = new Map<string, string[]>();
+  for (const item of items) {
+    const family = families.find((entry) => entry.name === item.family)!;
+    let state: string;
+    if (item.status === "D1") state = implemented.has(item.family) ? "checked statically" : "UNVERIFIED (D1 pending)";
+    else if (item.status === "D2") state = "UNVERIFIED (planned)";
+    else if (item.itemClass === "scale-gated") state = "not yet (scale target unset)";
+    else if (item.itemClass === "measure-only") state = "UNVERIFIED (measure scripts)";
+    else if (item.itemClass === "reference" || item.itemClass === "advisory") state = "reference";
+    else if (item.itemClass === "manual") state = "MANUAL";
+    else if (item.itemClass === "security-pack") state = "separate pack";
+    else if (item.itemClass === "not-a-check") state = "not a check";
+    else state = family.status === "CAT" ? "reference" : "UNVERIFIED";
+    states.set(state, [...(states.get(state) ?? []), item.id]);
+  }
+  const lines = [`Catalog coverage: ${items.length} items / ${families.length} families`, `Status: ${Object.entries(counts).sort(([a], [b]) => a.localeCompare(b)).map(([name, count]) => `${name}=${count}`).join(" ")}`, `Class: ${Object.entries(classCounts).sort(([a], [b]) => a.localeCompare(b)).map(([name, count]) => `${name}=${count}`).join(" ")}`];
+  for (const [state, ids] of [...states.entries()].sort(([a], [b]) => a.localeCompare(b))) lines.push(`${state}: ${ranges(ids)}`);
+  return lines.join("\n");
+}

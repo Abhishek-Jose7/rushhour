@@ -1,0 +1,14 @@
+# Decisions
+
+## 2026-12-06 — Initial implementation
+
+- Keep the single rename point in `src/product.ts` as `PRODUCT_NAME`; scripts derive their user-facing label and local state directory from it.
+- Keep the skill framework-neutral. `skill/rushhour/SKILL.md` is the install entry point and documents equivalent invocation for Codex, Claude Code, and Cursor.
+- Treat missing scale configuration as unknown. Scale-gated catalog items stay `not yet` until `.rushhour/config.json` provides a target; the tool will not invent expected user or RPS figures.
+- Make `scan` and `audit` read-only. `report` and `recheck` are the explicit commands that write `.rushhour/` state and report files.
+- Bundle TypeScript, ts-morph, and the scanner with esbuild so installed users only need Node 20+ and the repository being scanned.
+- Use static evidence only. Detector confidence is recorded per finding; unavailable evidence remains unverified.
+- Represent each seed family once and derive all 301 item classes/statuses from its family row; generation fails on missing, extra, duplicated, or misassigned IDs.
+- Keep the initial M1 detector set to `n-plus-one` and `missing-timeout`; coverage labels other D1 entries `UNVERIFIED (D1 pending)` until M2 implements them.
+- Use a conservative static heuristic for M1 findings: database calls inside loop constructs and outbound `fetch` calls without a visible timeout or abort signal.
+- Use CommonJS bundles for Node 20 compatibility with ts-morph's TypeScript compiler dependency; the dist directory declares its local module type so the root repository can remain ESM.
