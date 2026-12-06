@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
-import { join, relative, sep } from "node:path";
+import { join, relative, resolve, sep } from "node:path";
 import { SyntaxKind, type CallExpression, type Node, type SourceFile } from "ts-morph";
-import { finding, findingAtFile, hasTimeoutOrSignal, isFetchCall, isCallInsideLoop } from "../helpers.js";
+import { finding, findingAtFile, hasOrderedWrite, hasTimeoutOrSignal, isFetchCall, isCallInsideLoop } from "../helpers.js";
 import type { Finding, RuleContext, RuleDefinition } from "../types.js";
 
 type Detector = (ctx: RuleContext, rule: RuleDefinition) => ReturnType<typeof finding>[];
@@ -87,7 +87,11 @@ function independentAwaitPairs(file: SourceFile): Array<{ node: Node; line: numb
       const current = statements[i];
       const previousAwaits = previous.getDescendantsOfKind(SyntaxKind.AwaitExpression);
       const currentAwaits = current.getDescendantsOfKind(SyntaxKind.AwaitExpression);
-      if (!previousAwaits.length || !currentAwaits.length) continue;
+      if (previousAwaits.length !== 1 || currentAwaits.length !== 1) continue;
+      if (![SyntaxKind.ExpressionStatement, SyntaxKind.VariableStatement].includes(previous.getKind()) || ![SyntaxKind.ExpressionStatement, SyntaxKind.VariableStatement].includes(current.getKind())) continue;
+      const previousText = previousAwaits[0].getExpression().getText();
+      const currentText = currentAwaits[0].getExpression().getText();
+      if (hasOrderedWrite(previousText + " " + currentText)) continue;
       const previousNames = previous.getDescendantsOfKind(SyntaxKind.VariableDeclaration).flatMap((declaration) => {
         const nameNode = declaration.getNameNode();
         return nameNode.getKind() === SyntaxKind.Identifier ? [nameNode.getText()] : nameNode.getDescendantsOfKind(SyntaxKind.Identifier).map((identifier) => identifier.getText());
@@ -108,7 +112,13 @@ export const sequentialAwaitsRule = define("sequential-awaits", 1, "medium", "In
 
 export const overuseUseClientRule = define("overuse-use-client", 2, "medium", "A client boundary can ship server-capable data work and its dependency tree to every browser.", (stack) => stack.framework === "next", (ctx, rule) => {
   const out = [];
-  for (const file of ctx.sourceFiles) if (inClient(file) && /\bfetch\s*\(/.test(sourceText(file)) && /useEffect|onChange|useState/.test(sourceText(file))) out.push(finding(ctx, rule, file, "Client page/component owns data fetching that can be moved behind a smaller server boundary."));
+  for (const file of ctx.sourceFiles) {
+    const text = sourceText(file);
+    if (!inClient(file)) continue;
+    const clientOnlyApi = /\b(?:useState|useEffect|useLayoutEffect|useRef|useContext|useReducer|useCallback|useMemo|window|document|localStorage|sessionStorage|navigator)\b/.test(text)
+      || [...file.getDescendantsOfKind(SyntaxKind.JsxAttribute)].some((attribute) => /^on[A-Z]/.test(attribute.getNameNode().getText()));
+    if (!clientOnlyApi) out.push(finding(ctx, rule, file, "Client boundary uses no browser API, React client hook, or event handler and may be server-rendered."));
+  }
   return out;
 });
 
@@ -143,17 +153,70 @@ export const blockingScriptsRule = define("blocking-scripts", 2, "medium", "A sy
   return out;
 });
 
+function unboundedDbListSource(ctx: RuleContext, file: SourceFile): boolean {
+  for (const call of calls(file)) {
+    const query = name(call) === "findMany" || ctx.stack.orm === "drizzle" && name(call) === "select" && drizzleChain(call).includes(".from(");
+    if (!query) continue;
+    const text = `${call.getArguments().map((arg) => arg.getText()).join(" ")} ${drizzleChain(call)}`;
+    if (!/\b(?:take|limit|first|cursor)\s*:|\.limit\s*\(|\.paginate\s*\(/.test(text)) return true;
+  }
+  return false;
+}
+
+function stateLoadedFromUnboundedApi(ctx: RuleContext, file: SourceFile, stateName: string): boolean {
+  const setter = `set${stateName[0]?.toUpperCase()}${stateName.slice(1)}`;
+  for (const fetchCall of calls(file).filter(isFetchCall)) {
+    const handler = fetchCall.getAncestors().find((node) => handlerMethod(node) && new RegExp(`\\b${setter}\\b`).test(node.getText()));
+    if (!handler) continue;
+    const argument = fetchCall.getArguments()[0]?.getText() ?? "";
+    const url = argument.match(/^["'`]([^"'`?]+)(?:\?[^"'`]*)?["'`]$/)?.[1];
+    if (!url?.startsWith("/")) continue;
+    const route = ctx.routes.find((candidate) => candidate.route === url.replace(/\/$/, ""));
+    const routeFile = route && ctx.project.getSourceFile(resolve(ctx.root, route.file));
+    if (routeFile && unboundedDbListSource(ctx, routeFile)) return true;
+  }
+  return false;
+}
+
 export const unvirtualizedListRule = define("unvirtualized-long-list", 2, "medium", "Rendering every row increases DOM size, layout work, and memory as a list grows.", (stack) => stack.supported, (ctx, rule) => {
   const out: Finding[] = [];
   for (const file of ctx.sourceFiles) if (inClient(file)) for (const call of calls(file).filter((item) => name(item) === "map")) {
-    if (/react-window|react-virtualized|@tanstack\/virtual|useVirtualizer/.test(sourceText(file))) continue;
-    out.push(finding(ctx, rule, call, "Client component renders an array with map and has no visible list virtualization."));
+    const text = sourceText(file);
+    if (/react-window|react-virtualized|@tanstack\/virtual|useVirtualizer/.test(text)) continue;
+    const receiver = call.getExpression().getKind() === SyntaxKind.PropertyAccessExpression
+      ? call.getExpression().asKind(SyntaxKind.PropertyAccessExpression)?.getExpression().getText() ?? ""
+      : "";
+    const declaration = /^[\w$]+$/.test(receiver) ? file.getDescendantsOfKind(SyntaxKind.VariableDeclaration).find((item) => item.getName() === receiver) : undefined;
+    const initializer = declaration?.getInitializer()?.getText() ?? "";
+    const literalArraySize = declaration?.getInitializerIfKind(SyntaxKind.ArrayLiteralExpression)?.getElements().length ?? 0;
+    const stateSource = /^[\w$]+$/.test(receiver) && stateLoadedFromUnboundedApi(ctx, file, receiver);
+    const sourceLooksUnbounded = /\.findMany\s*\(|\.select\s*\(/.test(initializer) && !/\b(?:take|limit|cursor)\s*:|\.limit\s*\(|\.slice\s*\(/.test(initializer);
+    const knownLarge = literalArraySize >= 100 || /Array\.from\s*\(\s*\{\s*length\s*:\s*(?:[1-9]\d{2,})\b|new\s+Array\s*\(\s*(?:[1-9]\d{2,})\s*\)/.test(initializer);
+    if (!sourceLooksUnbounded && !stateSource && !knownLarge) continue;
+    out.push(finding(ctx, rule, call, "Array from an unbounded source or known-large length is rendered with map and has no visible virtualization."));
   }
   return out;
 });
 
-export const missingFkIndexRule = define("missing-fk-index", 1, "medium", "Unindexed foreign keys can force scans on joins and relation filters as tables grow.", (stack) => stack.orm === "prisma" && stack.database === "postgres", (ctx, rule) => {
+export const missingFkIndexRule = define("missing-fk-index", 1, "medium", "Unindexed foreign keys can force scans on joins and relation filters as tables grow.", (stack) => (stack.orm === "prisma" || stack.orm === "drizzle") && stack.database === "postgres", (ctx, rule) => {
   const out: Finding[] = [];
+  if (ctx.stack.orm === "drizzle") {
+    for (const file of ctx.sourceFiles) {
+      const text = sourceText(file);
+      if (!/\b(?:pgTable|pgSchema)\s*\(/.test(text)) continue;
+      const indexed = new Set<string>();
+      for (const match of text.matchAll(/\b(?:index|uniqueIndex)\s*\([^)]*\)\s*\.on\s*\(([^)]*)\)/g)) {
+        for (const column of match[1].matchAll(/\.([\w$]+)/g)) indexed.add(column[1]);
+      }
+      for (const lineMatch of text.matchAll(/^\s*(\w+)\s*:\s*[^,\r\n]*\.references\s*\(/gm)) {
+        const column = lineMatch[1];
+        if (indexed.has(column)) continue;
+        const line = text.slice(0, lineMatch.index ?? 0).split(/\r?\n/).length;
+        out.push(findingAtFile(ctx, rule, file.getFilePath(), line, `Drizzle foreign key column ${column} has no matching index.`));
+      }
+    }
+    return out;
+  }
   const schema = join(ctx.root, "prisma", "schema.prisma");
   if (!existsSync(schema)) return out;
   const text = readFileSync(schema, "utf8");
@@ -199,7 +262,8 @@ export const offsetPaginationRule = define("offset-pagination-large", 2, "medium
   const out = [];
   for (const file of ctx.sourceFiles) for (const call of calls(file)) {
     const text = call.getArguments().map((arg) => arg.getText()).join(" ");
-    if (/\b(?:skip|offset)\s*:/.test(text)) out.push(finding(ctx, rule, call, "Query uses offset pagination; scan cost grows with the page offset."));
+    const offsetCall = name(call) === "offset" && (/^\d+$/.test(call.getArguments()[0]?.getText() ?? "") ? Number(call.getArguments()[0]?.getText()) >= 100 : Boolean(call.getArguments()[0]));
+    if (/\b(?:skip|offset)\s*:/.test(text) || offsetCall) out.push(finding(ctx, rule, call, "Query uses offset pagination; scan cost grows with the page offset."));
   }
   return out;
 });
@@ -207,6 +271,10 @@ export const offsetPaginationRule = define("offset-pagination-large", 2, "medium
 export const overFetchingRule = define("over-fetching", 2, "medium", "Loading full records or deep relations transfers and hydrates fields the route may not need.", (stack) => stack.orm !== "none", (ctx, rule) => {
   const out = [];
   for (const file of ctx.sourceFiles) for (const call of calls(file)) {
+    if (ctx.stack.orm === "drizzle" && name(call) === "select" && drizzleChain(call).includes(".from(")) {
+      if (call.getArguments().length === 0) out.push(finding(ctx, rule, call, "Drizzle query selects every column instead of a narrow projection."));
+      continue;
+    }
     if (!/^(findMany|findFirst|findUnique|findOne)$/.test(name(call))) continue;
     const text = call.getArguments().map((arg) => arg.getText()).join(" ");
     if (/\binclude\s*:\s*\{[^}]*\w+\s*:\s*\{/.test(text) || !/\bselect\s*:/.test(text)) out.push(finding(ctx, rule, call, "ORM query loads whole records or nested relations without a narrow select."));
@@ -308,12 +376,43 @@ export const unboundedPromiseAllRule = define("unbounded-promise-all", 1, "mediu
   return out;
 });
 
+function drizzleChain(call: CallExpression): string {
+  let current: Node = call;
+  while (true) {
+    const parent = current.getParent();
+    if (!parent || ![SyntaxKind.CallExpression, SyntaxKind.PropertyAccessExpression, SyntaxKind.ElementAccessExpression, SyntaxKind.ParenthesizedExpression].includes(parent.getKind())) break;
+    current = parent;
+  }
+  return current.getText();
+}
+
+function ignoredUnboundedQueryFile(file: SourceFile, root: string): boolean {
+  const path = relative(root, file.getFilePath()).split(sep).join("/").toLowerCase();
+  return path.split("/").some((part) => ["export", "seed", "seeds", "script", "scripts", "migration", "migrations"].includes(part));
+}
+
+function ownerScopedQuery(text: string): boolean {
+  return /\b(?:userId|ownerId|accountId|workspaceId|tenantId)\b/.test(text);
+}
+
 export const unboundedQueryRule = define("unbounded-query", 1, "high", "A list query without a result bound can grow in memory and database work with the table.", (stack) => stack.orm !== "none", (ctx, rule) => {
-  const out = [];
-  for (const file of ctx.sourceFiles) for (const call of calls(file)) {
-    if (!/^(findMany|query|execute|select)$/.test(name(call))) continue;
-    const text = call.getArguments().map((arg) => arg.getText()).join(" ");
-    if (!/\b(?:take|limit|first|cursor)\s*:|\.limit\s*\(/.test(text)) out.push(finding(ctx, rule, call, "List query has no visible take, limit, cursor, or pagination bound."));
+  const out: Finding[] = [];
+  for (const file of ctx.sourceFiles) {
+    if (ignoredUnboundedQueryFile(file, ctx.root)) continue;
+    for (const call of calls(file)) {
+      const queryName = name(call);
+      const drizzleSelect = ctx.stack.orm === "drizzle" && queryName === "select" && drizzleChain(call).includes(".from(");
+      if (!drizzleSelect && queryName !== "findMany") continue;
+      const chain = drizzleSelect ? drizzleChain(call) : "";
+      const text = `${call.getArguments().map((arg) => arg.getText()).join(" ")} ${chain}`;
+      if (/\b(?:take|limit|first|cursor)\s*:|\.limit\s*\(|\.paginate\s*\(/.test(text)) continue;
+      const ownerScoped = ownerScopedQuery(text);
+      const result = finding(ctx, rule, call, ownerScoped
+        ? "Owner-scoped list query is unbounded; per-owner scope lowers exposure but results can still grow."
+        : "List query has no visible take, limit, cursor, or pagination bound.");
+      if (ownerScoped) { result.confidence = "medium"; result.severity = "medium"; }
+      out.push(result);
+    }
   }
   return out;
 });

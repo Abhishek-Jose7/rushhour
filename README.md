@@ -142,7 +142,9 @@ node <skill-root>/scripts/dist/rushhour.js scan --coverage --root .
 node <skill-root>/scripts/dist/rushhour.js scan --ci --fail-on critical,regression --root .
 ```
 
-Default output includes up to 20 findings grouped by route. Add `--all` to expand it or `--rule <family>` to rescan one family. CI regression checks require a saved baseline from `report` or `recheck`.
+Default output starts with a count and confidence summary for each implemented rule, then shows at most 20 prioritized findings. It rotates across rules and routes and shows no more than three findings per rule. Add `--all` for the full result set or `--rule <family>` to rescan one family. CI regression checks require a saved baseline from `report` or `recheck`.
+
+The scanner honors `.gitignore` and always skips dependency, build, coverage, generated, agent-state, and `.env*` paths before parsing source. It also skips `tests`, `scripts`, `e2e`, migrations, and test/spec/story files by default. Use `--include-tests` to include those default-excluded paths. The scanner processes source files in batches, disposes its AST after the scan, and caps a scan at 5,000 files by default; it reports a warning when the cap makes a scan partial. Raise the limit with `--max-files N`.
 
 ## Reports and budgets
 

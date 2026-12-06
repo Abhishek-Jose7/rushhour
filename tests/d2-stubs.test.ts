@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CATALOG_ITEMS, FAMILIES } from "../src/catalog/seed.generated.js";
 import { getRule, implementedFamilies, plannedFamilies, runRules } from "../src/rules/registry.js";
 import { detect } from "../src/detect/index.js";
+import { disposeProject } from "../src/detect/project.js";
 
 describe("D2 catalog placeholders", () => {
   it("registers every D2 family as an UNVERIFIED planned stub with a recipe", () => {
@@ -24,10 +25,12 @@ describe("D2 catalog placeholders", () => {
 
   it("detects the two high-confidence D2 config patterns while leaving the clean fixture clear", () => {
     const bad = detect("fixtures/next-prisma-bad");
-    const findings = runRules(FAMILIES, { root: bad.root, stack: bad.stack, project: bad.project.project, sourceFiles: bad.project.sourceFiles, routes: bad.project.routes, items: CATALOG_ITEMS });
+    const findings = runRules(FAMILIES, { root: bad.root, stack: bad.stack, project: bad.project.project, sourceFiles: bad.project.sourceFiles, routes: bad.project.routes, sourceRoutes: bad.project.sourceRoutes, items: CATALOG_ITEMS });
     expect(findings.some((finding) => finding.family === "health-checks")).toBe(true);
     expect(findings.some((finding) => finding.family === "dockerfile-quality")).toBe(true);
     const good = detect("fixtures/next-prisma-good");
-    expect(runRules(FAMILIES, { root: good.root, stack: good.stack, project: good.project.project, sourceFiles: good.project.sourceFiles, routes: good.project.routes, items: CATALOG_ITEMS }).filter((finding) => ["health-checks", "dockerfile-quality"].includes(finding.family))).toEqual([]);
+    expect(runRules(FAMILIES, { root: good.root, stack: good.stack, project: good.project.project, sourceFiles: good.project.sourceFiles, routes: good.project.routes, sourceRoutes: good.project.sourceRoutes, items: CATALOG_ITEMS }).filter((finding) => ["health-checks", "dockerfile-quality"].includes(finding.family))).toEqual([]);
+    disposeProject(bad.project);
+    disposeProject(good.project);
   });
 });

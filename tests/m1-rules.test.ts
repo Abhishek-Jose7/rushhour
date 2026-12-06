@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { detect } from "../src/detect/index.js";
+import { disposeProject } from "../src/detect/project.js";
 import { implementedD1Families, runRules } from "../src/rules/registry.js";
 import { FAMILIES, CATALOG_ITEMS } from "../src/catalog/seed.generated.js";
 
 function scan(root: string) {
   const result = detect(root);
-  return runRules(FAMILIES, { root: result.root, stack: result.stack, project: result.project.project, sourceFiles: result.project.sourceFiles, routes: result.project.routes, items: CATALOG_ITEMS });
+  try { return runRules(FAMILIES, { root: result.root, stack: result.stack, project: result.project.project, sourceFiles: result.project.sourceFiles, routes: result.project.routes, sourceRoutes: result.project.sourceRoutes, items: CATALOG_ITEMS }); }
+  finally { disposeProject(result.project); }
 }
 
 describe("D1 static rules", () => {

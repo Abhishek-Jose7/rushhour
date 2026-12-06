@@ -26,6 +26,871 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
   mod
 ));
 
+// node_modules/ignore/index.js
+var require_ignore = __commonJS({
+  "node_modules/ignore/index.js"(exports2, module2) {
+    function makeArray(subject) {
+      return Array.isArray(subject) ? subject : [subject];
+    }
+    var UNDEFINED = void 0;
+    var EMPTY = "";
+    var SPACE = " ";
+    var ESCAPE = "\\";
+    var REGEX_LITERAL_SPECIAL = /[.*+?()[\]{}^$|\\/]/;
+    var BOM = "\uFEFF";
+    var REGEX_ANCHORED_GLOBSTAR = /^\/\*{2,}$/;
+    var REGEX_REPLACE_LEADING_EXCAPED_EXCLAMATION = /^\\!/;
+    var REGEX_REPLACE_LEADING_EXCAPED_HASH = /^\\#/;
+    var REGEX_SPLITALL_CRLF = /\r?\n/g;
+    var DOUBLE_SLASH = "//";
+    var SLASH_CODE = 47;
+    var DOT_CODE = 46;
+    var SLASH = "/";
+    var TMP_KEY_IGNORE = "node-ignore";
+    if (typeof Symbol !== "undefined") {
+      TMP_KEY_IGNORE = Symbol.for("node-ignore");
+    }
+    var KEY_IGNORE = TMP_KEY_IGNORE;
+    var define2 = (object, key2, value2) => {
+      Object.defineProperty(object, key2, { value: value2 });
+      return value2;
+    };
+    var RETURN_FALSE = () => false;
+    var POSIX_CLASSES = {
+      alnum: "0-9A-Za-z",
+      alpha: "A-Za-z",
+      blank: " \\t",
+      cntrl: "\\x00-\\x1f\\x7f",
+      digit: "0-9",
+      graph: "!-.0-~",
+      lower: "a-z",
+      print: " -.0-~",
+      punct: "!-.:-@\\[-`{-~",
+      // git's `sane-ctype.h` classifies \v and \f as control, not space,
+      //   unlike C's `isspace`
+      space: " \\t\\n\\r",
+      upper: "A-Z",
+      xdigit: "0-9A-Fa-f"
+    };
+    var CLASS_MEMBERS_TO_ESCAPE = "\\]^-[";
+    var escapeMember = (char) => CLASS_MEMBERS_TO_ESCAPE.indexOf(char) < 0 ? char : ESCAPE + char;
+    var NON_SLASH = "(?!\\/)";
+    var classSource = (negated, body) => {
+      if (negated) {
+        return `[^\\/${body}]`;
+      }
+      const source = `[${body}]`;
+      return new RegExp(source).test("/") ? NON_SLASH + source : source;
+    };
+    var scanBracket = (pattern, start) => {
+      const { length } = pattern;
+      let index = start + 1;
+      let negated = EMPTY;
+      const lead = pattern[index];
+      if (lead === "!" || lead === "^") {
+        negated = "^";
+        index++;
+      }
+      let body = EMPTY;
+      let prev = EMPTY;
+      for (; ; ) {
+        const char = pattern[index];
+        if (char === UNDEFINED) {
+          return null;
+        }
+        if (char === ESCAPE) {
+          const escaped = pattern[++index];
+          body += escapeMember(escaped);
+          prev = escaped;
+        } else if (char === "-" && prev && index + 1 < length && pattern[index + 1] !== "]") {
+          index++;
+          let to = pattern[index];
+          if (to === ESCAPE) {
+            to = pattern[index += 1];
+          }
+          if (prev <= to) {
+            body += `-${escapeMember(to)}`;
+          }
+          prev = EMPTY;
+        } else if (char === "[" && pattern[index + 1] === ":") {
+          const nameStart = index + 2;
+          let end = nameStart;
+          while (end < length && pattern[end] !== "]") {
+            end++;
+          }
+          if (end === length) {
+            return null;
+          }
+          if (end > nameStart && pattern[end - 1] === ":") {
+            const name2 = pattern.slice(nameStart, end - 1);
+            if (!Object.prototype.hasOwnProperty.call(POSIX_CLASSES, name2)) {
+              return null;
+            }
+            body += POSIX_CLASSES[name2];
+            prev = EMPTY;
+            index = end;
+          } else {
+            body += escapeMember("[");
+            prev = "[";
+            index = nameStart - 2;
+          }
+        } else {
+          body += escapeMember(char);
+          prev = char;
+        }
+        index++;
+        if (pattern[index] === "]") {
+          return {
+            end: index,
+            source: classSource(negated, body)
+          };
+        }
+      }
+    };
+    var NEVER_MATCH = "[]";
+    var PLACEHOLDER = "\0";
+    var REGEX_RESTORE_PLACEHOLDER = new RegExp(
+      `${PLACEHOLDER}(\\d+)${PLACEHOLDER}`,
+      "g"
+    );
+    var TRAILING_WILDCARD = "\uE000";
+    var TRAILING_DOUBLESTAR = "\uE001";
+    var isReserved = (char) => char === PLACEHOLDER || char === TRAILING_WILDCARD || char === TRAILING_DOUBLESTAR;
+    var extractBrackets = (pattern) => {
+      const sources = [];
+      const hold = (source) => `${PLACEHOLDER}${sources.push(source) - 1}${PLACEHOLDER}`;
+      const { length } = pattern;
+      let out = EMPTY;
+      let index = 0;
+      while (index < length) {
+        const char = pattern[index];
+        if (char === ESCAPE) {
+          const escaped = pattern[index + 1];
+          if (escaped === SLASH && index + 2 === length) {
+            out += hold(NEVER_MATCH);
+          } else if (escaped === "*" || escaped === "[" || escaped === SPACE) {
+            out += pattern.slice(index, index + 2);
+          } else {
+            out += hold(
+              REGEX_LITERAL_SPECIAL.test(escaped) ? ESCAPE + escaped : isReserved(escaped) ? `[${escaped}]` : escaped
+            );
+          }
+          index += 2;
+        } else if (isReserved(char)) {
+          out += hold(`[${char}]`);
+          index++;
+        } else if (char === "[") {
+          const scanned = scanBracket(pattern, index);
+          if (scanned === null) {
+            out += hold(NEVER_MATCH);
+            index = length;
+          } else {
+            out += hold(scanned.source);
+            index = scanned.end + 1;
+          }
+        } else {
+          out += char;
+          index++;
+        }
+      }
+      return {
+        source: out,
+        sources
+      };
+    };
+    var DIRECT = null;
+    var REGEX_INNER_SLASH = /\/(?!$)/;
+    var WILDCARD = "[^\\/]*";
+    var REPLACERS = [
+      // Replace (\ ) with ' '
+      // Only a space: an escaped tab or other whitespace is already a literal by
+      //   the time it reaches here, and a bare tab must be left as one, not turned
+      //   into a space.
+      // (\ ) -> ' '
+      // (\\ ) -> '\\ '
+      // (\\\ ) -> '\\ '
+      [
+        // A run of backslashes is taken whole, from its first one, so no match
+        //   ever starts again inside it -- `(\\+?) ` did, which made a long run
+        //   quadratic.
+        /(\\+)( ?)/g,
+        (_, run, space) => space ? run.slice(0, run.length - run.length % 2) + SPACE : run,
+        ESCAPE + SPACE
+      ],
+      // git's wildmatch() reads a run of two or more asterisks as one globstar
+      //   whenever the run fills a path segment: it starts the pattern or follows
+      //   a `/`, and it ends the pattern or comes before a `/`. A run of two is
+      //   already `**`; a longer one is folded into `**` here, so the steps
+      //   below only ever have to know `**`.
+      // `***/foo` -> `**/foo`, `a/***/b` -> `a/**/b`, `a/***` -> `a/**`
+      // git also takes a run beside a literal prefix (`a***/b`) or beside an
+      //   escaped slash (`***\/b`) as a globstar, and this does not; the README
+      //   lists both, under "A run of asterisks".
+      [
+        /(^|\/)\*{3,}(?=\/|$)/g,
+        (_, start) => `${start}**`,
+        "*"
+      ],
+      // Escape metacharacters
+      // which is written down by users but means special for regular expressions.
+      // > There are 12 characters with special meanings:
+      // > - the backslash \,
+      // > - the caret ^,
+      // > - the dollar sign $,
+      // > - the period or dot .,
+      // > - the vertical bar or pipe symbol |,
+      // > - the question mark ?,
+      // > - the asterisk or star *,
+      // > - the plus sign +,
+      // > - the opening parenthesis (,
+      // > - the closing parenthesis ),
+      // > - and the opening square bracket [,
+      // > - the opening curly brace {,
+      // > These special characters are often called "metacharacters".
+      [
+        /[\\$.|*+(){^]/g,
+        (match) => `\\${match}`
+      ],
+      [
+        // > a question mark (?) matches a single character
+        /(?!\\)\?/g,
+        () => "[^/]",
+        "?"
+      ],
+      // leading slash
+      [
+        // > A leading slash matches the beginning of the pathname.
+        // > For example, "/*.c" matches "cat-file.c" but not "mozilla-sha1/sha1.c".
+        // A leading slash matches the beginning of the pathname
+        /^\//,
+        () => "^",
+        SLASH
+      ],
+      // replace special metacharacter slash after the leading slash
+      [
+        /\//g,
+        () => "\\/",
+        SLASH
+      ],
+      [
+        // > A leading "**" followed by a slash means match in all directories.
+        // > For example, "**/foo" matches file or directory "foo" anywhere,
+        // > the same as pattern "foo".
+        // > "**/foo/bar" matches file or directory "bar" anywhere that is directly
+        // >   under directory "foo".
+        // Notice that the '*'s have been replaced as '\\*'
+        /^\^*(?:\\\*\\\*\\\/)+/,
+        // '**/foo' <-> 'foo'
+        () => "(?:^|\\/)",
+        "*"
+      ],
+      // starting
+      [
+        // there will be no leading '/'
+        //   (which has been replaced by section "leading slash")
+        // If starts with '**', adding a '^' to the regular expression also works
+        DIRECT,
+        (source, pattern) => {
+          if (!source || source[0] === "^" || source[0] === "(") {
+            return source;
+          }
+          const anchor = !REGEX_INNER_SLASH.test(pattern) ? "(?:^|\\/)" : "^";
+          return anchor + source;
+        }
+      ],
+      // two globstars
+      [
+        // Use lookahead assertions so that we could match more than one `'/**'`
+        /\\\/\\\*\\\*(?=\\\/|$)/g,
+        // Zero, one or several directories
+        // should not use '*', or it will be replaced by the next replacer
+        // Check if it is not the last `'/**'`
+        (_, index, str) => index + 6 < str.length ? str.slice(index + 6) === "\\/" ? "(?:\\/[^\\/]+)+" : "(?:\\/[^\\/]+)*" : `\\/${TRAILING_DOUBLESTAR}`,
+        "*"
+      ],
+      // normal intermediate wildcards
+      [
+        // Never replace escaped '*'
+        // ignore rule '\*' will match the path '*'
+        // 'abc.*/' -> go
+        // 'abc.*'  -> skip this rule,
+        //    coz trailing single wildcard will be handed by [trailing wildcard]
+        /(^|[^\\])(?:\\\*)+(?!$)/g,
+        // '*.js' matches '.js'
+        // '*.js' doesn't match 'abc'
+        // 1. An asterisk "*" matches anything except a slash.
+        // 2. Other consecutive asterisks are considered regular asterisks
+        //    and collapse into one non-slash wildcard run.
+        (_, p1) => p1 + WILDCARD,
+        "*"
+      ],
+      // trailing wildcard, held apart from a literal star
+      [
+        // The step above leaves a trailing `*` alone, so a single `\*` is all that
+        //   can be left at the end here, and what stands in front of it says which
+        //   kind it is. A wildcard arrives as the escaper wrote it, `\*` with
+        //   nothing before it; a literal arrives as the user's own escape, which
+        //   the escaper doubled, and then the star's own -- `\\` and then `\*`.
+        //   There is no third case: every backslash still reaching the chain is
+        //   one `\*`, `\[` or `\ ` carries itself, and each is followed by its
+        //   own character, so a longer run can never form. This runs while the
+        //   two are still distinct, before the unescape steps below collapse the
+        //   literal onto the very `\*` a wildcard leaves behind.
+        /(^|[^\\])((?:\\\\)*)\\\*$/,
+        (match, p1, p2) => p2 === EMPTY ? p1 + TRAILING_WILDCARD : match,
+        "*"
+      ],
+      [
+        // unescape, revert step 3 except for back slash
+        // For example, if a user escape a '\\*',
+        // after step 3, the result will be '\\\\\\*'
+        /\\\\\\(?=[$.|*+(){^])/g,
+        () => ESCAPE,
+        ESCAPE + ESCAPE
+      ],
+      [
+        // '\\\\' -> '\\'
+        /\\\\/g,
+        () => ESCAPE,
+        ESCAPE + ESCAPE
+      ],
+      [
+        // Every real bracket expression -- POSIX classes included -- has already
+        //   been held aside by `extractBrackets`, so the only `[` left in the
+        //   pattern is an escaped, literal one.
+        // A backslash could only stand at the end of the range if it quoted the
+        //   `]`, and `\]` is held aside long before this.
+        /\\\[([^\]/]*?)($|\])/g,
+        // '\\[bar]' -> '\\\\[bar]'
+        (match, range, close) => `\\[${range}${close}`,
+        "["
+      ],
+      // ending
+      [
+        // 'js' will not match 'js.'
+        // 'ab' will not match 'abc'
+        DIRECT,
+        // WTF!
+        // https://git-scm.com/docs/gitignore
+        // changes in [2.22.1](https://git-scm.com/docs/gitignore/2.22.1)
+        // which re-fixes #24, #38
+        // > If there is a separator at the end of the pattern then the pattern
+        // > will only match directories, otherwise the pattern can match both
+        // > files and directories.
+        // 'js*' will not match 'a.js'
+        // 'js/' will not match 'a.js'
+        // 'js' will match 'a.js' and 'a.js/'
+        (source) => {
+          const last = source[source.length - 1];
+          if (!last || last === TRAILING_WILDCARD || last === TRAILING_DOUBLESTAR) {
+            return source;
+          }
+          return last === SLASH ? `${source}$` : `${source}(?=$|\\/$)`;
+        }
+      ]
+    ];
+    var REGEX_REPLACE_TRAILING_WILDCARD = /(^|\\\/)?\uE000$/;
+    var MODE_IGNORE = "regex";
+    var MODE_CHECK_IGNORE = "checkRegex";
+    var UNDERSCORE = "_";
+    var replaceTrailingWildcard = (_, p1) => {
+      const prefix = p1 ? `${p1}[^/]+` : "[^/]*";
+      return `${prefix}(?=$|\\/$)`;
+    };
+    var REGEX_REPLACE_TRAILING_DOUBLESTAR = /\uE001$/;
+    var replaceTrailingDoublestar = () => "[\\s\\S]";
+    var separatorAfter = (run, at) => {
+      let separator = EMPTY;
+      for (let index = at + 1; index < run.length && !run[index].wildcard; index++) {
+        separator += run[index].single;
+      }
+      return separator;
+    };
+    var pinWildcards = (source) => {
+      if (source.indexOf(WILDCARD) < 0) {
+        return source;
+      }
+      const tokens = [];
+      const { length } = source;
+      let index = 0;
+      while (index < length) {
+        const char = source[index];
+        if (source.startsWith(WILDCARD, index)) {
+          tokens.push({ wildcard: true });
+          index += WILDCARD.length;
+        } else if (char === "[") {
+          let end = index + 1;
+          if (source[end] === "^") {
+            end++;
+          }
+          if (source[end] === "]") {
+            end++;
+          }
+          while (end < length && source[end] !== "]") {
+            end += source[end] === ESCAPE ? 2 : 1;
+          }
+          end++;
+          tokens.push({ single: source.slice(index, end) });
+          index = end;
+        } else if (char === ESCAPE) {
+          tokens.push({ single: source.slice(index, index + 2) });
+          index += 2;
+        } else if (char === "(") {
+          let depth = 0;
+          let end = index;
+          do {
+            if (source[end] === ESCAPE) {
+              end++;
+            } else if (source[end] === "(") {
+              depth++;
+            } else if (source[end] === ")") {
+              depth--;
+            }
+            end++;
+          } while (end < length && depth > 0);
+          if ("*+?".indexOf(source[end]) >= 0) {
+            end++;
+          }
+          tokens.push({ boundary: source.slice(index, end) });
+          index = end;
+        } else if (char === "^" || char === "$") {
+          tokens.push({ boundary: char });
+          index++;
+        } else {
+          tokens.push({ single: char });
+          index++;
+        }
+      }
+      let out = EMPTY;
+      let run = [];
+      const flush = () => {
+        let lastWildcard;
+        run.forEach((token, at) => {
+          if (token.wildcard) {
+            lastWildcard = at;
+          }
+        });
+        run.forEach((token, at) => {
+          if (!token.wildcard) {
+            out += token.single;
+            return;
+          }
+          out += at === lastWildcard ? WILDCARD : `(?:(?!${separatorAfter(run, at)})[^\\/])*`;
+        });
+        run = [];
+      };
+      tokens.forEach((token) => {
+        if (token.boundary === void 0) {
+          run.push(token);
+          return;
+        }
+        flush();
+        out += token.boundary;
+      });
+      flush();
+      return out;
+    };
+    var makeRegexPrefix = (pattern) => {
+      if (REGEX_ANCHORED_GLOBSTAR.test(pattern)) {
+        pattern = "**";
+      }
+      const { source, sources } = extractBrackets(pattern);
+      const replaced = REPLACERS.reduce(
+        // A pass whose matcher finds nothing hands back the very string it was
+        //   given, so asking first costs a search and saves a rewrite. Ten of the
+        //   fifteen passes never fire for a typical .gitignore line, and between
+        //   them they were 45% of this chain.
+        (prev, [matcher, replacer, required]) => {
+          if (matcher === DIRECT) {
+            return replacer(prev, pattern);
+          }
+          if (required !== UNDEFINED && prev.indexOf(required) < 0) {
+            return prev;
+          }
+          return matcher.test(prev) ? prev.replace(matcher, replacer.bind(pattern)) : prev;
+        },
+        source
+      );
+      return sources.length ? replaced.replace(
+        REGEX_RESTORE_PLACEHOLDER,
+        (match, index) => sources[index]
+      ) : replaced;
+    };
+    var checkSourceOf = (body, prefix) => {
+      if (body[body.length - 1] === SLASH) {
+        prefix = makeRegexPrefix(body.slice(0, -1));
+      }
+      const head = prefix.slice(0, -1);
+      const last = prefix[prefix.length - 1];
+      return last === TRAILING_WILDCARD ? `${head}$` : last === TRAILING_DOUBLESTAR ? head : NEVER_MATCH;
+    };
+    var matchesBasename = (body) => {
+      const index = body.indexOf(SLASH);
+      return index < 0 || index === body.length - 1;
+    };
+    var basenameOf = (path) => {
+      const end = path.length - 1;
+      const index = path.lastIndexOf(
+        SLASH,
+        path[end] === SLASH ? end - 1 : end
+      );
+      return index < 0 ? path : path.slice(index + 1);
+    };
+    var parentOf = (path) => {
+      if (path.charCodeAt(0) === SLASH_CODE || path.indexOf(DOUBLE_SLASH) >= 0) {
+        const slices = path.split(SLASH).filter(Boolean);
+        slices.pop();
+        return slices.length ? slices.join(SLASH) + SLASH : EMPTY;
+      }
+      const end = path.length - 1;
+      const cut = path.lastIndexOf(
+        SLASH,
+        path.charCodeAt(end) === SLASH_CODE ? end - 1 : end
+      );
+      return cut < 0 ? EMPTY : path.slice(0, cut + 1);
+    };
+    var isString = (subject) => typeof subject === "string";
+    var checkPattern = (pattern) => pattern && isString(pattern);
+    var splitPattern = (pattern) => (pattern[pattern.length - 1] === "\r" ? pattern.slice(0, -1) : pattern).split(REGEX_SPLITALL_CRLF).filter(Boolean);
+    var IgnoreRule = class {
+      constructor(pattern, mark, body, ignoreCase, negative, prefix) {
+        this.pattern = pattern;
+        this.mark = mark;
+        this.negative = negative;
+        define2(this, "body", body);
+        define2(this, "ignoreCase", ignoreCase);
+        define2(this, "regexPrefix", prefix);
+      }
+      // Worked out on first use and kept behind an own property, the way `regex`
+      //   caches itself in `_regex`. Deciding it in the constructor instead would
+      //   add a fourth `defineProperty` to every rule ever built, which cost 4% of
+      //   every compile -- including the compiles of rules that are never matched
+      //   against anything.
+      get _basenameOnly() {
+        return define2(this, "_basenameOnly", matchesBasename(this.body));
+      }
+      get regex() {
+        const key2 = UNDERSCORE + MODE_IGNORE;
+        if (this[key2]) {
+          return this[key2];
+        }
+        return this._make(MODE_IGNORE, key2);
+      }
+      get checkRegex() {
+        const key2 = UNDERSCORE + MODE_CHECK_IGNORE;
+        if (this[key2]) {
+          return this[key2];
+        }
+        return this._make(MODE_CHECK_IGNORE, key2);
+      }
+      _make(mode, key2) {
+        const str = pinWildcards(
+          mode === MODE_IGNORE ? this.regexPrefix.replace(REGEX_REPLACE_TRAILING_WILDCARD, replaceTrailingWildcard).replace(REGEX_REPLACE_TRAILING_DOUBLESTAR, replaceTrailingDoublestar) : checkSourceOf(this.body, this.regexPrefix)
+        );
+        const regex = this.ignoreCase ? new RegExp(str, "i") : new RegExp(str);
+        return define2(this, key2, regex);
+      }
+    };
+    var hasTrailingBackslash = (str) => {
+      let count = 0;
+      while (str[str.length - count - 1] === ESCAPE) {
+        count++;
+      }
+      return count % 2 === 1;
+    };
+    var trimEnd = (body, stripLineEnd) => {
+      let lineEnd = body.length;
+      let end;
+      for (; ; ) {
+        if (stripLineEnd && body[lineEnd - 1] === "\r") {
+          lineEnd--;
+        }
+        end = lineEnd;
+        while (body[end - 1] === SPACE) {
+          end--;
+        }
+        if (!stripLineEnd || body[end - 1] !== "\n") {
+          break;
+        }
+        lineEnd = end - 1;
+      }
+      if (end === lineEnd) {
+        return body.slice(0, lineEnd);
+      }
+      let backslashes = 0;
+      while (body[end - backslashes - 1] === ESCAPE) {
+        backslashes++;
+      }
+      return backslashes % 2 ? body.slice(0, end - 1) + SPACE : body.slice(0, end);
+    };
+    var createRule = (pattern, mark, ignoreCase, stripLineEnd, stripBOM) => {
+      let body = stripBOM && pattern[0] === BOM ? pattern.slice(1) : pattern;
+      if (body[0] === "#") {
+        return;
+      }
+      let negative = false;
+      if (body[0] === "!") {
+        negative = true;
+        body = body.slice(1);
+      }
+      const last = body[body.length - 1];
+      if (last === SPACE || stripLineEnd && (last === "\r" || last === "\n")) {
+        body = trimEnd(body, stripLineEnd);
+      }
+      if (!body || hasTrailingBackslash(body)) {
+        return;
+      }
+      body = body.replace(REGEX_REPLACE_LEADING_EXCAPED_EXCLAMATION, "!").replace(REGEX_REPLACE_LEADING_EXCAPED_HASH, "#");
+      const regexPrefix = makeRegexPrefix(body);
+      return new IgnoreRule(
+        pattern,
+        mark,
+        body,
+        ignoreCase,
+        negative,
+        regexPrefix
+      );
+    };
+    var RuleManager = class {
+      constructor(ignoreCase) {
+        this._ignoreCase = ignoreCase;
+        this._rules = [];
+        this._basenameCount = 0;
+      }
+      _add(pattern, index) {
+        if (pattern && pattern[KEY_IGNORE]) {
+          this._rules = this._rules.concat(pattern._rules._rules);
+          this._basenameCount += pattern._rules._basenameCount;
+          this._added = true;
+          return;
+        }
+        const isStr = isString(pattern);
+        const raw = isStr ? pattern : pattern.pattern;
+        const rule = checkPattern(raw) && createRule(
+          raw,
+          isStr ? UNDEFINED : pattern.mark,
+          this._ignoreCase,
+          !this._split,
+          this._stripBOM && !index
+        );
+        if (rule) {
+          this._added = true;
+          this._rules.push(rule);
+          if (matchesBasename(rule.body)) {
+            this._basenameCount++;
+          }
+        }
+      }
+      // @param {Array<string> | string | Ignore} pattern
+      add(pattern) {
+        this._added = false;
+        this._split = isString(pattern);
+        this._stripBOM = !this._split || pattern[0] === BOM;
+        makeArray(
+          this._split ? splitPattern(pattern) : pattern
+        ).forEach(this._add, this);
+        if (this._added) {
+          this._literalRules = UNDEFINED;
+        }
+        return this._added;
+      }
+      // Match the literal 'abc/' for `checkIgnore`, last rule wins. Only a rule
+      //   ending in a wildcard can match it (see `checkSourceOf`), so the rest
+      //   are left out once, rather than tested or compiled for every path.
+      testLiteral(path) {
+        const rules = this._literalRules || (this._literalRules = this._rules.filter(
+          ({ body }) => body[body.length - (body[body.length - 1] === SLASH ? 2 : 1)] === "*"
+        ));
+        let ignored = false;
+        let unignored = false;
+        let matchedRule;
+        for (let index = rules.length - 1; index >= 0; index--) {
+          const rule = rules[index];
+          if (rule.checkRegex.test(path)) {
+            ignored = !rule.negative;
+            unignored = rule.negative;
+            matchedRule = rule.negative ? UNDEFINED : rule;
+            break;
+          }
+        }
+        const ret = {
+          ignored,
+          unignored
+        };
+        if (matchedRule) {
+          ret.rule = matchedRule;
+        }
+        return ret;
+      }
+      // Test one single path without recursively checking parent directories
+      //
+      // - mode `string` either `MODE_IGNORE` or `MODE_CHECK_IGNORE`
+      // @returns {TestResult}
+      test(path, mode) {
+        const rules = this._rules;
+        const { length } = rules;
+        const shortcut = this._basenameCount * 2 >= length;
+        const basename = shortcut ? basenameOf(path) : path;
+        for (let index = length - 1; index >= 0; index--) {
+          const rule = rules[index];
+          if (rule[mode].test(
+            shortcut && rule._basenameOnly ? basename : path
+          )) {
+            const { negative } = rule;
+            const ret = {
+              ignored: !negative,
+              unignored: negative
+            };
+            if (!negative) {
+              ret.rule = rule;
+            }
+            return ret;
+          }
+        }
+        return {
+          ignored: false,
+          unignored: false
+        };
+      }
+    };
+    var throwError = (message, Ctor) => {
+      throw new Ctor(message);
+    };
+    var checkPath = (path, originalPath, doThrow) => {
+      if (!isString(path)) {
+        return doThrow(
+          `path must be a string, but got \`${originalPath}\``,
+          TypeError
+        );
+      }
+      if (!path) {
+        return doThrow(`path must not be empty`, TypeError);
+      }
+      if (checkPath.isNotRelative(path)) {
+        const r = "`path.relative()`d";
+        return doThrow(
+          `path should be a ${r} string, but got "${originalPath}"`,
+          RangeError
+        );
+      }
+      return true;
+    };
+    var isNotRelative = (path) => {
+      const first = path.charCodeAt(0);
+      if (first === SLASH_CODE) {
+        return true;
+      }
+      if (first !== DOT_CODE) {
+        return false;
+      }
+      if (path.length === 1) {
+        return true;
+      }
+      const second = path.charCodeAt(1);
+      if (second === SLASH_CODE) {
+        return true;
+      }
+      if (second !== DOT_CODE) {
+        return false;
+      }
+      return path.length === 2 || path.charCodeAt(2) === SLASH_CODE;
+    };
+    checkPath.isNotRelative = isNotRelative;
+    checkPath.convert = (p) => p;
+    var convertPath = (target) => isString(target) && checkPath.convert(target);
+    var Ignore = class {
+      constructor({
+        ignorecase = true,
+        ignoreCase = ignorecase,
+        allowRelativePaths = false
+      } = {}) {
+        define2(this, KEY_IGNORE, true);
+        this._rules = new RuleManager(ignoreCase);
+        this._strictPathCheck = !allowRelativePaths;
+        this._initCache();
+      }
+      _initCache() {
+        this._ignoreCache = /* @__PURE__ */ Object.create(null);
+        this._testCache = /* @__PURE__ */ Object.create(null);
+      }
+      add(pattern) {
+        if (this._rules.add(pattern)) {
+          this._initCache();
+        }
+        return this;
+      }
+      // legacy
+      addPattern(pattern) {
+        return this.add(pattern);
+      }
+      // @returns {TestResult}
+      _test(originalPath, cache, path) {
+        checkPath(
+          path,
+          originalPath,
+          this._strictPathCheck ? throwError : RETURN_FALSE
+        );
+        return path ? this._t(path, cache) : {
+          ignored: false,
+          unignored: false
+        };
+      }
+      checkIgnore(target) {
+        const path = convertPath(target);
+        if (!path || path.charCodeAt(path.length - 1) !== SLASH_CODE) {
+          return this._test(target, this._testCache, path);
+        }
+        const dir = this._t(path, this._testCache);
+        if (dir.ignored) {
+          return dir;
+        }
+        const literal = this._rules.testLiteral(path);
+        return literal.ignored || literal.unignored ? literal : dir;
+      }
+      _t(path, cache) {
+        const cached = cache[path];
+        if (cached) {
+          return cached;
+        }
+        const parentPath = parentOf(path);
+        const parent = parentPath ? this._t(parentPath, cache) : UNDEFINED;
+        return cache[path] = parent && parent.ignored ? parent : this._rules.test(path, MODE_IGNORE);
+      }
+      ignores(path) {
+        return this._test(path, this._ignoreCache, convertPath(path)).ignored;
+      }
+      createFilter() {
+        return (path) => !this.ignores(path);
+      }
+      filter(paths) {
+        return makeArray(paths).filter(this.createFilter());
+      }
+      // @returns {TestResult}
+      test(path) {
+        return this._test(path, this._testCache, convertPath(path));
+      }
+    };
+    var factory = (options) => new Ignore(options);
+    var isPathValid = (path) => checkPath(convertPath(path), path, RETURN_FALSE);
+    var setupWindows = () => {
+      const makePosix = (str) => /^\\\\\?\\/.test(str) || /["<>|\u0000-\u001F]+/u.test(str) ? str : str.replace(/\\/g, "/");
+      checkPath.convert = makePosix;
+      const REGEX_TEST_WINDOWS_PATH_ABSOLUTE = /^[a-z]:\//i;
+      checkPath.isNotRelative = (path) => REGEX_TEST_WINDOWS_PATH_ABSOLUTE.test(path) || isNotRelative(path);
+    };
+    if (
+      // Detect `process` so that it can run in browsers.
+      typeof process !== "undefined" && process.platform === "win32"
+    ) {
+      setupWindows();
+    }
+    module2.exports = factory;
+    factory.default = factory;
+    module2.exports.isPathValid = isPathValid;
+    define2(module2.exports, Symbol.for("setupWindows"), setupWindows);
+  }
+});
+
 // node_modules/@ts-morph/common/dist/typescript.js
 var require_typescript = __commonJS({
   "node_modules/@ts-morph/common/dist/typescript.js"(exports2, module2) {
@@ -52988,16 +53853,16 @@ ${lanes.join("\n")}
       });
       var stringToRegex = memoizeOne((pattern) => {
         try {
-          let slash = pattern.indexOf("/");
-          if (slash !== 0) {
+          let slash2 = pattern.indexOf("/");
+          if (slash2 !== 0) {
             return new RegExp(pattern);
           }
           const lastSlash = pattern.lastIndexOf("/");
-          if (slash === lastSlash) {
+          if (slash2 === lastSlash) {
             return new RegExp(pattern);
           }
-          while ((slash = pattern.indexOf("/", slash + 1)) !== lastSlash) {
-            if (pattern[slash - 1] !== "\\") {
+          while ((slash2 = pattern.indexOf("/", slash2 + 1)) !== lastSlash) {
+            if (pattern[slash2 - 1] !== "\\") {
               return new RegExp(pattern);
             }
           }
@@ -122239,7 +123104,7 @@ ${lanes.join("\n")}
           }
         }
         function createImportCallExpressionAMD(arg, containsLexicalThis) {
-          const resolve4 = factory2.createUniqueName("resolve");
+          const resolve6 = factory2.createUniqueName("resolve");
           const reject = factory2.createUniqueName("reject");
           const parameters = [
             factory2.createParameterDeclaration(
@@ -122248,7 +123113,7 @@ ${lanes.join("\n")}
               /*dotDotDotToken*/
               void 0,
               /*name*/
-              resolve4
+              resolve6
             ),
             factory2.createParameterDeclaration(
               /*modifiers*/
@@ -122265,7 +123130,7 @@ ${lanes.join("\n")}
                 factory2.createIdentifier("require"),
                 /*typeArguments*/
                 void 0,
-                [factory2.createArrayLiteralExpression([arg || factory2.createOmittedExpression()]), resolve4, reject]
+                [factory2.createArrayLiteralExpression([arg || factory2.createOmittedExpression()]), resolve6, reject]
               )
             )
           ]);
@@ -208847,8 +209712,8 @@ ${e.message}`;
         installPackage(options) {
           this.packageInstallId++;
           const request = { kind: "installPackage", ...options, id: this.packageInstallId };
-          const promise = new Promise((resolve4, reject) => {
-            (this.packageInstalledPromise ?? (this.packageInstalledPromise = /* @__PURE__ */ new Map())).set(this.packageInstallId, { resolve: resolve4, reject });
+          const promise = new Promise((resolve6, reject) => {
+            (this.packageInstalledPromise ?? (this.packageInstalledPromise = /* @__PURE__ */ new Map())).set(this.packageInstallId, { resolve: resolve6, reject });
           });
           this.installer.send(request);
           return promise;
@@ -211462,18 +212327,18 @@ var require_glob_parent = __commonJS({
     var isGlob = require_is_glob();
     var pathPosixDirname = require("path").posix.dirname;
     var isWin32 = require("os").platform() === "win32";
-    var slash = "/";
+    var slash2 = "/";
     var backslash = /\\/g;
     var enclosure = /[\{\[].*[\}\]]$/;
     var globby = /(^|[^\\])([\{\[]|\([^\)]+$)/;
     var escaped = /\\([\!\*\?\|\[\]\(\)\{\}])/g;
     module2.exports = function globParent(str, opts) {
       var options = Object.assign({ flipBackslashes: true }, opts);
-      if (options.flipBackslashes && isWin32 && str.indexOf(slash) < 0) {
-        str = str.replace(backslash, slash);
+      if (options.flipBackslashes && isWin32 && str.indexOf(slash2) < 0) {
+        str = str.replace(backslash, slash2);
       }
       if (enclosure.test(str)) {
-        str += slash;
+        str += slash2;
       }
       str += "a";
       do {
@@ -214826,9 +215691,9 @@ var require_tasks = __commonJS({
     var utils = require_utils3();
     function generate(input, settings) {
       const patterns = processPatterns(input, settings);
-      const ignore = processPatterns(settings.ignore, settings);
+      const ignore2 = processPatterns(settings.ignore, settings);
       const positivePatterns = getPositivePatterns(patterns);
-      const negativePatterns = getNegativePatternsAsPositive(patterns, ignore);
+      const negativePatterns = getNegativePatternsAsPositive(patterns, ignore2);
       const staticPatterns = positivePatterns.filter((pattern) => utils.pattern.isStaticPattern(pattern, settings));
       const dynamicPatterns = positivePatterns.filter((pattern) => utils.pattern.isDynamicPattern(pattern, settings));
       const staticTasks = convertPatternsToTasks(
@@ -214875,8 +215740,8 @@ var require_tasks = __commonJS({
       return utils.pattern.getPositivePatterns(patterns);
     }
     exports2.getPositivePatterns = getPositivePatterns;
-    function getNegativePatternsAsPositive(patterns, ignore) {
-      const negative = utils.pattern.getNegativePatterns(patterns).concat(ignore);
+    function getNegativePatternsAsPositive(patterns, ignore2) {
+      const negative = utils.pattern.getNegativePatterns(patterns).concat(ignore2);
       const positive = negative.map(utils.pattern.convertToPositivePattern);
       return positive;
     }
@@ -215716,41 +216581,41 @@ var require_queue = __commonJS({
       queue.drained = drained;
       return queue;
       function push(value2) {
-        var p = new Promise(function(resolve4, reject) {
+        var p = new Promise(function(resolve6, reject) {
           pushCb(value2, function(err, result) {
             if (err) {
               reject(err);
               return;
             }
-            resolve4(result);
+            resolve6(result);
           });
         });
         p.catch(noop);
         return p;
       }
       function unshift(value2) {
-        var p = new Promise(function(resolve4, reject) {
+        var p = new Promise(function(resolve6, reject) {
           unshiftCb(value2, function(err, result) {
             if (err) {
               reject(err);
               return;
             }
-            resolve4(result);
+            resolve6(result);
           });
         });
         p.catch(noop);
         return p;
       }
       function drained() {
-        var p = new Promise(function(resolve4) {
+        var p = new Promise(function(resolve6) {
           process.nextTick(function() {
             if (queue.idle()) {
-              resolve4();
+              resolve6();
             } else {
               var previousDrain = queue.drain;
               queue.drain = function() {
                 if (typeof previousDrain === "function") previousDrain();
-                resolve4();
+                resolve6();
                 queue.drain = previousDrain;
               };
             }
@@ -216236,9 +217101,9 @@ var require_stream3 = __commonJS({
         });
       }
       _getStat(filepath) {
-        return new Promise((resolve4, reject) => {
+        return new Promise((resolve6, reject) => {
           this._stat(filepath, this._fsStatSettings, (error, stats) => {
-            return error === null ? resolve4(stats) : reject(error);
+            return error === null ? resolve6(stats) : reject(error);
           });
         });
       }
@@ -216262,10 +217127,10 @@ var require_async5 = __commonJS({
         this._readerStream = new stream_1.default(this._settings);
       }
       dynamic(root, options) {
-        return new Promise((resolve4, reject) => {
+        return new Promise((resolve6, reject) => {
           this._walkAsync(root, options, (error, entries) => {
             if (error === null) {
-              resolve4(entries);
+              resolve6(entries);
             } else {
               reject(error);
             }
@@ -216275,10 +217140,10 @@ var require_async5 = __commonJS({
       async static(patterns, options) {
         const entries = [];
         const stream = this._readerStream.static(patterns, options);
-        return new Promise((resolve4, reject) => {
+        return new Promise((resolve6, reject) => {
           stream.once("error", reject);
           stream.on("data", (entry) => entries.push(entry));
-          stream.once("end", () => resolve4(entries));
+          stream.once("end", () => resolve6(entries));
         });
       }
     };
@@ -217020,7 +217885,7 @@ var require_path_browserify = __commonJS({
     }
     var posix = {
       // path.resolve([from ...], to)
-      resolve: function resolve4() {
+      resolve: function resolve6() {
         var resolvedPath = "";
         var resolvedAbsolute = false;
         var cwd;
@@ -248874,12 +249739,12 @@ type XMLHttpRequestResponseType = "" | "arraybuffer" | "blob" | "document" | "js
     };
     var NodeRuntimeFileSystem = class {
       delete(path2) {
-        return new Promise((resolve4, reject) => {
+        return new Promise((resolve6, reject) => {
           fs__namespace.rm(path2, { recursive: true }, (err) => {
             if (err)
               reject(err);
             else
-              resolve4();
+              resolve6();
           });
         });
       }
@@ -248898,12 +249763,12 @@ type XMLHttpRequestResponseType = "" | "arraybuffer" | "blob" | "document" | "js
         }));
       }
       readFile(filePath, encoding = "utf-8") {
-        return new Promise((resolve4, reject) => {
+        return new Promise((resolve6, reject) => {
           fs__namespace.readFile(filePath, encoding, (err, data) => {
             if (err)
               reject(err);
             else
-              resolve4(data);
+              resolve6(data);
           });
         });
       }
@@ -248911,12 +249776,12 @@ type XMLHttpRequestResponseType = "" | "arraybuffer" | "blob" | "document" | "js
         return fs__namespace.readFileSync(filePath, encoding);
       }
       async writeFile(filePath, fileText) {
-        await new Promise((resolve4, reject) => {
+        await new Promise((resolve6, reject) => {
           fs__namespace.writeFile(filePath, fileText, (err) => {
             if (err)
               reject(err);
             else
-              resolve4();
+              resolve6();
           });
         });
       }
@@ -248930,12 +249795,12 @@ type XMLHttpRequestResponseType = "" | "arraybuffer" | "blob" | "document" | "js
         fs__namespace.mkdirSync(dirPath, { recursive: true });
       }
       move(srcPath, destPath) {
-        return new Promise((resolve4, reject) => {
+        return new Promise((resolve6, reject) => {
           fs__namespace.rename(srcPath, destPath, (err) => {
             if (err)
               reject(err);
             else
-              resolve4();
+              resolve6();
           });
         });
       }
@@ -248943,12 +249808,12 @@ type XMLHttpRequestResponseType = "" | "arraybuffer" | "blob" | "document" | "js
         fs__namespace.renameSync(srcPath, destPath);
       }
       copy(srcPath, destPath) {
-        return new Promise((resolve4, reject) => {
+        return new Promise((resolve6, reject) => {
           fs__namespace.copyFile(srcPath, destPath, (err) => {
             if (err)
               reject(err);
             else
-              resolve4();
+              resolve6();
           });
         });
       }
@@ -248956,15 +249821,15 @@ type XMLHttpRequestResponseType = "" | "arraybuffer" | "blob" | "document" | "js
         fs__namespace.copyFileSync(srcPath, destPath);
       }
       stat(path2) {
-        return new Promise((resolve4, reject) => {
+        return new Promise((resolve6, reject) => {
           fs__namespace.stat(path2, (err, stat) => {
             if (err) {
               if (err.code === "ENOENT" || err.code === "ENOTDIR")
-                resolve4(void 0);
+                resolve6(void 0);
               else
                 reject(err);
             } else {
-              resolve4(stat);
+              resolve6(stat);
             }
           });
         });
@@ -272431,7 +273296,7 @@ Node text: ${this.#forgottenText}`;
 
 // src/cli.ts
 var import_promises2 = require("node:fs/promises");
-var import_node_fs7 = require("node:fs");
+var import_node_fs9 = require("node:fs");
 var import_node_path11 = require("node:path");
 
 // src/catalog/seed.generated.ts
@@ -275828,7 +276693,7 @@ var CATALOG_ITEMS = [
 var PRODUCT_NAME = "rushhour";
 
 // src/detect/index.ts
-var import_node_path4 = require("node:path");
+var import_node_path5 = require("node:path");
 
 // src/detect/stack.ts
 var import_node_fs = require("node:fs");
@@ -275895,16 +276760,92 @@ function detectStack(root) {
 }
 
 // src/detect/project.ts
-var import_ts_morph2 = __toESM(require_ts_morph(), 1);
-var import_node_path3 = require("node:path");
+var import_node_fs4 = require("node:fs");
+var import_node_path4 = require("node:path");
+var import_ignore = __toESM(require_ignore(), 1);
+var import_ts_morph3 = __toESM(require_ts_morph(), 1);
 
 // src/detect/routes.ts
+var import_node_path3 = require("node:path");
+var import_node_fs3 = require("node:fs");
+var import_ts_morph2 = __toESM(require_ts_morph(), 1);
+
+// src/rules/helpers.ts
+var import_node_crypto = require("node:crypto");
+var import_node_fs2 = require("node:fs");
 var import_node_path2 = require("node:path");
 var import_ts_morph = __toESM(require_ts_morph(), 1);
+function fileHash(filePath) {
+  return (0, import_node_crypto.createHash)("sha256").update((0, import_node_fs2.readFileSync)(filePath)).digest("hex");
+}
+function fileRoute(ctx, filePath) {
+  const relativeFile = (0, import_node_path2.relative)(ctx.root, filePath).split(import_node_path2.sep).join("/");
+  const direct = ctx.routes.find((route) => route.file === relativeFile);
+  if (direct) return direct.route;
+  const routes = ctx.sourceRoutes?.get(relativeFile) ?? [];
+  if (routes.length === 1) return routes[0];
+  if (routes.length > 1) return `(shared; reachable from ${routes.length} routes: ${routes.slice(0, 3).join(", ")}${routes.length > 3 ? ", \u2026" : ""})`;
+  return "(shared)";
+}
+function finding(ctx, rule, node, message, severity = "high") {
+  const filePath = node.getSourceFile().getFilePath();
+  return {
+    ruleId: rule.family,
+    family: rule.family,
+    tier: rule.tier,
+    severity,
+    confidence: rule.confidence,
+    evidenceLevel: rule.minEvidence,
+    evidence: { file: (0, import_node_path2.relative)(ctx.root, filePath).split(import_node_path2.sep).join("/"), line: node.getStartLineNumber(), hash: fileHash(filePath) },
+    route: fileRoute(ctx, filePath),
+    message,
+    whyItHurts: rule.whyItHurts
+  };
+}
+function findingAtFile(ctx, rule, filePath, line, message, evidenceLevel = "static", severity = "high") {
+  return {
+    ruleId: rule.family,
+    family: rule.family,
+    tier: rule.tier,
+    severity,
+    confidence: rule.confidence,
+    evidenceLevel,
+    evidence: { file: (0, import_node_path2.relative)(ctx.root, filePath).split(import_node_path2.sep).join("/"), line, hash: fileHash(filePath) },
+    route: fileRoute(ctx, filePath),
+    message,
+    whyItHurts: rule.whyItHurts
+  };
+}
+function isCallInsideLoop(node) {
+  let parent = node.getParent();
+  while (parent) {
+    if (parent.getKind() === import_ts_morph.SyntaxKind.ForStatement || parent.getKind() === import_ts_morph.SyntaxKind.ForOfStatement || parent.getKind() === import_ts_morph.SyntaxKind.ForInStatement || parent.getKind() === import_ts_morph.SyntaxKind.WhileStatement || parent.getKind() === import_ts_morph.SyntaxKind.DoStatement || parent.getKind() === import_ts_morph.SyntaxKind.CallExpression && /^(forEach|map|flatMap)$/.test(parent.getExpression().getText().split(".").pop() ?? "")) return true;
+    if (parent.getKind() === import_ts_morph.SyntaxKind.FunctionDeclaration || parent.getKind() === import_ts_morph.SyntaxKind.ArrowFunction || parent.getKind() === import_ts_morph.SyntaxKind.MethodDeclaration || parent.getKind() === import_ts_morph.SyntaxKind.FunctionExpression) {
+      const callback = parent.getParent();
+      if (callback?.getKind() === import_ts_morph.SyntaxKind.CallExpression && /^(forEach|map|flatMap)$/.test(callback.getExpression().getText().split(".").pop() ?? "")) return true;
+      return false;
+    }
+    parent = parent.getParent();
+  }
+  return false;
+}
+function isFetchCall(node) {
+  return node.getExpression().getText() === "fetch" || node.getExpression().getText().endsWith(".fetch");
+}
+function hasTimeoutOrSignal(node) {
+  const args = node.getArguments().map((arg) => arg.getText()).join(",");
+  return /\bsignal\s*:|AbortSignal\.(?:timeout|any)|\btimeout\s*:/.test(args);
+}
+function hasOrderedWrite(text) {
+  const withoutModelRequests = text.replace(/\.(?:messages|responses|chat\.completions)\.create\s*\(/gi, ".modelRequest(");
+  return /\b(?:sync|synchronize|refresh|ensure|write|save|persist|mutate|insert|update|delete|upsert|remove|publish|enqueue|send|execute|create)\w*\s*\(|\b(?:INSERT|UPDATE|DELETE)\b/i.test(withoutModelRequests) || /\bfetch\s*\([\s\S]{0,300}\bmethod\s*:\s*["'](?:POST|PUT|PATCH|DELETE)["']/i.test(withoutModelRequests);
+}
+
+// src/detect/routes.ts
 var dbCall = /^(findMany|findFirst|findUnique|findOne|create|update|delete|upsert|query|execute|select|insert|updateTable|deleteFrom|\$queryRaw|\$executeRaw)$/i;
 var heavyPackage = /^(lodash|moment|@fortawesome\/free-solid-svg-icons|react-icons)$/;
 function routeFromFile(filePath, root) {
-  const path = (0, import_node_path2.relative)(root, filePath).split(import_node_path2.sep).join("/");
+  const path = (0, import_node_path3.relative)(root, filePath).split(import_node_path3.sep).join("/");
   const app = path.match(/^(?:src\/)?app\/(.+)\/(page|route)\.[cm]?[jt]sx?$/);
   if (app) {
     const routePath = app[1].replace(/\/(page|route)$/, "").split("/").filter((segment) => !/^\([^/]+\)$/.test(segment) && !segment.startsWith("@")).join("/").replace(/\[[^/]+\]/g, ":param");
@@ -275924,37 +276865,117 @@ function isClient(file) {
 }
 function sequentialAwaitCount(file) {
   let count = 0;
-  for (const block of file.getDescendantsOfKind(import_ts_morph.SyntaxKind.Block)) {
+  for (const block of file.getDescendantsOfKind(import_ts_morph2.SyntaxKind.Block)) {
     const statements = block.getStatements();
     for (let index = 1; index < statements.length; index++) {
       const previous = statements[index - 1];
       const current = statements[index];
-      if (!previous.getDescendantsOfKind(import_ts_morph.SyntaxKind.AwaitExpression).length || !current.getDescendantsOfKind(import_ts_morph.SyntaxKind.AwaitExpression).length) continue;
-      const priorNames = previous.getDescendantsOfKind(import_ts_morph.SyntaxKind.VariableDeclaration).flatMap((declaration) => {
+      const previousAwaits = previous.getDescendantsOfKind(import_ts_morph2.SyntaxKind.AwaitExpression);
+      const currentAwaits = current.getDescendantsOfKind(import_ts_morph2.SyntaxKind.AwaitExpression);
+      if (previousAwaits.length !== 1 || currentAwaits.length !== 1) continue;
+      if (![import_ts_morph2.SyntaxKind.ExpressionStatement, import_ts_morph2.SyntaxKind.VariableStatement].includes(previous.getKind()) || ![import_ts_morph2.SyntaxKind.ExpressionStatement, import_ts_morph2.SyntaxKind.VariableStatement].includes(current.getKind())) continue;
+      if (hasOrderedWrite(previousAwaits[0].getExpression().getText() + " " + currentAwaits[0].getExpression().getText())) continue;
+      const priorNames = previous.getDescendantsOfKind(import_ts_morph2.SyntaxKind.VariableDeclaration).flatMap((declaration) => {
         const nameNode = declaration.getNameNode();
-        return nameNode.getKind() === import_ts_morph.SyntaxKind.Identifier ? [nameNode.getText()] : nameNode.getDescendantsOfKind(import_ts_morph.SyntaxKind.Identifier).map((identifier) => identifier.getText());
+        return nameNode.getKind() === import_ts_morph2.SyntaxKind.Identifier ? [nameNode.getText()] : nameNode.getDescendantsOfKind(import_ts_morph2.SyntaxKind.Identifier).map((identifier) => identifier.getText());
       }).filter((name2) => /^[\w$]+$/.test(name2));
-      const currentNames = new Set(current.getDescendantsOfKind(import_ts_morph.SyntaxKind.Identifier).map((identifier) => identifier.getText()));
+      const currentNames = new Set(current.getDescendantsOfKind(import_ts_morph2.SyntaxKind.Identifier).map((identifier) => identifier.getText()));
       if (priorNames.some((name2) => currentNames.has(name2))) continue;
       count++;
     }
   }
   return count;
 }
-function importTree(project, entry) {
+function stripJsonComments(source) {
+  let output = "";
+  let inString = false;
+  let escaped = false;
+  let lineComment = false;
+  let blockComment = false;
+  const text = source.replace(/^\uFEFF/, "");
+  for (let index = 0; index < text.length; index++) {
+    const character = text[index];
+    const next = text[index + 1];
+    if (inString) {
+      output += character;
+      if (escaped) escaped = false;
+      else if (character === "\\") escaped = true;
+      else if (character === '"') inString = false;
+    } else if (lineComment) {
+      if (character === "\n" || character === "\r") {
+        output += character;
+        lineComment = false;
+      } else output += " ";
+    } else if (blockComment) {
+      if (character === "*" && next === "/") {
+        output += "  ";
+        index++;
+        blockComment = false;
+      } else output += character === "\n" || character === "\r" ? character : " ";
+    } else if (character === '"') {
+      output += character;
+      inString = true;
+    } else if (character === "/" && next === "/") {
+      output += "  ";
+      index++;
+      lineComment = true;
+    } else if (character === "/" && next === "*") {
+      output += "  ";
+      index++;
+      blockComment = true;
+    } else output += character;
+  }
+  return output.replace(/,\s*([}\]])/g, "$1");
+}
+function readPathAliases(root) {
+  for (const name2 of ["tsconfig.json", "jsconfig.json"]) {
+    const configPath = (0, import_node_path3.resolve)(root, name2);
+    if (!(0, import_node_fs3.existsSync)(configPath)) continue;
+    let compiler;
+    try {
+      const parsed = JSON.parse(stripJsonComments((0, import_node_fs3.readFileSync)(configPath, "utf8")));
+      compiler = parsed.compilerOptions;
+    } catch {
+      continue;
+    }
+    if (!compiler?.paths) continue;
+    const base = (0, import_node_path3.resolve)(root, compiler.baseUrl ?? ".");
+    return Object.entries(compiler.paths).map(([pattern, targets]) => {
+      const star = pattern.indexOf("*");
+      return { prefix: star < 0 ? pattern : pattern.slice(0, star), suffix: star < 0 ? "" : pattern.slice(star + 1), targets, base };
+    });
+  }
+  return [];
+}
+function importCandidates(project, base) {
+  const extensions = [".ts", ".tsx", ".js", ".jsx", ".mts", ".cts", ".mjs", ".cjs"];
+  const hasExtension = /\.[cm]?[jt]sx?$/.test(base);
+  const candidates = hasExtension ? [base] : [base, ...extensions.map((extension) => `${base}${extension}`), ...extensions.map((extension) => (0, import_node_path3.resolve)(base, `index${extension}`))];
+  return candidates.map((candidate) => project.getSourceFile((0, import_node_path3.resolve)(candidate))).find(Boolean);
+}
+function importTargets(specifier, currentPath, root, aliases) {
+  if (specifier.startsWith(".")) return [(0, import_node_path3.resolve)((0, import_node_path3.dirname)(currentPath), specifier)];
+  const mapped = [];
+  for (const alias of aliases) {
+    if (!specifier.startsWith(alias.prefix) || !specifier.endsWith(alias.suffix)) continue;
+    const middle = specifier.slice(alias.prefix.length, specifier.length - alias.suffix.length || void 0);
+    for (const target of alias.targets) mapped.push((0, import_node_path3.resolve)(alias.base, target.replace("*", middle)));
+  }
+  if (mapped.length) return mapped;
+  if (specifier.startsWith("@/")) return [(0, import_node_path3.resolve)(root, "src", specifier.slice(2)), (0, import_node_path3.resolve)(root, specifier.slice(2))];
+  return [];
+}
+function importTree(project, entry, root, aliases) {
   const visited = /* @__PURE__ */ new Map();
   const queue = [entry];
   while (queue.length) {
     const current = queue.shift();
-    const currentPath = (0, import_node_path2.resolve)(current.getFilePath());
+    const currentPath = (0, import_node_path3.resolve)(current.getFilePath());
     if (visited.has(currentPath)) continue;
     visited.set(currentPath, current);
     for (const declaration of current.getImportDeclarations()) {
       const specifier = declaration.getModuleSpecifierValue();
-      if (!specifier.startsWith(".")) continue;
-      const base = (0, import_node_path2.resolve)((0, import_node_path2.dirname)(currentPath), specifier);
-      const candidates = [".ts", ".tsx", ".js", ".jsx", ".mts", ".cts"].map((extension) => `${base}${extension}`).concat(["index.ts", "index.tsx", "index.js", "index.jsx"].map((name2) => (0, import_node_path2.resolve)(base, name2)));
-      const imported = candidates.map((candidate) => project.getSourceFile(candidate)).find(Boolean);
+      const imported = importTargets(specifier, currentPath, root, aliases).map((base) => importCandidates(project, base)).find(Boolean);
       if (imported) queue.push(imported);
     }
   }
@@ -275962,7 +276983,7 @@ function importTree(project, entry) {
 }
 function implicitParents(project, sourceFile, detectedKind, root) {
   if (detectedKind !== "page") return [];
-  const relativePath = (0, import_node_path2.relative)(root, sourceFile.getFilePath()).split(import_node_path2.sep).join("/");
+  const relativePath = (0, import_node_path3.relative)(root, sourceFile.getFilePath()).split(import_node_path3.sep).join("/");
   const parents = [];
   if (/^(?:src\/)?app\//.test(relativePath)) {
     const appPrefix = relativePath.startsWith("src/app/") ? "src/app" : "app";
@@ -275973,7 +276994,7 @@ function implicitParents(project, sourceFile, detectedKind, root) {
       current = current ? `${current}/${part}` : part;
       if (current === appPrefix || current.startsWith(`${appPrefix}/`)) {
         for (const extension of ["tsx", "ts", "jsx", "js"]) {
-          const candidate = project.getSourceFile((0, import_node_path2.resolve)(root, `${current}/layout.${extension}`));
+          const candidate = project.getSourceFile((0, import_node_path3.resolve)(root, `${current}/layout.${extension}`));
           if (candidate) {
             parents.push(candidate);
             break;
@@ -275984,7 +277005,7 @@ function implicitParents(project, sourceFile, detectedKind, root) {
   } else if (/^(?:src\/)?pages\//.test(relativePath)) {
     const pagesPrefix = relativePath.startsWith("src/pages/") ? "src/pages" : "pages";
     for (const extension of ["tsx", "ts", "jsx", "js"]) {
-      const candidate = project.getSourceFile((0, import_node_path2.resolve)(root, `${pagesPrefix}/_app.${extension}`));
+      const candidate = project.getSourceFile((0, import_node_path3.resolve)(root, `${pagesPrefix}/_app.${extension}`));
       if (candidate) {
         parents.push(candidate);
         break;
@@ -275995,22 +277016,30 @@ function implicitParents(project, sourceFile, detectedKind, root) {
 }
 function inventoryRoutes(project, sourceFiles, root) {
   const routes = [];
+  const sourceRoutes = /* @__PURE__ */ new Map();
+  const aliases = readPathAliases(root);
   for (const sourceFile of sourceFiles) {
     const sourceText2 = sourceFile.getFullText();
-    const relativeFile = (0, import_node_path2.relative)(root, sourceFile.getFilePath()).split(import_node_path2.sep).join("/");
+    const relativeFile = (0, import_node_path3.relative)(root, sourceFile.getFilePath()).split(import_node_path3.sep).join("/");
     const actionFile = /^\s*["']use server["']\s*;?/m.test(sourceText2) || /function\s+\w+\s*\([^)]*\)\s*\{\s*["']use server["']/.test(sourceText2);
     const detected = routeFromFile(sourceFile.getFilePath(), root) ?? (actionFile ? { route: `action:${relativeFile.replace(/\.[^.]+$/, "")}`, kind: "action" } : void 0);
     if (!detected) continue;
-    const tree = [...new Map([sourceFile, ...implicitParents(project, sourceFile, detected.kind, root)].flatMap((entry) => importTree(project, entry)).map((entry) => [(0, import_node_path2.resolve)(entry.getFilePath()), entry])).values()];
-    const dbCalls = tree.reduce((total, file) => total + file.getDescendantsOfKind(import_ts_morph.SyntaxKind.CallExpression).filter((node) => dbCall.test(node.getExpression().getText().split(".").pop() ?? "")).length, 0);
-    const outboundFetches = tree.reduce((total, file) => total + file.getDescendantsOfKind(import_ts_morph.SyntaxKind.CallExpression).filter((node) => node.getExpression().getText() === "fetch").length, 0);
+    const tree = [...new Map([sourceFile, ...implicitParents(project, sourceFile, detected.kind, root)].flatMap((entry) => importTree(project, entry, root, aliases)).map((entry) => [(0, import_node_path3.resolve)(entry.getFilePath()), entry])).values()];
+    for (const entry of tree) {
+      const relativePath = (0, import_node_path3.relative)(root, entry.getFilePath()).split(import_node_path3.sep).join("/");
+      const reachable = sourceRoutes.get(relativePath) ?? /* @__PURE__ */ new Set();
+      reachable.add(detected.route);
+      sourceRoutes.set(relativePath, reachable);
+    }
+    const dbCalls = tree.reduce((total, file) => total + file.getDescendantsOfKind(import_ts_morph2.SyntaxKind.CallExpression).filter((node) => dbCall.test(node.getExpression().getText().split(".").pop() ?? "")).length, 0);
+    const outboundFetches = tree.reduce((total, file) => total + file.getDescendantsOfKind(import_ts_morph2.SyntaxKind.CallExpression).filter((node) => node.getExpression().getText() === "fetch").length, 0);
     const sequentialAwaits = tree.reduce((total, file) => total + sequentialAwaitCount(file), 0);
     const clientComponents = tree.filter(isClient).length;
     const heavyImports = tree.reduce((total, file) => total + file.getImportDeclarations().filter((item) => heavyPackage.test(item.getModuleSpecifierValue())).length, 0);
-    const importance = detected.route === "/" ? 4 : /auth|dashboard/i.test(detected.route) ? 3 : /users|posts|search|\/api\//i.test(detected.route) ? 2 : 1;
+    const importance = detected.route === "/" ? 4 : /(?:^|\/)(?:auth|sign-in|sign-up|dashboard|jobs|resumes|applications|profile|bank|settings|cover-letters|chat)(?:\/|$)/i.test(detected.route) ? 3 : /users|posts|search|\/api\//i.test(detected.route) ? 2 : 1;
     routes.push({
       ...detected,
-      file: (0, import_node_path2.relative)(root, sourceFile.getFilePath()).split(import_node_path2.sep).join("/"),
+      file: (0, import_node_path3.relative)(root, sourceFile.getFilePath()).split(import_node_path3.sep).join("/"),
       dbCalls,
       outboundFetches,
       sequentialAwaits,
@@ -276019,89 +277048,106 @@ function inventoryRoutes(project, sourceFiles, root) {
       priority: importance
     });
   }
-  return routes.sort((a, b) => b.priority - a.priority || a.route.localeCompare(b.route) || a.file.localeCompare(b.file));
+  return {
+    routes: routes.sort((a, b) => b.priority - a.priority || a.route.localeCompare(b.route) || a.file.localeCompare(b.file)),
+    sourceRoutes: new Map([...sourceRoutes.entries()].map(([file, reachable]) => [file, [...reachable].sort()]))
+  };
 }
 
 // src/detect/project.ts
-function loadProject(root) {
-  const project = new import_ts_morph2.Project({ skipAddingFilesFromTsConfig: true, useInMemoryFileSystem: false });
-  const globs = ["ts", "tsx", "js", "jsx", "mjs", "cjs"].map((ext) => `${root.replace(/\\/g, "/")}/**/*.${ext}`);
-  project.addSourceFilesAtPaths(globs);
-  const excluded = ["node_modules", ".git", ".next", ".rushhour", "dist", "build"];
-  const sourceFiles = project.getSourceFiles().filter((file) => {
-    const path = (0, import_node_path3.relative)(root, file.getFilePath()).split(import_node_path3.sep).join("/");
-    return !excluded.some((segment) => path.split("/").includes(segment));
+var SOURCE_EXTENSIONS = /* @__PURE__ */ new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".mts", ".cts"]);
+var ALWAYS_IGNORED_DIRS = /* @__PURE__ */ new Set(["node_modules", ".next", ".git", "dist", "build", "coverage", ".agents", ".rushhour"]);
+var DEFAULT_IGNORED_DIRS = /* @__PURE__ */ new Set(["tests", "scripts", "e2e", "migrations"]);
+var BATCH_SIZE = 128;
+function slash(path) {
+  return path.split(import_node_path4.sep).join("/");
+}
+function readIgnoreFile(directory) {
+  const path = (0, import_node_path4.resolve)(directory, ".gitignore");
+  try {
+    const contents = (0, import_node_fs4.readFileSync)(path, "utf8");
+    return { base: directory, matcher: (0, import_ignore.default)().add(contents), hasNegation: /^\s*!/m.test(contents) };
+  } catch {
+    return void 0;
+  }
+}
+function ignoredByGit(files, root, path) {
+  return files.some(({ base, matcher }) => {
+    const relativePath = slash((0, import_node_path4.relative)(base, path));
+    return relativePath !== ".." && !relativePath.startsWith("../") && matcher.ignores(relativePath);
   });
-  return { project, sourceFiles, routes: inventoryRoutes(project, sourceFiles, root) };
+}
+function alwaysExcluded(root, path, includeTests) {
+  const relativePath = slash((0, import_node_path4.relative)(root, path));
+  const pieces = relativePath.split("/");
+  const file = pieces.at(-1) ?? "";
+  if (pieces.some((part) => ALWAYS_IGNORED_DIRS.has(part)) || file.startsWith(".env")) return true;
+  if (!includeTests && pieces.some((part) => DEFAULT_IGNORED_DIRS.has(part))) return true;
+  if (!includeTests && /\.(?:test|spec|stories)\.[^.]+$/i.test(file)) return true;
+  return false;
+}
+function discoverSourceFiles(root, options) {
+  const maxFiles = options.maxFiles ?? 5e3;
+  const includeTests = options.includeTests ?? false;
+  if (!Number.isInteger(maxFiles) || maxFiles < 1) throw new Error("--max-files must be a positive integer.");
+  const paths = [];
+  let truncated = false;
+  const walk = (directory, inheritedIgnores) => {
+    if (truncated) return;
+    const local = readIgnoreFile(directory);
+    const ignoreFiles = local ? [...inheritedIgnores, local] : inheritedIgnores;
+    let entries;
+    try {
+      entries = (0, import_node_fs4.readdirSync)(directory, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    entries.sort((a, b) => a.name.localeCompare(b.name));
+    for (const entry of entries) {
+      const path = (0, import_node_path4.resolve)(directory, entry.name);
+      if (alwaysExcluded(root, path, includeTests)) continue;
+      const gitIgnored = ignoredByGit(ignoreFiles, root, path);
+      if (entry.isDirectory()) {
+        if (gitIgnored && !ignoreFiles.some((item) => item.hasNegation)) continue;
+        walk(path, ignoreFiles);
+      } else if (entry.isFile() && !gitIgnored && SOURCE_EXTENSIONS.has(`.${entry.name.split(".").at(-1) ?? ""}`)) {
+        if (paths.length === maxFiles) {
+          truncated = true;
+          return;
+        }
+        paths.push(path);
+      }
+      if (truncated) return;
+    }
+  };
+  walk(root, []);
+  return { paths, truncated };
+}
+function loadProject(rootPath, options = {}) {
+  const root = (0, import_node_path4.resolve)(rootPath);
+  const { paths, truncated } = discoverSourceFiles(root, options);
+  const project = new import_ts_morph3.Project({ skipAddingFilesFromTsConfig: true, useInMemoryFileSystem: false });
+  for (let index = 0; index < paths.length; index += BATCH_SIZE) {
+    for (const path of paths.slice(index, index + BATCH_SIZE)) project.addSourceFileAtPath(path);
+  }
+  const sourceFiles = project.getSourceFiles().filter((file) => !alwaysExcluded(root, file.getFilePath(), options.includeTests ?? false));
+  const inventory = inventoryRoutes(project, sourceFiles, root);
+  const warnings = truncated ? [`Source file cap (${options.maxFiles ?? 5e3}) reached; scan is partial. Use --max-files N to raise the cap.`] : [];
+  return { project, sourceFiles, routes: inventory.routes, sourceRoutes: inventory.sourceRoutes, warnings };
+}
+function disposeProject(scan) {
+  for (const sourceFile of scan.project.getSourceFiles()) scan.project.removeSourceFile(sourceFile);
+  scan.sourceFiles.length = 0;
 }
 
 // src/detect/index.ts
-function detect(rootPath) {
-  const root = (0, import_node_path4.resolve)(rootPath);
-  return { root, stack: detectStack(root), project: loadProject(root) };
+function detect(rootPath, options = {}) {
+  const root = (0, import_node_path5.resolve)(rootPath);
+  return { root, stack: detectStack(root), project: loadProject(root, options) };
 }
 
 // src/rules/d1/m1.ts
 var import_ts_morph4 = __toESM(require_ts_morph(), 1);
-
-// src/rules/helpers.ts
-var import_node_crypto = require("node:crypto");
-var import_node_fs2 = require("node:fs");
-var import_node_path5 = require("node:path");
-var import_ts_morph3 = __toESM(require_ts_morph(), 1);
-function fileHash(filePath) {
-  return (0, import_node_crypto.createHash)("sha256").update((0, import_node_fs2.readFileSync)(filePath)).digest("hex");
-}
-function fileRoute(ctx, filePath) {
-  return ctx.routes.find((route) => route.file === (0, import_node_path5.relative)(ctx.root, filePath).split(import_node_path5.sep).join("/"))?.route ?? "(shared)";
-}
-function finding(ctx, rule, node, message, severity = "high") {
-  const filePath = node.getSourceFile().getFilePath();
-  return {
-    ruleId: rule.family,
-    family: rule.family,
-    tier: rule.tier,
-    severity,
-    confidence: rule.confidence,
-    evidenceLevel: rule.minEvidence,
-    evidence: { file: (0, import_node_path5.relative)(ctx.root, filePath).split(import_node_path5.sep).join("/"), line: node.getStartLineNumber(), hash: fileHash(filePath) },
-    route: fileRoute(ctx, filePath),
-    message,
-    whyItHurts: rule.whyItHurts
-  };
-}
-function findingAtFile(ctx, rule, filePath, line, message, evidenceLevel = "static", severity = "high") {
-  return {
-    ruleId: rule.family,
-    family: rule.family,
-    tier: rule.tier,
-    severity,
-    confidence: rule.confidence,
-    evidenceLevel,
-    evidence: { file: (0, import_node_path5.relative)(ctx.root, filePath).split(import_node_path5.sep).join("/"), line, hash: fileHash(filePath) },
-    route: fileRoute(ctx, filePath),
-    message,
-    whyItHurts: rule.whyItHurts
-  };
-}
-function isCallInsideLoop(node) {
-  let parent = node.getParent();
-  while (parent) {
-    if (parent.getKind() === import_ts_morph3.SyntaxKind.ForStatement || parent.getKind() === import_ts_morph3.SyntaxKind.ForOfStatement || parent.getKind() === import_ts_morph3.SyntaxKind.ForInStatement || parent.getKind() === import_ts_morph3.SyntaxKind.WhileStatement || parent.getKind() === import_ts_morph3.SyntaxKind.DoStatement || parent.getKind() === import_ts_morph3.SyntaxKind.CallExpression && /^(forEach|map|flatMap)$/.test(parent.getExpression().getText().split(".").pop() ?? "")) return true;
-    if (parent.getKind() === import_ts_morph3.SyntaxKind.FunctionDeclaration || parent.getKind() === import_ts_morph3.SyntaxKind.ArrowFunction || parent.getKind() === import_ts_morph3.SyntaxKind.MethodDeclaration) return false;
-    parent = parent.getParent();
-  }
-  return false;
-}
-function isFetchCall(node) {
-  return node.getExpression().getText() === "fetch" || node.getExpression().getText().endsWith(".fetch");
-}
-function hasTimeoutOrSignal(node) {
-  const args = node.getArguments().map((arg) => arg.getText()).join(",");
-  return /\bsignal\s*:|AbortSignal\.(?:timeout|any)|\btimeout\s*:/.test(args);
-}
-
-// src/rules/d1/m1.ts
 var nPlusOneRule = {
   family: "n-plus-one",
   tier: 1,
@@ -276133,18 +277179,24 @@ var missingTimeoutRule = {
   detect(ctx) {
     const findings = [];
     for (const sourceFile of ctx.sourceFiles) {
+      const groups = /* @__PURE__ */ new Map();
       for (const call of sourceFile.getDescendantsOfKind(import_ts_morph4.SyntaxKind.CallExpression)) {
         const sdkRequest = /\.messages\.create|\.chat\.completions\.create|\.responses\.create|\b(?:generateText|generateObject|streamText|streamObject)\b/.test(call.getExpression().getText());
-        if (!isFetchCall(call) && !(ctx.stack.aiSdk.length > 0 && sdkRequest) || hasTimeoutOrSignal(call)) continue;
-        findings.push(finding(ctx, this, call, "Outbound fetch or AI SDK call has no visible timeout or abort signal."));
+        if (!isFetchCall(call) && !(ctx.stack.aiSdk.length > 0 && sdkRequest)) continue;
+        const expression = call.getExpression().getText();
+        const client = isFetchCall(call) ? "fetch" : expression.match(/^([\w$]+)/)?.[1] ?? "ai-client";
+        const configured = !isFetchCall(call) && new RegExp(`(?:const|let|var)\\s+${client}\\s*=\\s*new\\s+[\\w$.]+\\s*\\([^)]*\\btimeout\\s*:`).test(sourceFile.getFullText());
+        if (configured || hasTimeoutOrSignal(call)) continue;
+        groups.set(client, [...groups.get(client) ?? [], call]);
       }
+      for (const [client, calls2] of groups) findings.push(finding(ctx, this, calls2[0], client === "fetch" ? `${calls2.length} fetch calls in this file have no visible timeout or abort signal.` : `${calls2.length} calls through ${client} in this file have no visible timeout or abort signal.`));
     }
     return findings;
   }
 };
 
 // src/rules/d1/m2.ts
-var import_node_fs3 = require("node:fs");
+var import_node_fs5 = require("node:fs");
 var import_node_path6 = require("node:path");
 var import_ts_morph5 = __toESM(require_ts_morph(), 1);
 function define(family, tier, confidence, whyItHurts, appliesWhen, detector) {
@@ -276240,7 +277292,11 @@ function independentAwaitPairs(file) {
       const current = statements[i];
       const previousAwaits = previous.getDescendantsOfKind(import_ts_morph5.SyntaxKind.AwaitExpression);
       const currentAwaits = current.getDescendantsOfKind(import_ts_morph5.SyntaxKind.AwaitExpression);
-      if (!previousAwaits.length || !currentAwaits.length) continue;
+      if (previousAwaits.length !== 1 || currentAwaits.length !== 1) continue;
+      if (![import_ts_morph5.SyntaxKind.ExpressionStatement, import_ts_morph5.SyntaxKind.VariableStatement].includes(previous.getKind()) || ![import_ts_morph5.SyntaxKind.ExpressionStatement, import_ts_morph5.SyntaxKind.VariableStatement].includes(current.getKind())) continue;
+      const previousText = previousAwaits[0].getExpression().getText();
+      const currentText = currentAwaits[0].getExpression().getText();
+      if (hasOrderedWrite(previousText + " " + currentText)) continue;
       const previousNames = previous.getDescendantsOfKind(import_ts_morph5.SyntaxKind.VariableDeclaration).flatMap((declaration) => {
         const nameNode = declaration.getNameNode();
         return nameNode.getKind() === import_ts_morph5.SyntaxKind.Identifier ? [nameNode.getText()] : nameNode.getDescendantsOfKind(import_ts_morph5.SyntaxKind.Identifier).map((identifier) => identifier.getText());
@@ -276259,7 +277315,12 @@ var sequentialAwaitsRule = define("sequential-awaits", 1, "medium", "Independent
 });
 var overuseUseClientRule = define("overuse-use-client", 2, "medium", "A client boundary can ship server-capable data work and its dependency tree to every browser.", (stack) => stack.framework === "next", (ctx, rule) => {
   const out = [];
-  for (const file of ctx.sourceFiles) if (inClient(file) && /\bfetch\s*\(/.test(sourceText(file)) && /useEffect|onChange|useState/.test(sourceText(file))) out.push(finding(ctx, rule, file, "Client page/component owns data fetching that can be moved behind a smaller server boundary."));
+  for (const file of ctx.sourceFiles) {
+    const text = sourceText(file);
+    if (!inClient(file)) continue;
+    const clientOnlyApi = /\b(?:useState|useEffect|useLayoutEffect|useRef|useContext|useReducer|useCallback|useMemo|window|document|localStorage|sessionStorage|navigator)\b/.test(text) || [...file.getDescendantsOfKind(import_ts_morph5.SyntaxKind.JsxAttribute)].some((attribute) => /^on[A-Z]/.test(attribute.getNameNode().getText()));
+    if (!clientOnlyApi) out.push(finding(ctx, rule, file, "Client boundary uses no browser API, React client hook, or event handler and may be server-rendered."));
+  }
   return out;
 });
 var fullLibraryImportRule = define("full-library-import", 2, "medium", "Whole-package imports can ship code that a route never uses.", (stack) => stack.supported, (ctx, rule) => {
@@ -276290,19 +277351,68 @@ var blockingScriptsRule = define("blocking-scripts", 2, "medium", "A synchronous
   }
   return out;
 });
+function unboundedDbListSource(ctx, file) {
+  for (const call of calls(file)) {
+    const query = name(call) === "findMany" || ctx.stack.orm === "drizzle" && name(call) === "select" && drizzleChain(call).includes(".from(");
+    if (!query) continue;
+    const text = `${call.getArguments().map((arg) => arg.getText()).join(" ")} ${drizzleChain(call)}`;
+    if (!/\b(?:take|limit|first|cursor)\s*:|\.limit\s*\(|\.paginate\s*\(/.test(text)) return true;
+  }
+  return false;
+}
+function stateLoadedFromUnboundedApi(ctx, file, stateName) {
+  const setter = `set${stateName[0]?.toUpperCase()}${stateName.slice(1)}`;
+  for (const fetchCall of calls(file).filter(isFetchCall)) {
+    const handler = fetchCall.getAncestors().find((node) => handlerMethod(node) && new RegExp(`\\b${setter}\\b`).test(node.getText()));
+    if (!handler) continue;
+    const argument = fetchCall.getArguments()[0]?.getText() ?? "";
+    const url = argument.match(/^["'`]([^"'`?]+)(?:\?[^"'`]*)?["'`]$/)?.[1];
+    if (!url?.startsWith("/")) continue;
+    const route = ctx.routes.find((candidate) => candidate.route === url.replace(/\/$/, ""));
+    const routeFile = route && ctx.project.getSourceFile((0, import_node_path6.resolve)(ctx.root, route.file));
+    if (routeFile && unboundedDbListSource(ctx, routeFile)) return true;
+  }
+  return false;
+}
 var unvirtualizedListRule = define("unvirtualized-long-list", 2, "medium", "Rendering every row increases DOM size, layout work, and memory as a list grows.", (stack) => stack.supported, (ctx, rule) => {
   const out = [];
   for (const file of ctx.sourceFiles) if (inClient(file)) for (const call of calls(file).filter((item) => name(item) === "map")) {
-    if (/react-window|react-virtualized|@tanstack\/virtual|useVirtualizer/.test(sourceText(file))) continue;
-    out.push(finding(ctx, rule, call, "Client component renders an array with map and has no visible list virtualization."));
+    const text = sourceText(file);
+    if (/react-window|react-virtualized|@tanstack\/virtual|useVirtualizer/.test(text)) continue;
+    const receiver = call.getExpression().getKind() === import_ts_morph5.SyntaxKind.PropertyAccessExpression ? call.getExpression().asKind(import_ts_morph5.SyntaxKind.PropertyAccessExpression)?.getExpression().getText() ?? "" : "";
+    const declaration = /^[\w$]+$/.test(receiver) ? file.getDescendantsOfKind(import_ts_morph5.SyntaxKind.VariableDeclaration).find((item) => item.getName() === receiver) : void 0;
+    const initializer = declaration?.getInitializer()?.getText() ?? "";
+    const literalArraySize = declaration?.getInitializerIfKind(import_ts_morph5.SyntaxKind.ArrayLiteralExpression)?.getElements().length ?? 0;
+    const stateSource = /^[\w$]+$/.test(receiver) && stateLoadedFromUnboundedApi(ctx, file, receiver);
+    const sourceLooksUnbounded = /\.findMany\s*\(|\.select\s*\(/.test(initializer) && !/\b(?:take|limit|cursor)\s*:|\.limit\s*\(|\.slice\s*\(/.test(initializer);
+    const knownLarge = literalArraySize >= 100 || /Array\.from\s*\(\s*\{\s*length\s*:\s*(?:[1-9]\d{2,})\b|new\s+Array\s*\(\s*(?:[1-9]\d{2,})\s*\)/.test(initializer);
+    if (!sourceLooksUnbounded && !stateSource && !knownLarge) continue;
+    out.push(finding(ctx, rule, call, "Array from an unbounded source or known-large length is rendered with map and has no visible virtualization."));
   }
   return out;
 });
-var missingFkIndexRule = define("missing-fk-index", 1, "medium", "Unindexed foreign keys can force scans on joins and relation filters as tables grow.", (stack) => stack.orm === "prisma" && stack.database === "postgres", (ctx, rule) => {
+var missingFkIndexRule = define("missing-fk-index", 1, "medium", "Unindexed foreign keys can force scans on joins and relation filters as tables grow.", (stack) => (stack.orm === "prisma" || stack.orm === "drizzle") && stack.database === "postgres", (ctx, rule) => {
   const out = [];
+  if (ctx.stack.orm === "drizzle") {
+    for (const file of ctx.sourceFiles) {
+      const text2 = sourceText(file);
+      if (!/\b(?:pgTable|pgSchema)\s*\(/.test(text2)) continue;
+      const indexed = /* @__PURE__ */ new Set();
+      for (const match of text2.matchAll(/\b(?:index|uniqueIndex)\s*\([^)]*\)\s*\.on\s*\(([^)]*)\)/g)) {
+        for (const column of match[1].matchAll(/\.([\w$]+)/g)) indexed.add(column[1]);
+      }
+      for (const lineMatch of text2.matchAll(/^\s*(\w+)\s*:\s*[^,\r\n]*\.references\s*\(/gm)) {
+        const column = lineMatch[1];
+        if (indexed.has(column)) continue;
+        const line = text2.slice(0, lineMatch.index ?? 0).split(/\r?\n/).length;
+        out.push(findingAtFile(ctx, rule, file.getFilePath(), line, `Drizzle foreign key column ${column} has no matching index.`));
+      }
+    }
+    return out;
+  }
   const schema = (0, import_node_path6.join)(ctx.root, "prisma", "schema.prisma");
-  if (!(0, import_node_fs3.existsSync)(schema)) return out;
-  const text = (0, import_node_fs3.readFileSync)(schema, "utf8");
+  if (!(0, import_node_fs5.existsSync)(schema)) return out;
+  const text = (0, import_node_fs5.readFileSync)(schema, "utf8");
   const modelRe = /model\s+(\w+)\s*\{([\s\S]*?)\n\}/g;
   for (const match of text.matchAll(modelRe)) {
     const body = match[2];
@@ -276327,9 +277437,9 @@ var serverlessPoolRule = define("serverless-pool", 1, "medium", "Creating a new 
 var regionMismatchRule = define("region-mismatch", 1, "medium", "Cross-region database round trips add latency to every dependent request.", (stack) => stack.database === "postgres" && stack.deploy.includes("vercel.json"), (ctx, rule) => {
   const vercelPath = (0, import_node_path6.join)(ctx.root, "vercel.json");
   const schemaPath = (0, import_node_path6.join)(ctx.root, "prisma", "schema.prisma");
-  if (!(0, import_node_fs3.existsSync)(vercelPath) || !(0, import_node_fs3.existsSync)(schemaPath)) return [];
-  const vercelText = (0, import_node_fs3.readFileSync)(vercelPath, "utf8");
-  const schemaText = (0, import_node_fs3.readFileSync)(schemaPath, "utf8");
+  if (!(0, import_node_fs5.existsSync)(vercelPath) || !(0, import_node_fs5.existsSync)(schemaPath)) return [];
+  const vercelText = (0, import_node_fs5.readFileSync)(vercelPath, "utf8");
+  const schemaText = (0, import_node_fs5.readFileSync)(schemaPath, "utf8");
   let regions = [];
   try {
     const config = JSON.parse(vercelText);
@@ -276347,13 +277457,18 @@ var offsetPaginationRule = define("offset-pagination-large", 2, "medium", "Large
   const out = [];
   for (const file of ctx.sourceFiles) for (const call of calls(file)) {
     const text = call.getArguments().map((arg) => arg.getText()).join(" ");
-    if (/\b(?:skip|offset)\s*:/.test(text)) out.push(finding(ctx, rule, call, "Query uses offset pagination; scan cost grows with the page offset."));
+    const offsetCall = name(call) === "offset" && (/^\d+$/.test(call.getArguments()[0]?.getText() ?? "") ? Number(call.getArguments()[0]?.getText()) >= 100 : Boolean(call.getArguments()[0]));
+    if (/\b(?:skip|offset)\s*:/.test(text) || offsetCall) out.push(finding(ctx, rule, call, "Query uses offset pagination; scan cost grows with the page offset."));
   }
   return out;
 });
 var overFetchingRule = define("over-fetching", 2, "medium", "Loading full records or deep relations transfers and hydrates fields the route may not need.", (stack) => stack.orm !== "none", (ctx, rule) => {
   const out = [];
   for (const file of ctx.sourceFiles) for (const call of calls(file)) {
+    if (ctx.stack.orm === "drizzle" && name(call) === "select" && drizzleChain(call).includes(".from(")) {
+      if (call.getArguments().length === 0) out.push(finding(ctx, rule, call, "Drizzle query selects every column instead of a narrow projection."));
+      continue;
+    }
     if (!/^(findMany|findFirst|findUnique|findOne)$/.test(name(call))) continue;
     const text = call.getArguments().map((arg) => arg.getText()).join(" ");
     if (/\binclude\s*:\s*\{[^}]*\w+\s*:\s*\{/.test(text) || !/\bselect\s*:/.test(text)) out.push(finding(ctx, rule, call, "ORM query loads whole records or nested relations without a narrow select."));
@@ -276446,12 +277561,41 @@ var unboundedPromiseAllRule = define("unbounded-promise-all", 1, "medium", "Unbo
   }
   return out;
 });
+function drizzleChain(call) {
+  let current = call;
+  while (true) {
+    const parent = current.getParent();
+    if (!parent || ![import_ts_morph5.SyntaxKind.CallExpression, import_ts_morph5.SyntaxKind.PropertyAccessExpression, import_ts_morph5.SyntaxKind.ElementAccessExpression, import_ts_morph5.SyntaxKind.ParenthesizedExpression].includes(parent.getKind())) break;
+    current = parent;
+  }
+  return current.getText();
+}
+function ignoredUnboundedQueryFile(file, root) {
+  const path = (0, import_node_path6.relative)(root, file.getFilePath()).split(import_node_path6.sep).join("/").toLowerCase();
+  return path.split("/").some((part) => ["export", "seed", "seeds", "script", "scripts", "migration", "migrations"].includes(part));
+}
+function ownerScopedQuery(text) {
+  return /\b(?:userId|ownerId|accountId|workspaceId|tenantId)\b/.test(text);
+}
 var unboundedQueryRule = define("unbounded-query", 1, "high", "A list query without a result bound can grow in memory and database work with the table.", (stack) => stack.orm !== "none", (ctx, rule) => {
   const out = [];
-  for (const file of ctx.sourceFiles) for (const call of calls(file)) {
-    if (!/^(findMany|query|execute|select)$/.test(name(call))) continue;
-    const text = call.getArguments().map((arg) => arg.getText()).join(" ");
-    if (!/\b(?:take|limit|first|cursor)\s*:|\.limit\s*\(/.test(text)) out.push(finding(ctx, rule, call, "List query has no visible take, limit, cursor, or pagination bound."));
+  for (const file of ctx.sourceFiles) {
+    if (ignoredUnboundedQueryFile(file, ctx.root)) continue;
+    for (const call of calls(file)) {
+      const queryName = name(call);
+      const drizzleSelect = ctx.stack.orm === "drizzle" && queryName === "select" && drizzleChain(call).includes(".from(");
+      if (!drizzleSelect && queryName !== "findMany") continue;
+      const chain = drizzleSelect ? drizzleChain(call) : "";
+      const text = `${call.getArguments().map((arg) => arg.getText()).join(" ")} ${chain}`;
+      if (/\b(?:take|limit|first|cursor)\s*:|\.limit\s*\(|\.paginate\s*\(/.test(text)) continue;
+      const ownerScoped = ownerScopedQuery(text);
+      const result = finding(ctx, rule, call, ownerScoped ? "Owner-scoped list query is unbounded; per-owner scope lowers exposure but results can still grow." : "List query has no visible take, limit, cursor, or pagination bound.");
+      if (ownerScoped) {
+        result.confidence = "medium";
+        result.severity = "medium";
+      }
+      out.push(result);
+    }
   }
   return out;
 });
@@ -276485,7 +277629,7 @@ var m2Rules = [
 ];
 
 // src/rules/d1/m4.ts
-var import_node_fs4 = require("node:fs");
+var import_node_fs6 = require("node:fs");
 var import_node_path7 = require("node:path");
 var defaults = {
   maxDbCalls: 5,
@@ -276511,8 +277655,8 @@ var budgetsAndCiRule = {
   fixRecipe: "references/rules/budgets-and-ci.md",
   detect(ctx) {
     const budgetPath = (0, import_node_path7.join)(ctx.root, `.${PRODUCT_NAME}`, "budgets.json");
-    if (!(0, import_node_fs4.existsSync)(budgetPath)) return [];
-    const text = (0, import_node_fs4.readFileSync)(budgetPath, "utf8");
+    if (!(0, import_node_fs6.existsSync)(budgetPath)) return [];
+    const text = (0, import_node_fs6.readFileSync)(budgetPath, "utf8");
     let config;
     try {
       config = JSON.parse(text);
@@ -276571,7 +277715,7 @@ var healthChecksRule = {
 };
 
 // src/rules/d2/dockerfile-quality.ts
-var import_node_fs5 = require("node:fs");
+var import_node_fs7 = require("node:fs");
 var import_node_path9 = require("node:path");
 var dockerfileQualityRule = {
   family: "dockerfile-quality",
@@ -276584,16 +277728,16 @@ var dockerfileQualityRule = {
   detect(ctx) {
     const dockerfile = (0, import_node_path9.join)(ctx.root, "Dockerfile");
     const packageFile = (0, import_node_path9.join)(ctx.root, "package.json");
-    if (!(0, import_node_fs5.existsSync)(dockerfile) || !(0, import_node_fs5.existsSync)(packageFile)) return [];
+    if (!(0, import_node_fs7.existsSync)(dockerfile) || !(0, import_node_fs7.existsSync)(packageFile)) return [];
     let hasDevDependencies = false;
     try {
-      const packageJson = JSON.parse((0, import_node_fs5.readFileSync)(packageFile, "utf8"));
+      const packageJson = JSON.parse((0, import_node_fs7.readFileSync)(packageFile, "utf8"));
       hasDevDependencies = Object.keys(packageJson.devDependencies ?? {}).length > 0;
     } catch {
       return [];
     }
     if (!hasDevDependencies) return [];
-    const text = (0, import_node_fs5.readFileSync)(dockerfile, "utf8");
+    const text = (0, import_node_fs7.readFileSync)(dockerfile, "utf8");
     const lines = text.split(/\r?\n/);
     const finalFrom = lines.reduce((last, line, index) => /^\s*FROM\b/i.test(line) ? index : last, -1);
     if (finalFrom < 0) return [];
@@ -276638,11 +277782,36 @@ var implemented = new Map([
   ...d2Stubs.map((rule) => [rule.family, rule]),
   ...implementedD2Rules.map((rule) => [rule.family, rule])
 ]);
+function getRule(family) {
+  return implemented.get(family);
+}
 function implementedFamilies() {
   return [...implemented.values()].filter((rule) => !rule.planned).map((rule) => rule.family).sort();
 }
 function plannedFamilies() {
   return [...implemented.values()].filter((rule) => rule.planned).map((rule) => rule.family).sort();
+}
+function routeImportance(ctx, finding2) {
+  const exact = ctx.routes.find((route) => route.route === finding2.route);
+  if (exact) return exact.priority;
+  const reachable = ctx.sourceRoutes?.get(finding2.evidence.file) ?? [];
+  const priorities = reachable.map((routeName) => ctx.routes.find((route) => route.route === routeName)?.priority ?? 1);
+  if (priorities.length) return Math.max(...priorities);
+  const fromFile = ctx.routes.find((route) => route.file === finding2.evidence.file);
+  return fromFile?.priority ?? 1;
+}
+function scaleWeight(scale) {
+  const ratios = [
+    scale.expectedUsers === null ? void 0 : scale.expectedUsers / 1e4,
+    scale.targetRps === null ? void 0 : scale.targetRps / 100
+  ].filter((ratio) => ratio !== void 0);
+  if (!ratios.length) return 1;
+  return Math.max(0.5, Math.min(3, Math.sqrt(Math.max(0.25, ...ratios))));
+}
+function severityFor(finding2, importance, scale) {
+  if (finding2.confidence !== "high") return "medium";
+  const score = 3 * importance * scaleWeight(scale);
+  return score >= 24 ? "critical" : score >= 9 ? "high" : "medium";
 }
 function runRules(families, ctx, scale = { expectedUsers: null, targetRps: null }) {
   const findings = [];
@@ -276651,13 +277820,11 @@ function runRules(families, ctx, scale = { expectedUsers: null, targetRps: null 
     if (!rule || rule.planned || !rule.appliesWhen(ctx.stack, scale)) continue;
     findings.push(...rule.detect(ctx));
   }
-  const routePriority = new Map(ctx.routes.map((route) => [route.route, route.priority]));
-  const severity = { critical: 3, high: 2, medium: 1 };
-  const confidence = { high: 3, medium: 2, low: 1 };
-  const risk = (finding2) => severity[finding2.severity] * confidence[finding2.confidence];
-  const routeRisk = /* @__PURE__ */ new Map();
-  for (const item of findings) routeRisk.set(item.route, Math.max(routeRisk.get(item.route) ?? 0, risk(item) * (routePriority.get(item.route) ?? 1)));
-  return findings.sort((a, b) => (routeRisk.get(b.route) ?? 0) - (routeRisk.get(a.route) ?? 0) || (routePriority.get(b.route) ?? 0) - (routePriority.get(a.route) ?? 0) || risk(b) - risk(a) || a.tier - b.tier || a.route.localeCompare(b.route) || a.evidence.file.localeCompare(b.evidence.file) || a.evidence.line - b.evidence.line || a.ruleId.localeCompare(b.ruleId));
+  const severityWeight2 = { critical: 3, high: 2, medium: 1 };
+  const confidenceWeight2 = { high: 3, medium: 2, low: 1 };
+  for (const item of findings) item.severity = severityFor(item, routeImportance(ctx, item), scale);
+  const score = (item) => severityWeight2[item.severity] * confidenceWeight2[item.confidence] * routeImportance(ctx, item);
+  return findings.sort((a, b) => score(b) - score(a) || routeImportance(ctx, b) - routeImportance(ctx, a) || confidenceWeight2[b.confidence] - confidenceWeight2[a.confidence] || a.tier - b.tier || a.route.localeCompare(b.route) || a.evidence.file.localeCompare(b.evidence.file) || a.evidence.line - b.evidence.line || a.ruleId.localeCompare(b.ruleId));
 }
 
 // src/report/coverage.ts
@@ -276665,7 +277832,7 @@ function ranges(ids) {
   const ordered = [...ids].sort((a, b) => a.localeCompare(b, void 0, { numeric: true }));
   return ordered.join(",");
 }
-function renderCoverage(items, families, scale = "unknown", supported = true, hasBudgets = true) {
+function renderCoverage(items, families, scale = "unknown", supported = true, hasBudgets = true, ruleCoverage) {
   const implemented2 = new Set(implementedFamilies());
   const planned = new Set(plannedFamilies());
   const counts = {};
@@ -276699,8 +277866,73 @@ function renderCoverage(items, families, scale = "unknown", supported = true, ha
     `Status: ${Object.entries(counts).sort(([a], [b]) => a.localeCompare(b)).map(([name2, count]) => `${name2}=${count}`).join(" ")}`,
     `Class: ${Object.entries(classCounts).sort(([a], [b]) => a.localeCompare(b)).map(([name2, count]) => `${name2}=${count}`).join(" ")}`
   ];
+  if (ruleCoverage) {
+    const statuses = implementedFamilies().map((family) => {
+      const rule = getRule(family);
+      let status;
+      if (!ruleCoverage.stack.supported) status = "unsupported stack";
+      else if (family === "budgets-and-ci" && !hasBudgets) status = "not applicable (no budgets configured)";
+      else if (!rule.appliesWhen(ruleCoverage.stack, ruleCoverage.scale)) status = "not applicable";
+      else {
+        const count = ruleCoverage.findings.filter((finding2) => finding2.family === family).length;
+        status = count ? `finding (${count})` : "clean";
+      }
+      return `  ${family}: ${status}`;
+    });
+    lines.push(`Implemented rule status (${statuses.length} rules):`, ...statuses);
+  }
   for (const [state, ids] of [...states.entries()].sort(([a], [b]) => a.localeCompare(b))) lines.push(`${state}: ${ranges(ids)}`);
   return lines.join("\n");
+}
+
+// src/report/scan-output.ts
+function severityWeight(finding2) {
+  return finding2.severity === "critical" ? 3 : finding2.severity === "high" ? 2 : 1;
+}
+function confidenceWeight(finding2) {
+  return finding2.confidence === "high" ? 3 : finding2.confidence === "medium" ? 2 : 1;
+}
+function findingRouteImportance(finding2, routes) {
+  const direct = routes.find((route) => route.route === finding2.route);
+  if (direct) return direct.priority;
+  const candidateNames = [...finding2.route.matchAll(/\/(?:[^, )]+)/g)].map((match) => match[0]);
+  return Math.max(1, ...candidateNames.map((name2) => routes.find((route) => route.route === name2)?.priority ?? 1));
+}
+function selectDefaultFindings(findings, routes, limit = 20) {
+  const queues = /* @__PURE__ */ new Map();
+  for (const item of findings) queues.set(item.ruleId, [...queues.get(item.ruleId) ?? [], item]);
+  const ruleOrder = [...queues.entries()].sort(([a, aItems], [b, bItems]) => {
+    const confidenceA = getRule(a)?.confidence ?? "low";
+    const confidenceB = getRule(b)?.confidence ?? "low";
+    const weight = { high: 3, medium: 2, low: 1 };
+    return weight[confidenceB] - weight[confidenceA] || aItems.length - bItems.length || Math.max(...bItems.map((item) => severityWeight(item) * confidenceWeight(item) * findingRouteImportance(item, routes))) - Math.max(...aItems.map((item) => severityWeight(item) * confidenceWeight(item) * findingRouteImportance(item, routes))) || a.localeCompare(b);
+  });
+  const selected = [];
+  const counts = /* @__PURE__ */ new Map();
+  while (selected.length < limit) {
+    let progressed = false;
+    const usedRoutes = /* @__PURE__ */ new Set();
+    for (const [rule, queue] of ruleOrder) {
+      if ((counts.get(rule) ?? 0) >= 3) continue;
+      const nextIndex = queue.findIndex((item2) => !usedRoutes.has(item2.route));
+      if (nextIndex < 0) continue;
+      const [item] = queue.splice(nextIndex, 1);
+      selected.push(item);
+      counts.set(rule, (counts.get(rule) ?? 0) + 1);
+      usedRoutes.add(item.route);
+      progressed = true;
+      if (selected.length >= limit) break;
+    }
+    if (!progressed) break;
+  }
+  return selected;
+}
+function ruleSummary(findings, ruleFilter) {
+  const names = ruleFilter ? [ruleFilter] : implementedFamilies();
+  const counts = /* @__PURE__ */ new Map();
+  for (const finding2 of findings) counts.set(finding2.ruleId, (counts.get(finding2.ruleId) ?? 0) + 1);
+  const weight = { high: 3, medium: 2, low: 1 };
+  return names.map((rule) => ({ rule, count: counts.get(rule) ?? 0, confidence: getRule(rule)?.confidence ?? "unknown" })).sort((a, b) => weight[b.confidence] - weight[a.confidence] || a.count - b.count || a.rule.localeCompare(b.rule));
 }
 
 // src/report/render.ts
@@ -276786,7 +278018,7 @@ function renderReport(snapshot, families, items, diff, scale = "unknown", waiver
 
 // src/state/state.ts
 var import_promises = require("node:fs/promises");
-var import_node_fs6 = require("node:fs");
+var import_node_fs8 = require("node:fs");
 var import_node_path10 = require("node:path");
 async function readJson(path, fallback) {
   try {
@@ -276801,9 +278033,9 @@ async function initializeState(root) {
   const configPath = (0, import_node_path10.join)(stateDir, "config.json");
   const budgetsPath = (0, import_node_path10.join)(stateDir, "budgets.json");
   const waiversPath = (0, import_node_path10.join)(stateDir, "waivers.json");
-  if (!(0, import_node_fs6.existsSync)(configPath)) await (0, import_promises.writeFile)(configPath, JSON.stringify({ expectedUsers: null, targetRps: null, scaleNotes: "Set expected users and target RPS before scale-gated advice is enabled.", scaleGate: { expectedUsers: 1e4, targetRps: 100 } }, null, 2) + "\n");
-  if (!(0, import_node_fs6.existsSync)(budgetsPath)) await (0, import_promises.writeFile)(budgetsPath, JSON.stringify({ defaults: { maxDbCalls: 5, maxOutboundFetches: 5, maxSequentialAwaits: 3, maxClientComponents: 2, maxHeavyImports: 0 }, routes: {} }, null, 2) + "\n");
-  if (!(0, import_node_fs6.existsSync)(waiversPath)) await (0, import_promises.writeFile)(waiversPath, "[]\n");
+  if (!(0, import_node_fs8.existsSync)(configPath)) await (0, import_promises.writeFile)(configPath, JSON.stringify({ expectedUsers: null, targetRps: null, scaleNotes: "Set expected users and target RPS before scale-gated advice is enabled.", scaleGate: { expectedUsers: 1e4, targetRps: 100 } }, null, 2) + "\n");
+  if (!(0, import_node_fs8.existsSync)(budgetsPath)) await (0, import_promises.writeFile)(budgetsPath, JSON.stringify({ defaults: { maxDbCalls: 5, maxOutboundFetches: 5, maxSequentialAwaits: 3, maxClientComponents: 2, maxHeavyImports: 0 }, routes: {} }, null, 2) + "\n");
+  if (!(0, import_node_fs8.existsSync)(waiversPath)) await (0, import_promises.writeFile)(waiversPath, "[]\n");
 }
 async function readSnapshot(root) {
   return readJson((0, import_node_path10.join)(root, `.${PRODUCT_NAME}`, "state.json"), null);
@@ -276827,30 +278059,48 @@ function value(args, name2) {
 function redact(value2) {
   return value2.replace(/(postgres(?:ql)?:\/\/)[^\s"'`]+/gi, "$1[redacted]").replace(/([a-z][a-z0-9+.-]*:\/\/)[^/@\s]+:[^/@\s]+@/gi, "$1[redacted]@").replace(/\b(?:sk|rk|pk)_[A-Za-z0-9_-]{12,}\b/g, "[redacted]");
 }
-async function makeSnapshot(root) {
-  const result = detect(root);
-  const config = await readJson((0, import_node_path11.join)(root, `.${PRODUCT_NAME}`, "config.json"), null);
-  const findings = result.stack.supported ? runRules(FAMILIES, {
-    root: result.root,
-    stack: result.stack,
-    project: result.project.project,
-    sourceFiles: result.project.sourceFiles,
-    routes: result.project.routes,
-    items: CATALOG_ITEMS
-  }, { expectedUsers: config?.expectedUsers ?? null, targetRps: config?.targetRps ?? null }) : [];
-  const fileHashes = {};
-  for (const file of result.project.sourceFiles) {
-    const rel = (0, import_node_path11.relative)(root, file.getFilePath()).split(import_node_path11.sep).join("/");
-    fileHashes[rel] = (0, import_node_crypto2.createHash)("sha256").update(await (0, import_promises2.readFile)(file.getFilePath())).digest("hex");
-  }
-  for (const finding2 of findings) {
-    if (fileHashes[finding2.evidence.file]) continue;
-    try {
-      fileHashes[finding2.evidence.file] = (0, import_node_crypto2.createHash)("sha256").update(await (0, import_promises2.readFile)((0, import_node_path11.resolve)(root, finding2.evidence.file))).digest("hex");
-    } catch {
+function scanOptions(args) {
+  const rawMaxFiles = value(args, "--max-files");
+  const maxFiles = rawMaxFiles === void 0 ? void 0 : Number(rawMaxFiles);
+  if (maxFiles !== void 0 && (!Number.isInteger(maxFiles) || maxFiles < 1)) throw new Error("--max-files must be a positive integer.");
+  return { maxFiles, includeTests: args.includes("--include-tests") };
+}
+async function makeSnapshot(root, options = scanOptions([])) {
+  const result = detect(root, options);
+  try {
+    const config = await readJson((0, import_node_path11.join)(root, `.${PRODUCT_NAME}`, "config.json"), null);
+    const scale = { expectedUsers: config?.expectedUsers ?? null, targetRps: config?.targetRps ?? null };
+    const findings = result.stack.supported ? runRules(FAMILIES, {
+      root: result.root,
+      stack: result.stack,
+      project: result.project.project,
+      sourceFiles: result.project.sourceFiles,
+      routes: result.project.routes,
+      sourceRoutes: result.project.sourceRoutes,
+      items: CATALOG_ITEMS
+    }, scale) : [];
+    const fileHashes = {};
+    for (const file of result.project.sourceFiles) {
+      const rel = (0, import_node_path11.relative)(root, file.getFilePath()).split(import_node_path11.sep).join("/");
+      fileHashes[rel] = (0, import_node_crypto2.createHash)("sha256").update(await (0, import_promises2.readFile)(file.getFilePath())).digest("hex");
     }
+    for (const finding2 of findings) {
+      if (fileHashes[finding2.evidence.file]) continue;
+      try {
+        fileHashes[finding2.evidence.file] = (0, import_node_crypto2.createHash)("sha256").update(await (0, import_promises2.readFile)((0, import_node_path11.resolve)(root, finding2.evidence.file))).digest("hex");
+      } catch {
+      }
+    }
+    return {
+      stack: result.stack,
+      findings,
+      routes: result.project.routes,
+      fileHashes: Object.fromEntries(Object.entries(fileHashes).sort(([a], [b]) => a.localeCompare(b))),
+      ...result.project.warnings.length ? { scanWarnings: result.project.warnings } : {}
+    };
+  } finally {
+    disposeProject(result.project);
   }
-  return { stack: result.stack, findings, routes: result.project.routes, fileHashes: Object.fromEntries(Object.entries(fileHashes).sort(([a], [b]) => a.localeCompare(b))) };
 }
 function compactFindings(findings, limit) {
   return findings.slice(0, limit).map((finding2) => ({
@@ -276878,23 +278128,44 @@ async function main() {
   const args = process.argv.slice(2);
   const command = args[0] && !args[0].startsWith("-") ? args[0] : "scan";
   const root = (0, import_node_path11.resolve)(value(args, "--root") ?? process.cwd());
+  const options = scanOptions(args);
   if (command === "coverage" || args.includes("--coverage")) {
     const config = await readJson((0, import_node_path11.join)(root, `.${PRODUCT_NAME}`, "config.json"), null);
-    const stack = detectStack(root);
-    const hasBudgets = (0, import_node_fs7.existsSync)((0, import_node_path11.join)(root, `.${PRODUCT_NAME}`, "budgets.json"));
-    process.stdout.write(renderCoverage(CATALOG_ITEMS, FAMILIES, scaleState(config), stack.supported, hasBudgets) + "\n");
+    const result = detect(root, options);
+    const hasBudgets = (0, import_node_fs9.existsSync)((0, import_node_path11.join)(root, `.${PRODUCT_NAME}`, "budgets.json"));
+    try {
+      const scaleContext = { expectedUsers: config?.expectedUsers ?? null, targetRps: config?.targetRps ?? null };
+      const findings = result.stack.supported ? runRules(FAMILIES, {
+        root: result.root,
+        stack: result.stack,
+        project: result.project.project,
+        sourceFiles: result.project.sourceFiles,
+        routes: result.project.routes,
+        sourceRoutes: result.project.sourceRoutes,
+        items: CATALOG_ITEMS
+      }, scaleContext) : [];
+      process.stdout.write(renderCoverage(CATALOG_ITEMS, FAMILIES, scaleState(config), result.stack.supported, hasBudgets, { stack: result.stack, scale: scaleContext, findings }) + (result.project.warnings.length ? `
+Warnings: ${result.project.warnings.join(" ")}` : "") + "\n");
+    } finally {
+      disposeProject(result.project);
+    }
     return;
   }
   if (command === "detect") {
-    const result = detect(root);
-    process.stdout.write(JSON.stringify({ product: PRODUCT_NAME, stack: result.stack, routeCount: result.project.routes.length, routeMap: result.project.routes.map(({ route, file, kind, dbCalls, outboundFetches, sequentialAwaits, clientComponents, heavyImports, priority }) => ({ route, file, kind, dbCalls, outboundFetches, sequentialAwaits, clientComponents, heavyImports, priority })) }, null, 2) + "\n");
+    const result = detect(root, options);
+    try {
+      process.stdout.write(JSON.stringify({ product: PRODUCT_NAME, stack: result.stack, routeCount: result.project.routes.length, routeMap: result.project.routes.map(({ route, file, kind, dbCalls, outboundFetches, sequentialAwaits, clientComponents, heavyImports, priority }) => ({ route, file, kind, dbCalls, outboundFetches, sequentialAwaits, clientComponents, heavyImports, priority })), ...result.project.warnings.length ? { warnings: result.project.warnings } : {} }, null, 2) + "\n");
+    } finally {
+      disposeProject(result.project);
+    }
     return;
   }
   if (["scan", "audit", "fix"].includes(command)) {
-    const snapshot = await makeSnapshot(root);
+    const snapshot = await makeSnapshot(root, options);
     const ruleFilter = value(args, "--rule");
     const findings = ruleFilter ? snapshot.findings.filter((finding2) => finding2.family === ruleFilter) : snapshot.findings;
-    const limit = args.includes("--all") ? findings.length : 20;
+    const selectedFindings = args.includes("--all") ? findings : selectDefaultFindings(findings, snapshot.routes);
+    const limit = selectedFindings.length;
     const output = {
       product: PRODUCT_NAME,
       stack: snapshot.stack.framework,
@@ -276902,8 +278173,10 @@ async function main() {
       routeCount: snapshot.routes.length,
       unverifiedD2Families: plannedFamilies().length,
       ...ruleFilter ? { rule: ruleFilter } : {},
-      byRoute: byRoute(findings.slice(0, limit)),
-      findings: compactFindings(findings, limit),
+      ...snapshot.scanWarnings ? { warnings: snapshot.scanWarnings } : {},
+      ruleSummary: ruleSummary(findings, ruleFilter),
+      byRoute: byRoute(selectedFindings),
+      findings: compactFindings(selectedFindings, limit),
       truncated: findings.length > limit
     };
     if (args.includes("--ci")) {
@@ -276935,7 +278208,7 @@ async function main() {
     process.stdout.write(JSON.stringify({ product: PRODUCT_NAME, report: `.${PRODUCT_NAME}/report.md`, findings: snapshot.findings.length, fixed: diff.fixed.length, regressions: diff.regressions.length, stale: diff.stale.length }) + "\n");
     return;
   }
-  process.stderr.write(`Usage: node scripts/dist/${PRODUCT_NAME}.js [scan|audit|fix|detect|report|recheck|coverage] [--root PATH] [--all] [--ci --fail-on critical,regression]
+  process.stderr.write(`Usage: node scripts/dist/${PRODUCT_NAME}.js [scan|audit|fix|detect|report|recheck|coverage] [--root PATH] [--all] [--max-files N] [--include-tests] [--ci --fail-on critical,regression]
 `);
   process.exitCode = 2;
 }

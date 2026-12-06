@@ -4,10 +4,11 @@ import { resolve, relative, sep, join } from "node:path";
 import { CATALOG_ITEMS, FAMILIES } from "./catalog/seed.generated.js";
 import { PRODUCT_NAME } from "./product.js";
 import { detect } from "./detect/index.js";
-import { detectStack } from "./detect/stack.js";
+import { disposeProject } from "./detect/project.js";
 import { plannedFamilies, runRules } from "./rules/registry.js";
-import type { Finding } from "./rules/types.js";
+import type { Finding, ScaleContext } from "./rules/types.js";
 import { renderCoverage } from "./report/coverage.js";
+import { ruleSummary, selectDefaultFindings } from "./report/scan-output.js";
 import { diffSnapshots, renderReport, scaleState } from "./report/render.js";
 import { initializeState, readJson, readSnapshot, writeSnapshot, type Snapshot, type ToolConfig, type Waiver } from "./state/state.js";
 import { createHash } from "node:crypto";
@@ -24,28 +25,49 @@ function redact(value: string): string {
     .replace(/\b(?:sk|rk|pk)_[A-Za-z0-9_-]{12,}\b/g, "[redacted]");
 }
 
-async function makeSnapshot(root: string): Promise<Snapshot> {
-  const result = detect(root);
-  const config = await readJson<ToolConfig | null>(join(root, `.${PRODUCT_NAME}`, "config.json"), null);
-  const findings = result.stack.supported ? runRules(FAMILIES, {
-    root: result.root,
-    stack: result.stack,
-    project: result.project.project,
-    sourceFiles: result.project.sourceFiles,
-    routes: result.project.routes,
-    items: CATALOG_ITEMS,
-  }, { expectedUsers: config?.expectedUsers ?? null, targetRps: config?.targetRps ?? null }) : [];
-  const fileHashes: Record<string, string> = {};
-  for (const file of result.project.sourceFiles) {
-    const rel = relative(root, file.getFilePath()).split(sep).join("/");
-    fileHashes[rel] = createHash("sha256").update(await readFile(file.getFilePath())).digest("hex");
+interface SnapshotWithWarnings extends Snapshot { scanWarnings?: string[] }
+
+function scanOptions(args: string[]) {
+  const rawMaxFiles = value(args, "--max-files");
+  const maxFiles = rawMaxFiles === undefined ? undefined : Number(rawMaxFiles);
+  if (maxFiles !== undefined && (!Number.isInteger(maxFiles) || maxFiles < 1)) throw new Error("--max-files must be a positive integer.");
+  return { maxFiles, includeTests: args.includes("--include-tests") };
+}
+
+async function makeSnapshot(root: string, options = scanOptions([])): Promise<SnapshotWithWarnings> {
+  const result = detect(root, options);
+  try {
+    const config = await readJson<ToolConfig | null>(join(root, `.${PRODUCT_NAME}`, "config.json"), null);
+    const scale: ScaleContext = { expectedUsers: config?.expectedUsers ?? null, targetRps: config?.targetRps ?? null };
+    const findings = result.stack.supported ? runRules(FAMILIES, {
+      root: result.root,
+      stack: result.stack,
+      project: result.project.project,
+      sourceFiles: result.project.sourceFiles,
+      routes: result.project.routes,
+      sourceRoutes: result.project.sourceRoutes,
+      items: CATALOG_ITEMS,
+    }, scale) : [];
+    const fileHashes: Record<string, string> = {};
+    for (const file of result.project.sourceFiles) {
+      const rel = relative(root, file.getFilePath()).split(sep).join("/");
+      fileHashes[rel] = createHash("sha256").update(await readFile(file.getFilePath())).digest("hex");
+    }
+    for (const finding of findings) {
+      if (fileHashes[finding.evidence.file]) continue;
+      try { fileHashes[finding.evidence.file] = createHash("sha256").update(await readFile(resolve(root, finding.evidence.file))).digest("hex"); }
+      catch { /* evidence can become stale when its file disappears */ }
+    }
+    return {
+      stack: result.stack,
+      findings,
+      routes: result.project.routes,
+      fileHashes: Object.fromEntries(Object.entries(fileHashes).sort(([a], [b]) => a.localeCompare(b))),
+      ...(result.project.warnings.length ? { scanWarnings: result.project.warnings } : {}),
+    };
+  } finally {
+    disposeProject(result.project);
   }
-  for (const finding of findings) {
-    if (fileHashes[finding.evidence.file]) continue;
-    try { fileHashes[finding.evidence.file] = createHash("sha256").update(await readFile(resolve(root, finding.evidence.file))).digest("hex"); }
-    catch { /* evidence can become stale when its file disappears */ }
-  }
-  return { stack: result.stack, findings, routes: result.project.routes, fileHashes: Object.fromEntries(Object.entries(fileHashes).sort(([a], [b]) => a.localeCompare(b))) };
 }
 
 function compactFindings(findings: Finding[], limit: number): Array<Record<string, unknown>> {
@@ -77,23 +99,39 @@ async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const command = args[0] && !args[0].startsWith("-") ? args[0] : "scan";
   const root = resolve(value(args, "--root") ?? process.cwd());
+  const options = scanOptions(args);
   if (command === "coverage" || args.includes("--coverage")) {
     const config = await readJson<ToolConfig | null>(join(root, `.${PRODUCT_NAME}`, "config.json"), null);
-    const stack = detectStack(root);
+    const result = detect(root, options);
     const hasBudgets = existsSync(join(root, `.${PRODUCT_NAME}`, "budgets.json"));
-    process.stdout.write(renderCoverage(CATALOG_ITEMS, FAMILIES, scaleState(config), stack.supported, hasBudgets) + "\n");
+    try {
+      const scaleContext = { expectedUsers: config?.expectedUsers ?? null, targetRps: config?.targetRps ?? null };
+      const findings = result.stack.supported ? runRules(FAMILIES, {
+        root: result.root,
+        stack: result.stack,
+        project: result.project.project,
+        sourceFiles: result.project.sourceFiles,
+        routes: result.project.routes,
+        sourceRoutes: result.project.sourceRoutes,
+        items: CATALOG_ITEMS,
+      }, scaleContext) : [];
+      process.stdout.write(renderCoverage(CATALOG_ITEMS, FAMILIES, scaleState(config), result.stack.supported, hasBudgets, { stack: result.stack, scale: scaleContext, findings }) + (result.project.warnings.length ? `\nWarnings: ${result.project.warnings.join(" ")}` : "") + "\n");
+    } finally { disposeProject(result.project); }
     return;
   }
   if (command === "detect") {
-    const result = detect(root);
-    process.stdout.write(JSON.stringify({ product: PRODUCT_NAME, stack: result.stack, routeCount: result.project.routes.length, routeMap: result.project.routes.map(({ route, file, kind, dbCalls, outboundFetches, sequentialAwaits, clientComponents, heavyImports, priority }) => ({ route, file, kind, dbCalls, outboundFetches, sequentialAwaits, clientComponents, heavyImports, priority })) }, null, 2) + "\n");
+    const result = detect(root, options);
+    try {
+      process.stdout.write(JSON.stringify({ product: PRODUCT_NAME, stack: result.stack, routeCount: result.project.routes.length, routeMap: result.project.routes.map(({ route, file, kind, dbCalls, outboundFetches, sequentialAwaits, clientComponents, heavyImports, priority }) => ({ route, file, kind, dbCalls, outboundFetches, sequentialAwaits, clientComponents, heavyImports, priority })), ...(result.project.warnings.length ? { warnings: result.project.warnings } : {}) }, null, 2) + "\n");
+    } finally { disposeProject(result.project); }
     return;
   }
   if (["scan", "audit", "fix"].includes(command)) {
-    const snapshot = await makeSnapshot(root);
+    const snapshot = await makeSnapshot(root, options);
     const ruleFilter = value(args, "--rule");
     const findings = ruleFilter ? snapshot.findings.filter((finding) => finding.family === ruleFilter) : snapshot.findings;
-    const limit = args.includes("--all") ? findings.length : 20;
+    const selectedFindings = args.includes("--all") ? findings : selectDefaultFindings(findings, snapshot.routes);
+    const limit = selectedFindings.length;
     const output: Record<string, unknown> = {
       product: PRODUCT_NAME,
       stack: snapshot.stack.framework,
@@ -101,8 +139,10 @@ async function main(): Promise<void> {
       routeCount: snapshot.routes.length,
       unverifiedD2Families: plannedFamilies().length,
       ...(ruleFilter ? { rule: ruleFilter } : {}),
-      byRoute: byRoute(findings.slice(0, limit)),
-      findings: compactFindings(findings, limit),
+      ...(snapshot.scanWarnings ? { warnings: snapshot.scanWarnings } : {}),
+      ruleSummary: ruleSummary(findings, ruleFilter),
+      byRoute: byRoute(selectedFindings),
+      findings: compactFindings(selectedFindings, limit),
       truncated: findings.length > limit,
     };
     if (args.includes("--ci")) {
@@ -134,7 +174,7 @@ async function main(): Promise<void> {
     process.stdout.write(JSON.stringify({ product: PRODUCT_NAME, report: `.${PRODUCT_NAME}/report.md`, findings: snapshot.findings.length, fixed: diff.fixed.length, regressions: diff.regressions.length, stale: diff.stale.length }) + "\n");
     return;
   }
-  process.stderr.write(`Usage: node scripts/dist/${PRODUCT_NAME}.js [scan|audit|fix|detect|report|recheck|coverage] [--root PATH] [--all] [--ci --fail-on critical,regression]\n`);
+  process.stderr.write(`Usage: node scripts/dist/${PRODUCT_NAME}.js [scan|audit|fix|detect|report|recheck|coverage] [--root PATH] [--all] [--max-files N] [--include-tests] [--ci --fail-on critical,regression]\n`);
   process.exitCode = 2;
 }
 

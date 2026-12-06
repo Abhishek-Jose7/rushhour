@@ -36,6 +36,7 @@ export interface RuleContext {
   project: Project;
   sourceFiles: SourceFile[];
   routes: RouteInventory[];
+  sourceRoutes?: Map<string, string[]>;
   items: CatalogItem[];
 }
 

@@ -28,11 +28,19 @@ export const missingTimeoutRule: RuleDefinition = {
   detect(ctx) {
     const findings = [];
     for (const sourceFile of ctx.sourceFiles) {
+      const groups = new Map<string, CallExpression[]>();
       for (const call of sourceFile.getDescendantsOfKind(SyntaxKind.CallExpression)) {
         const sdkRequest = /\.messages\.create|\.chat\.completions\.create|\.responses\.create|\b(?:generateText|generateObject|streamText|streamObject)\b/.test(call.getExpression().getText());
-        if ((!isFetchCall(call) && !(ctx.stack.aiSdk.length > 0 && sdkRequest)) || hasTimeoutOrSignal(call)) continue;
-        findings.push(finding(ctx, this, call, "Outbound fetch or AI SDK call has no visible timeout or abort signal."));
+        if (!isFetchCall(call) && !(ctx.stack.aiSdk.length > 0 && sdkRequest)) continue;
+        const expression = call.getExpression().getText();
+        const client = isFetchCall(call) ? "fetch" : expression.match(/^([\w$]+)/)?.[1] ?? "ai-client";
+        const configured = !isFetchCall(call) && new RegExp(`(?:const|let|var)\\s+${client}\\s*=\\s*new\\s+[\\w$.]+\\s*\\([^)]*\\btimeout\\s*:`).test(sourceFile.getFullText());
+        if (configured || hasTimeoutOrSignal(call)) continue;
+        groups.set(client, [...(groups.get(client) ?? []), call]);
       }
+      for (const [client, calls] of groups) findings.push(finding(ctx, this, calls[0], client === "fetch"
+        ? `${calls.length} fetch calls in this file have no visible timeout or abort signal.`
+        : `${calls.length} calls through ${client} in this file have no visible timeout or abort signal.`));
     }
     return findings;
   },

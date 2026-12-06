@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    // Next-style alias used by the route reachability check.
+    "paths": {
+      "@/*": ["./app/*"],
+    },
+  }
+}
