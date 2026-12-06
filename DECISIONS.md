@@ -18,3 +18,8 @@
 - Use one portable `SKILL.md` workflow for Codex, Claude Code, and Cursor; keep the main instructions under 150 lines and load only the relevant tier and rule recipe.
 - Keep `audit` read-only and expose `scan --rule <family>` so a single changed rule can be rechecked without printing the full finding set.
 - During a full skill run, ask once for expected users and target RPS when unset; preserve nulls when the team does not know so scale-gated items remain not-yet.
+- Rank routes as home (4), auth/dashboard (3), list/API (2), and other (1); order route groups by their highest severity × confidence × route-rank score, then order findings within a route by risk and tier. Route-map work counts include relative-import component trees and independent awaited statements.
+- Use default static budgets of 5 DB calls, 5 outbound fetches, 3 sequential awaits, 2 client components, and 0 heavy imports per route; teams may override these in `.rushhour/budgets.json`.
+- Default scale gate is 10,000 expected users or 100 target RPS, configurable in `.rushhour/config.json`; either threshold enables advisory-only scale-gated entries.
+- Treat an unavailable CI regression baseline as a failing check when `regression` is requested, rather than reporting an unverifiable pass.
+- Preserve the most recent recheck diff in state so a following report retains the static deltas and stale-evidence list.

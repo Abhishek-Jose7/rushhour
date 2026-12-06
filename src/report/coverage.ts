@@ -6,7 +6,7 @@ function ranges(ids: string[]): string {
   return ordered.join(",");
 }
 
-export function renderCoverage(items: CatalogItem[], families: Family[]): string {
+export function renderCoverage(items: CatalogItem[], families: Family[], scale: "unknown" | "below" | "above" = "unknown", supported = true, hasBudgets = true): string {
   const implemented = new Set(implementedFamilies());
   const counts: Record<string, number> = {};
   const classCounts: Record<string, number> = {};
@@ -18,9 +18,9 @@ export function renderCoverage(items: CatalogItem[], families: Family[]): string
   for (const item of items) {
     const family = families.find((entry) => entry.name === item.family)!;
     let state: string;
-    if (item.status === "D1") state = implemented.has(item.family) ? "checked statically" : "UNVERIFIED (D1 pending)";
+    if (item.status === "D1") state = !supported ? "UNVERIFIED (unsupported stack)" : item.family === "budgets-and-ci" && !hasBudgets ? "UNVERIFIED (no static budgets configured)" : implemented.has(item.family) ? "checked statically" : "UNVERIFIED (D1 pending)";
     else if (item.status === "D2") state = "UNVERIFIED (planned)";
-    else if (item.itemClass === "scale-gated") state = "not yet (scale target unset)";
+    else if (item.itemClass === "scale-gated") state = scale === "above" ? "advisory (scale gate met)" : scale === "below" ? "not yet (below scale gate)" : "not yet (scale target unset)";
     else if (item.itemClass === "measure-only") state = "UNVERIFIED (measure scripts)";
     else if (item.itemClass === "reference" || item.itemClass === "advisory") state = "reference";
     else if (item.itemClass === "manual") state = "MANUAL";
@@ -29,7 +29,7 @@ export function renderCoverage(items: CatalogItem[], families: Family[]): string
     else state = family.status === "CAT" ? "reference" : "UNVERIFIED";
     states.set(state, [...(states.get(state) ?? []), item.id]);
   }
-  const lines = [`Catalog coverage: ${items.length} items / ${families.length} families`, `Status: ${Object.entries(counts).sort(([a], [b]) => a.localeCompare(b)).map(([name, count]) => `${name}=${count}`).join(" ")}`, `Class: ${Object.entries(classCounts).sort(([a], [b]) => a.localeCompare(b)).map(([name, count]) => `${name}=${count}`).join(" ")}`];
+  const lines = [`Catalog coverage: ${items.length} items / ${families.length} families`, `Stack: ${supported ? "supported" : "unsupported; framework-specific checks are unverified"}`, `Status: ${Object.entries(counts).sort(([a], [b]) => a.localeCompare(b)).map(([name, count]) => `${name}=${count}`).join(" ")}`, `Class: ${Object.entries(classCounts).sort(([a], [b]) => a.localeCompare(b)).map(([name, count]) => `${name}=${count}`).join(" ")}`];
   for (const [state, ids] of [...states.entries()].sort(([a], [b]) => a.localeCompare(b))) lines.push(`${state}: ${ranges(ids)}`);
   return lines.join("\n");
 }

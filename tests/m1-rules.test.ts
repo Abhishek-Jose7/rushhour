@@ -9,9 +9,9 @@ function scan(root: string) {
 }
 
 describe("D1 static rules", () => {
-  it("implements and finds each D1 family scheduled before M4 in the bad Next.js fixture", () => {
+  it("implements and finds each D1 family in the bad Next.js fixture", () => {
     const findings = scan("fixtures/next-prisma-bad");
-    const expected = FAMILIES.filter((family) => family.status === "D1" && family.name !== "budgets-and-ci").map((family) => family.name).sort();
+    const expected = FAMILIES.filter((family) => family.status === "D1").map((family) => family.name).sort();
     expect(implementedFamilies().sort()).toEqual(expected);
     expect([...new Set(findings.map((finding) => finding.family))].sort()).toEqual(expected);
   });

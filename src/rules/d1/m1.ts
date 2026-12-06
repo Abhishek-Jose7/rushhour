@@ -29,8 +29,9 @@ export const missingTimeoutRule: RuleDefinition = {
     const findings = [];
     for (const sourceFile of ctx.sourceFiles) {
       for (const call of sourceFile.getDescendantsOfKind(SyntaxKind.CallExpression)) {
-        if (!isFetchCall(call) || hasTimeoutOrSignal(call)) continue;
-        findings.push(finding(ctx, this, call, "Outbound fetch has no visible timeout or abort signal."));
+        const sdkRequest = /\.messages\.create|\.chat\.completions\.create|\.responses\.create|\b(?:generateText|generateObject|streamText|streamObject)\b/.test(call.getExpression().getText());
+        if ((!isFetchCall(call) && !(ctx.stack.aiSdk.length > 0 && sdkRequest)) || hasTimeoutOrSignal(call)) continue;
+        findings.push(finding(ctx, this, call, "Outbound fetch or AI SDK call has no visible timeout or abort signal."));
       }
     }
     return findings;

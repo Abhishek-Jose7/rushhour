@@ -6,6 +6,11 @@ export type EvidenceLevel = "static" | "config";
 export type Confidence = "high" | "medium" | "low";
 export type Severity = "critical" | "high" | "medium";
 
+export interface ScaleContext {
+  expectedUsers: number | null;
+  targetRps: number | null;
+}
+
 export interface Evidence {
   file: string;
   line: number;
@@ -39,7 +44,7 @@ export interface RuleDefinition {
   tier: 1 | 2 | 3;
   minEvidence: EvidenceLevel;
   confidence: Confidence;
-  appliesWhen: (stack: AppStack) => boolean;
+  appliesWhen: (stack: AppStack, scale: ScaleContext) => boolean;
   detect: (ctx: RuleContext) => Finding[];
   whyItHurts: string;
   fixRecipe: string;

@@ -22328,12 +22328,12 @@ ${lanes.join("\n")}
               file.externalModuleIndicator = isFileProbablyExternalModule(file);
             };
           case 2:
-            const checks = [isFileProbablyExternalModule];
+            const checks2 = [isFileProbablyExternalModule];
             if (options.jsx === 4 || options.jsx === 5) {
-              checks.push(isFileModuleFromUsingJSXTag);
+              checks2.push(isFileModuleFromUsingJSXTag);
             }
-            checks.push(isFileForcedToBeModuleByFormat);
-            const combined = or(...checks);
+            checks2.push(isFileForcedToBeModuleByFormat);
+            const combined = or(...checks2);
             const callback = (file) => void (file.externalModuleIndicator = combined(file, options));
             return callback;
         }
@@ -122239,7 +122239,7 @@ ${lanes.join("\n")}
           }
         }
         function createImportCallExpressionAMD(arg, containsLexicalThis) {
-          const resolve3 = factory2.createUniqueName("resolve");
+          const resolve4 = factory2.createUniqueName("resolve");
           const reject = factory2.createUniqueName("reject");
           const parameters = [
             factory2.createParameterDeclaration(
@@ -122248,7 +122248,7 @@ ${lanes.join("\n")}
               /*dotDotDotToken*/
               void 0,
               /*name*/
-              resolve3
+              resolve4
             ),
             factory2.createParameterDeclaration(
               /*modifiers*/
@@ -122265,7 +122265,7 @@ ${lanes.join("\n")}
                 factory2.createIdentifier("require"),
                 /*typeArguments*/
                 void 0,
-                [factory2.createArrayLiteralExpression([arg || factory2.createOmittedExpression()]), resolve3, reject]
+                [factory2.createArrayLiteralExpression([arg || factory2.createOmittedExpression()]), resolve4, reject]
               )
             )
           ]);
@@ -208847,8 +208847,8 @@ ${e.message}`;
         installPackage(options) {
           this.packageInstallId++;
           const request = { kind: "installPackage", ...options, id: this.packageInstallId };
-          const promise = new Promise((resolve3, reject) => {
-            (this.packageInstalledPromise ?? (this.packageInstalledPromise = /* @__PURE__ */ new Map())).set(this.packageInstallId, { resolve: resolve3, reject });
+          const promise = new Promise((resolve4, reject) => {
+            (this.packageInstalledPromise ?? (this.packageInstalledPromise = /* @__PURE__ */ new Map())).set(this.packageInstallId, { resolve: resolve4, reject });
           });
           this.installer.send(request);
           return promise;
@@ -210456,7 +210456,7 @@ var require_commonjs = __commonJS({
     exports2.filter = filter;
     exports2.minimatch.filter = exports2.filter;
     var ext = (a, b = {}) => Object.assign({}, a, b);
-    var defaults = (def) => {
+    var defaults2 = (def) => {
       if (!def || typeof def !== "object" || !Object.keys(def).length) {
         return exports2.minimatch;
       }
@@ -210492,7 +210492,7 @@ var require_commonjs = __commonJS({
         GLOBSTAR: exports2.GLOBSTAR
       });
     };
-    exports2.defaults = defaults;
+    exports2.defaults = defaults2;
     exports2.minimatch.defaults = exports2.defaults;
     var braceExpand = (pattern, options = {}) => {
       (0, assert_valid_pattern_js_1.assertValidPattern)(pattern);
@@ -215716,41 +215716,41 @@ var require_queue = __commonJS({
       queue.drained = drained;
       return queue;
       function push(value2) {
-        var p = new Promise(function(resolve3, reject) {
+        var p = new Promise(function(resolve4, reject) {
           pushCb(value2, function(err, result) {
             if (err) {
               reject(err);
               return;
             }
-            resolve3(result);
+            resolve4(result);
           });
         });
         p.catch(noop);
         return p;
       }
       function unshift(value2) {
-        var p = new Promise(function(resolve3, reject) {
+        var p = new Promise(function(resolve4, reject) {
           unshiftCb(value2, function(err, result) {
             if (err) {
               reject(err);
               return;
             }
-            resolve3(result);
+            resolve4(result);
           });
         });
         p.catch(noop);
         return p;
       }
       function drained() {
-        var p = new Promise(function(resolve3) {
+        var p = new Promise(function(resolve4) {
           process.nextTick(function() {
             if (queue.idle()) {
-              resolve3();
+              resolve4();
             } else {
               var previousDrain = queue.drain;
               queue.drain = function() {
                 if (typeof previousDrain === "function") previousDrain();
-                resolve3();
+                resolve4();
                 queue.drain = previousDrain;
               };
             }
@@ -216236,9 +216236,9 @@ var require_stream3 = __commonJS({
         });
       }
       _getStat(filepath) {
-        return new Promise((resolve3, reject) => {
+        return new Promise((resolve4, reject) => {
           this._stat(filepath, this._fsStatSettings, (error, stats) => {
-            return error === null ? resolve3(stats) : reject(error);
+            return error === null ? resolve4(stats) : reject(error);
           });
         });
       }
@@ -216262,10 +216262,10 @@ var require_async5 = __commonJS({
         this._readerStream = new stream_1.default(this._settings);
       }
       dynamic(root, options) {
-        return new Promise((resolve3, reject) => {
+        return new Promise((resolve4, reject) => {
           this._walkAsync(root, options, (error, entries) => {
             if (error === null) {
-              resolve3(entries);
+              resolve4(entries);
             } else {
               reject(error);
             }
@@ -216275,10 +216275,10 @@ var require_async5 = __commonJS({
       async static(patterns, options) {
         const entries = [];
         const stream = this._readerStream.static(patterns, options);
-        return new Promise((resolve3, reject) => {
+        return new Promise((resolve4, reject) => {
           stream.once("error", reject);
           stream.on("data", (entry) => entries.push(entry));
-          stream.once("end", () => resolve3(entries));
+          stream.once("end", () => resolve4(entries));
         });
       }
     };
@@ -217020,7 +217020,7 @@ var require_path_browserify = __commonJS({
     }
     var posix = {
       // path.resolve([from ...], to)
-      resolve: function resolve3() {
+      resolve: function resolve4() {
         var resolvedPath = "";
         var resolvedAbsolute = false;
         var cwd;
@@ -217067,7 +217067,7 @@ var require_path_browserify = __commonJS({
         assertPath(path);
         return path.length > 0 && path.charCodeAt(0) === 47;
       },
-      join: function join5() {
+      join: function join6() {
         if (arguments.length === 0)
           return ".";
         var joined;
@@ -217154,7 +217154,7 @@ var require_path_browserify = __commonJS({
       _makeLong: function _makeLong(path) {
         return path;
       },
-      dirname: function dirname(path) {
+      dirname: function dirname2(path) {
         assertPath(path);
         if (path.length === 0) return ".";
         var code = path.charCodeAt(0);
@@ -248874,12 +248874,12 @@ type XMLHttpRequestResponseType = "" | "arraybuffer" | "blob" | "document" | "js
     };
     var NodeRuntimeFileSystem = class {
       delete(path2) {
-        return new Promise((resolve3, reject) => {
+        return new Promise((resolve4, reject) => {
           fs__namespace.rm(path2, { recursive: true }, (err) => {
             if (err)
               reject(err);
             else
-              resolve3();
+              resolve4();
           });
         });
       }
@@ -248898,12 +248898,12 @@ type XMLHttpRequestResponseType = "" | "arraybuffer" | "blob" | "document" | "js
         }));
       }
       readFile(filePath, encoding = "utf-8") {
-        return new Promise((resolve3, reject) => {
+        return new Promise((resolve4, reject) => {
           fs__namespace.readFile(filePath, encoding, (err, data) => {
             if (err)
               reject(err);
             else
-              resolve3(data);
+              resolve4(data);
           });
         });
       }
@@ -248911,12 +248911,12 @@ type XMLHttpRequestResponseType = "" | "arraybuffer" | "blob" | "document" | "js
         return fs__namespace.readFileSync(filePath, encoding);
       }
       async writeFile(filePath, fileText) {
-        await new Promise((resolve3, reject) => {
+        await new Promise((resolve4, reject) => {
           fs__namespace.writeFile(filePath, fileText, (err) => {
             if (err)
               reject(err);
             else
-              resolve3();
+              resolve4();
           });
         });
       }
@@ -248930,12 +248930,12 @@ type XMLHttpRequestResponseType = "" | "arraybuffer" | "blob" | "document" | "js
         fs__namespace.mkdirSync(dirPath, { recursive: true });
       }
       move(srcPath, destPath) {
-        return new Promise((resolve3, reject) => {
+        return new Promise((resolve4, reject) => {
           fs__namespace.rename(srcPath, destPath, (err) => {
             if (err)
               reject(err);
             else
-              resolve3();
+              resolve4();
           });
         });
       }
@@ -248943,12 +248943,12 @@ type XMLHttpRequestResponseType = "" | "arraybuffer" | "blob" | "document" | "js
         fs__namespace.renameSync(srcPath, destPath);
       }
       copy(srcPath, destPath) {
-        return new Promise((resolve3, reject) => {
+        return new Promise((resolve4, reject) => {
           fs__namespace.copyFile(srcPath, destPath, (err) => {
             if (err)
               reject(err);
             else
-              resolve3();
+              resolve4();
           });
         });
       }
@@ -248956,15 +248956,15 @@ type XMLHttpRequestResponseType = "" | "arraybuffer" | "blob" | "document" | "js
         fs__namespace.copyFileSync(srcPath, destPath);
       }
       stat(path2) {
-        return new Promise((resolve3, reject) => {
+        return new Promise((resolve4, reject) => {
           fs__namespace.stat(path2, (err, stat) => {
             if (err) {
               if (err.code === "ENOENT" || err.code === "ENOTDIR")
-                resolve3(void 0);
+                resolve4(void 0);
               else
                 reject(err);
             } else {
-              resolve3(stat);
+              resolve4(stat);
             }
           });
         });
@@ -272431,7 +272431,8 @@ Node text: ${this.#forgottenText}`;
 
 // src/cli.ts
 var import_promises2 = require("node:fs/promises");
-var import_node_path8 = require("node:path");
+var import_node_fs6 = require("node:fs");
+var import_node_path9 = require("node:path");
 
 // src/catalog/seed.generated.ts
 var FAMILIES = [
@@ -275851,14 +275852,35 @@ function detectStack(root) {
   const files = ["vercel.json", "Dockerfile", "docker-compose.yml", "docker-compose.yaml", "fly.toml", "wrangler.toml", "wrangler.jsonc"];
   const deploy = files.filter((file) => (0, import_node_fs.existsSync)((0, import_node_path.join)(root, file)));
   const aiSdk = [...deps].filter((dep) => ["ai", "@ai-sdk/openai", "@ai-sdk/anthropic", "@anthropic-ai/sdk", "openai"].includes(dep));
+  const dbHostHints = [];
   let database = "unknown";
   const prismaSchema = (0, import_node_path.join)(root, "prisma", "schema.prisma");
   if ((0, import_node_fs.existsSync)(prismaSchema)) {
     const text = (0, import_node_fs.readFileSync)(prismaSchema, "utf8");
     const provider = text.match(/provider\s*=\s*["']([^"']+)["']/)?.[1];
     database = provider === "postgresql" ? "postgres" : provider ? "other" : "unknown";
+    const directUrl = text.match(/url\s*=\s*["']([^"']+)["']/)?.[1];
+    if (directUrl) {
+      try {
+        const hostname = new URL(directUrl).hostname.toLowerCase();
+        const vendor = hostname.includes("neon.tech") ? "Neon" : hostname.includes("supabase.co") ? "Supabase" : hostname.includes("amazonaws.com") ? "AWS-hosted Postgres" : "Postgres host configured in Prisma schema";
+        dbHostHints.push(vendor);
+      } catch {
+        dbHostHints.push("Prisma database URL configured; host could not be classified");
+      }
+    } else if (/url\s*=\s*env\(/.test(text)) dbHostHints.push("Prisma URL is sourced from the environment; values are not read");
   }
   if (deps.has("pg") || deps.has("postgres") || deps.has("@neondatabase/serverless")) database = "postgres";
+  if (deps.has("pg") || deps.has("postgres")) dbHostHints.push("Postgres driver dependency");
+  if (deps.has("@neondatabase/serverless")) dbHostHints.push("Neon serverless driver");
+  if (deps.has("@supabase/supabase-js")) dbHostHints.push("Supabase client dependency");
+  if (deps.has("@vercel/postgres")) dbHostHints.push("Vercel Postgres driver");
+  const composePath = ["docker-compose.yml", "docker-compose.yaml"].map((file) => (0, import_node_path.join)(root, file)).find(import_node_fs.existsSync);
+  if (composePath) {
+    const compose = (0, import_node_fs.readFileSync)(composePath, "utf8");
+    const services = [...compose.matchAll(/^\s{2}(postgres|database|db|neon|supabase)\s*:/gim)].map((match) => match[1].toLowerCase());
+    if (services.length) dbHostHints.push(`Docker Compose service: ${[...new Set(services)].sort().join(", ")}`);
+  }
   const hints = next ? ["Next.js App Router and pages routes are inspected"] : react ? ["React source is inspected"] : ["Unsupported stack: framework-specific rules are disabled"];
   return {
     supported: react,
@@ -275867,6 +275889,7 @@ function detectStack(root) {
     database,
     deploy,
     aiSdk,
+    dbHostHints: [...new Set(dbHostHints)].sort(),
     hints
   };
 }
@@ -275882,37 +275905,118 @@ var dbCall = /^(findMany|findFirst|findUnique|findOne|create|update|delete|upser
 var heavyPackage = /^(lodash|moment|@fortawesome\/free-solid-svg-icons|react-icons)$/;
 function routeFromFile(filePath, root) {
   const path = (0, import_node_path2.relative)(root, filePath).split(import_node_path2.sep).join("/");
-  const app = path.match(/^(?:src\/)?app\/(.+)\/(page|route|layout)\.[cm]?[jt]sx?$/);
-  if (app) return { route: `/${app[1].replace(/\/(page|route|layout)$/, "").replace(/\[[^/]+\]/g, ":param")}`, kind: app[2] === "route" ? "api" : "page" };
-  const rootApp = path.match(/^(?:src\/)?app\/(page|route|layout)\.[cm]?[jt]sx?$/);
+  const app = path.match(/^(?:src\/)?app\/(.+)\/(page|route)\.[cm]?[jt]sx?$/);
+  if (app) {
+    const routePath = app[1].replace(/\/(page|route)$/, "").split("/").filter((segment) => !/^\([^/]+\)$/.test(segment) && !segment.startsWith("@")).join("/").replace(/\[[^/]+\]/g, ":param");
+    return { route: routePath ? `/${routePath}` : "/", kind: app[2] === "route" ? "api" : "page" };
+  }
+  const rootApp = path.match(/^(?:src\/)?app\/(page|route)\.[cm]?[jt]sx?$/);
   if (rootApp) return { route: "/", kind: rootApp[1] === "route" ? "api" : "page" };
   const page = path.match(/^(?:src\/)?pages\/(.+)\.[cm]?[jt]sx?$/);
-  if (page) return { route: `/${page[1].replace(/\/(index)$/, "").replace(/\[[^/]+\]/g, ":param")}`, kind: page[1].startsWith("api/") ? "api" : "page" };
-  const rootPage = path.match(/^(?:src\/)?pages\/(index|_app|_document)\.[cm]?[jt]sx?$/);
-  if (rootPage && rootPage[1] === "index") return { route: "/", kind: "page" };
+  if (page && !/^_(?:app|document)(?:\/|$)/.test(page[1])) {
+    const routePath = page[1] === "index" ? "" : page[1].replace(/\/index$/, "");
+    return { route: `/${routePath.replace(/\[[^/]+\]/g, ":param")}`, kind: page[1].startsWith("api/") ? "api" : "page" };
+  }
   return void 0;
+}
+function isClient(file) {
+  return /^\s*["']use client["']\s*;?/m.test(file.getFullText());
+}
+function sequentialAwaitCount(file) {
+  let count = 0;
+  for (const block of file.getDescendantsOfKind(import_ts_morph.SyntaxKind.Block)) {
+    const statements = block.getStatements();
+    for (let index = 1; index < statements.length; index++) {
+      const previous = statements[index - 1];
+      const current = statements[index];
+      if (!previous.getDescendantsOfKind(import_ts_morph.SyntaxKind.AwaitExpression).length || !current.getDescendantsOfKind(import_ts_morph.SyntaxKind.AwaitExpression).length) continue;
+      const priorNames = previous.getDescendantsOfKind(import_ts_morph.SyntaxKind.VariableDeclaration).flatMap((declaration) => {
+        const nameNode = declaration.getNameNode();
+        return nameNode.getKind() === import_ts_morph.SyntaxKind.Identifier ? [nameNode.getText()] : nameNode.getDescendantsOfKind(import_ts_morph.SyntaxKind.Identifier).map((identifier) => identifier.getText());
+      }).filter((name2) => /^[\w$]+$/.test(name2));
+      const currentNames = new Set(current.getDescendantsOfKind(import_ts_morph.SyntaxKind.Identifier).map((identifier) => identifier.getText()));
+      if (priorNames.some((name2) => currentNames.has(name2))) continue;
+      count++;
+    }
+  }
+  return count;
+}
+function importTree(project, entry) {
+  const visited = /* @__PURE__ */ new Map();
+  const queue = [entry];
+  while (queue.length) {
+    const current = queue.shift();
+    const currentPath = (0, import_node_path2.resolve)(current.getFilePath());
+    if (visited.has(currentPath)) continue;
+    visited.set(currentPath, current);
+    for (const declaration of current.getImportDeclarations()) {
+      const specifier = declaration.getModuleSpecifierValue();
+      if (!specifier.startsWith(".")) continue;
+      const base = (0, import_node_path2.resolve)((0, import_node_path2.dirname)(currentPath), specifier);
+      const candidates = [".ts", ".tsx", ".js", ".jsx", ".mts", ".cts"].map((extension) => `${base}${extension}`).concat(["index.ts", "index.tsx", "index.js", "index.jsx"].map((name2) => (0, import_node_path2.resolve)(base, name2)));
+      const imported = candidates.map((candidate) => project.getSourceFile(candidate)).find(Boolean);
+      if (imported) queue.push(imported);
+    }
+  }
+  return [...visited.values()];
+}
+function implicitParents(project, sourceFile, detectedKind, root) {
+  if (detectedKind !== "page") return [];
+  const relativePath = (0, import_node_path2.relative)(root, sourceFile.getFilePath()).split(import_node_path2.sep).join("/");
+  const parents = [];
+  if (/^(?:src\/)?app\//.test(relativePath)) {
+    const appPrefix = relativePath.startsWith("src/app/") ? "src/app" : "app";
+    const dir = relativePath.slice(0, relativePath.lastIndexOf("/"));
+    const dirs = dir.split("/");
+    let current = "";
+    for (const part of dirs) {
+      current = current ? `${current}/${part}` : part;
+      if (current === appPrefix || current.startsWith(`${appPrefix}/`)) {
+        for (const extension of ["tsx", "ts", "jsx", "js"]) {
+          const candidate = project.getSourceFile((0, import_node_path2.resolve)(root, `${current}/layout.${extension}`));
+          if (candidate) {
+            parents.push(candidate);
+            break;
+          }
+        }
+      }
+    }
+  } else if (/^(?:src\/)?pages\//.test(relativePath)) {
+    const pagesPrefix = relativePath.startsWith("src/pages/") ? "src/pages" : "pages";
+    for (const extension of ["tsx", "ts", "jsx", "js"]) {
+      const candidate = project.getSourceFile((0, import_node_path2.resolve)(root, `${pagesPrefix}/_app.${extension}`));
+      if (candidate) {
+        parents.push(candidate);
+        break;
+      }
+    }
+  }
+  return parents;
 }
 function inventoryRoutes(project, sourceFiles, root) {
   const routes = [];
   for (const sourceFile of sourceFiles) {
-    const detected = routeFromFile(sourceFile.getFilePath(), root);
+    const sourceText2 = sourceFile.getFullText();
+    const relativeFile = (0, import_node_path2.relative)(root, sourceFile.getFilePath()).split(import_node_path2.sep).join("/");
+    const actionFile = /^\s*["']use server["']\s*;?/m.test(sourceText2) || /function\s+\w+\s*\([^)]*\)\s*\{\s*["']use server["']/.test(sourceText2);
+    const detected = routeFromFile(sourceFile.getFilePath(), root) ?? (actionFile ? { route: `action:${relativeFile.replace(/\.[^.]+$/, "")}`, kind: "action" } : void 0);
     if (!detected) continue;
-    const calls2 = sourceFile.getDescendantsOfKind(import_ts_morph.SyntaxKind.CallExpression);
-    const dbCalls = calls2.filter((node) => dbCall.test(node.getExpression().getText().split(".").pop() ?? "")).length;
-    const outboundFetches = calls2.filter((node) => node.getExpression().getText() === "fetch").length;
-    const awaits = sourceFile.getDescendantsOfKind(import_ts_morph.SyntaxKind.AwaitExpression).length;
-    const clientComponents = sourceFile.getFullText().trimStart().startsWith('"use client"') || sourceFile.getFullText().trimStart().startsWith("'use client'") ? 1 : 0;
-    const heavyImports = sourceFile.getImportDeclarations().filter((item) => heavyPackage.test(item.getModuleSpecifierValue())).length;
-    const importance = /(^\/|auth|dashboard|users|posts|search)/i.test(detected.route) ? 2 : 1;
+    const tree = [...new Map([sourceFile, ...implicitParents(project, sourceFile, detected.kind, root)].flatMap((entry) => importTree(project, entry)).map((entry) => [(0, import_node_path2.resolve)(entry.getFilePath()), entry])).values()];
+    const dbCalls = tree.reduce((total, file) => total + file.getDescendantsOfKind(import_ts_morph.SyntaxKind.CallExpression).filter((node) => dbCall.test(node.getExpression().getText().split(".").pop() ?? "")).length, 0);
+    const outboundFetches = tree.reduce((total, file) => total + file.getDescendantsOfKind(import_ts_morph.SyntaxKind.CallExpression).filter((node) => node.getExpression().getText() === "fetch").length, 0);
+    const sequentialAwaits = tree.reduce((total, file) => total + sequentialAwaitCount(file), 0);
+    const clientComponents = tree.filter(isClient).length;
+    const heavyImports = tree.reduce((total, file) => total + file.getImportDeclarations().filter((item) => heavyPackage.test(item.getModuleSpecifierValue())).length, 0);
+    const importance = detected.route === "/" ? 4 : /auth|dashboard/i.test(detected.route) ? 3 : /users|posts|search|\/api\//i.test(detected.route) ? 2 : 1;
     routes.push({
       ...detected,
       file: (0, import_node_path2.relative)(root, sourceFile.getFilePath()).split(import_node_path2.sep).join("/"),
       dbCalls,
       outboundFetches,
-      sequentialAwaits: Math.max(0, awaits - 1),
+      sequentialAwaits,
       clientComponents,
       heavyImports,
-      priority: importance * (1 + dbCalls + outboundFetches)
+      priority: importance
     });
   }
   return routes.sort((a, b) => b.priority - a.priority || a.route.localeCompare(b.route) || a.file.localeCompare(b.file));
@@ -276030,8 +276134,9 @@ var missingTimeoutRule = {
     const findings = [];
     for (const sourceFile of ctx.sourceFiles) {
       for (const call of sourceFile.getDescendantsOfKind(import_ts_morph4.SyntaxKind.CallExpression)) {
-        if (!isFetchCall(call) || hasTimeoutOrSignal(call)) continue;
-        findings.push(finding(ctx, this, call, "Outbound fetch has no visible timeout or abort signal."));
+        const sdkRequest = /\.messages\.create|\.chat\.completions\.create|\.responses\.create|\b(?:generateText|generateObject|streamText|streamObject)\b/.test(call.getExpression().getText());
+        if (!isFetchCall(call) && !(ctx.stack.aiSdk.length > 0 && sdkRequest) || hasTimeoutOrSignal(call)) continue;
+        findings.push(finding(ctx, this, call, "Outbound fetch or AI SDK call has no visible timeout or abort signal."));
       }
     }
     return findings;
@@ -276136,8 +276241,12 @@ function independentAwaitPairs(file) {
       const previousAwaits = previous.getDescendantsOfKind(import_ts_morph5.SyntaxKind.AwaitExpression);
       const currentAwaits = current.getDescendantsOfKind(import_ts_morph5.SyntaxKind.AwaitExpression);
       if (!previousAwaits.length || !currentAwaits.length) continue;
-      const previousName = previous.getKind() === import_ts_morph5.SyntaxKind.VariableStatement ? previous.getFirstDescendantByKind(import_ts_morph5.SyntaxKind.Identifier)?.getText() : void 0;
-      if (previousName && current.getText().includes(previousName)) continue;
+      const previousNames = previous.getDescendantsOfKind(import_ts_morph5.SyntaxKind.VariableDeclaration).flatMap((declaration) => {
+        const nameNode = declaration.getNameNode();
+        return nameNode.getKind() === import_ts_morph5.SyntaxKind.Identifier ? [nameNode.getText()] : nameNode.getDescendantsOfKind(import_ts_morph5.SyntaxKind.Identifier).map((identifier) => identifier.getText());
+      });
+      const currentNames = new Set(current.getDescendantsOfKind(import_ts_morph5.SyntaxKind.Identifier).map((identifier) => identifier.getText()));
+      if (previousNames.some((name2) => currentNames.has(name2))) continue;
       out.push({ node: currentAwaits[0], line: currentAwaits[0].getStartLineNumber() });
     }
   }
@@ -276233,6 +276342,7 @@ var regionMismatchRule = define("region-mismatch", 1, "medium", "Cross-region da
   if (!dbRegion || !regions.some((region) => regionMap[region.toLowerCase()] && regionMap[region.toLowerCase()] !== dbRegion)) return [];
   return [findingAtFile(ctx, rule, vercelPath, 1, `Deployment region ${regions.join(", ")} does not match the database region hint ${dbRegion}.`, "config")];
 });
+regionMismatchRule.minEvidence = "config";
 var offsetPaginationRule = define("offset-pagination-large", 2, "medium", "Large offset scans read and discard earlier rows before returning a page.", (stack) => stack.orm !== "none", (ctx, rule) => {
   const out = [];
   for (const file of ctx.sourceFiles) for (const call of calls(file)) {
@@ -276254,7 +276364,8 @@ var publicCacheRule = define("public-cache-of-user-data", 1, "high", "A shared c
   const out = [];
   for (const file of ctx.sourceFiles) {
     const text = sourceText(file);
-    if (/public\s*,\s*max-age|s-maxage\s*=|public/i.test(text) && /cookies\(|getServerSession|session\.user|currentUser|userId/.test(text) && /Cache-Control|cache\s*:\s*["']force-cache/.test(text)) out.push(finding(ctx, rule, file, "Shared or public response caching is combined with session-dependent data.", "critical"));
+    const cacheHeader = file.getDescendants().find((node) => node.getKind() === import_ts_morph5.SyntaxKind.StringLiteral && /cache-control/i.test(node.getText()));
+    if (/public\s*,\s*max-age|s-maxage\s*=|public/i.test(text) && /cookies\(|getServerSession|session\.user|currentUser|userId/.test(text) && /Cache-Control|cache\s*:\s*["']force-cache/.test(text)) out.push(finding(ctx, rule, cacheHeader ?? file, "Shared or public response caching is combined with session-dependent data.", "critical"));
   }
   return out;
 });
@@ -276270,7 +276381,8 @@ var cacheNoInvalidationRule = define("cache-no-invalidation", 2, "medium", "Cach
   const out = [];
   for (const file of ctx.sourceFiles) {
     const text = sourceText(file);
-    if (/unstable_cache|\bcache\s*\(/.test(text) && /\.(?:create|update|delete|upsert)\s*\(/.test(text) && !/revalidatePath|revalidateTag|updateTag|\.invalidate\s*\(/.test(text)) out.push(finding(ctx, rule, file, "Cached data and mutations appear together without a visible invalidation call."));
+    const mutation = calls(file).find((call) => /\.(?:create|update|delete|upsert)\s*\(/.test(call.getText()));
+    if (/unstable_cache|\bcache\s*\(/.test(text) && mutation && !/revalidatePath|revalidateTag|updateTag|\.invalidate\s*\(/.test(text)) out.push(finding(ctx, rule, mutation, "Cached data and mutations appear together without a visible invalidation call."));
   }
   return out;
 });
@@ -276372,23 +276484,90 @@ var m2Rules = [
   unboundedQueryRule
 ];
 
+// src/rules/d1/m4.ts
+var import_node_fs4 = require("node:fs");
+var import_node_path7 = require("node:path");
+var defaults = {
+  maxDbCalls: 5,
+  maxOutboundFetches: 5,
+  maxSequentialAwaits: 3,
+  maxClientComponents: 2,
+  maxHeavyImports: 0
+};
+var checks = [
+  { key: "maxDbCalls", label: "database calls", severity: "high" },
+  { key: "maxOutboundFetches", label: "outbound fetches", severity: "medium" },
+  { key: "maxSequentialAwaits", label: "sequential awaits", severity: "high" },
+  { key: "maxClientComponents", label: "client components", severity: "medium" },
+  { key: "maxHeavyImports", label: "heavy imports", severity: "medium" }
+];
+var budgetsAndCiRule = {
+  family: "budgets-and-ci",
+  tier: 1,
+  minEvidence: "config",
+  confidence: "high",
+  appliesWhen: (stack) => stack.supported,
+  whyItHurts: "Static route budgets catch growth in database, network, client, and waterfall work before it merges.",
+  fixRecipe: "references/rules/budgets-and-ci.md",
+  detect(ctx) {
+    const budgetPath = (0, import_node_path7.join)(ctx.root, `.${PRODUCT_NAME}`, "budgets.json");
+    if (!(0, import_node_fs4.existsSync)(budgetPath)) return [];
+    const text = (0, import_node_fs4.readFileSync)(budgetPath, "utf8");
+    let config;
+    try {
+      config = JSON.parse(text);
+    } catch {
+      return [findingAtFile(ctx, this, budgetPath, 1, "Budget JSON is invalid; route budget status is unverified.", "config", "medium")];
+    }
+    const findings = [];
+    for (const route of ctx.routes) {
+      const configured = config.routes?.[route.route] ?? {};
+      const limits = { ...defaults, ...config.defaults ?? {}, ...configured };
+      const measurements = {
+        maxDbCalls: route.dbCalls,
+        maxOutboundFetches: route.outboundFetches,
+        maxSequentialAwaits: route.sequentialAwaits,
+        maxClientComponents: route.clientComponents,
+        maxHeavyImports: route.heavyImports
+      };
+      for (const check of checks) {
+        const observed = measurements[check.key];
+        const limit = limits[check.key];
+        if (typeof limit !== "number" || observed <= limit) continue;
+        const routeLine = route.route === "/" ? 1 : text.split(/\r?\n/).findIndex((line) => line.includes(`${JSON.stringify(route.route)}:`)) + 1;
+        const finding2 = findingAtFile(ctx, this, budgetPath, Math.max(1, routeLine), `Route exceeds its static ${check.label} budget (${observed} > ${limit}).`, "config", check.severity);
+        finding2.route = route.route;
+        findings.push(finding2);
+      }
+    }
+    return findings;
+  }
+};
+
 // src/rules/registry.ts
 var implemented = new Map([
   [nPlusOneRule.family, nPlusOneRule],
   [missingTimeoutRule.family, missingTimeoutRule],
+  [budgetsAndCiRule.family, budgetsAndCiRule],
   ...m2Rules.map((rule) => [rule.family, rule])
 ]);
 function implementedFamilies() {
   return [...implemented.keys()].sort();
 }
-function runRules(families, ctx) {
+function runRules(families, ctx, scale = { expectedUsers: null, targetRps: null }) {
   const findings = [];
   for (const family of families) {
     const rule = implemented.get(family.name);
-    if (!rule || !rule.appliesWhen(ctx.stack)) continue;
+    if (!rule || !rule.appliesWhen(ctx.stack, scale)) continue;
     findings.push(...rule.detect(ctx));
   }
-  return findings.sort((a, b) => a.route.localeCompare(b.route) || b.severity.localeCompare(a.severity) || a.evidence.file.localeCompare(b.evidence.file) || a.evidence.line - b.evidence.line || a.ruleId.localeCompare(b.ruleId));
+  const routePriority = new Map(ctx.routes.map((route) => [route.route, route.priority]));
+  const severity = { critical: 3, high: 2, medium: 1 };
+  const confidence = { high: 3, medium: 2, low: 1 };
+  const risk = (finding2) => severity[finding2.severity] * confidence[finding2.confidence];
+  const routeRisk = /* @__PURE__ */ new Map();
+  for (const item of findings) routeRisk.set(item.route, Math.max(routeRisk.get(item.route) ?? 0, risk(item) * (routePriority.get(item.route) ?? 1)));
+  return findings.sort((a, b) => (routeRisk.get(b.route) ?? 0) - (routeRisk.get(a.route) ?? 0) || (routePriority.get(b.route) ?? 0) - (routePriority.get(a.route) ?? 0) || risk(b) - risk(a) || a.tier - b.tier || a.route.localeCompare(b.route) || a.evidence.file.localeCompare(b.evidence.file) || a.evidence.line - b.evidence.line || a.ruleId.localeCompare(b.ruleId));
 }
 
 // src/report/coverage.ts
@@ -276396,7 +276575,7 @@ function ranges(ids) {
   const ordered = [...ids].sort((a, b) => a.localeCompare(b, void 0, { numeric: true }));
   return ordered.join(",");
 }
-function renderCoverage(items, families) {
+function renderCoverage(items, families, scale = "unknown", supported = true, hasBudgets = true) {
   const implemented2 = new Set(implementedFamilies());
   const counts = {};
   const classCounts = {};
@@ -276408,9 +276587,9 @@ function renderCoverage(items, families) {
   for (const item of items) {
     const family = families.find((entry) => entry.name === item.family);
     let state;
-    if (item.status === "D1") state = implemented2.has(item.family) ? "checked statically" : "UNVERIFIED (D1 pending)";
+    if (item.status === "D1") state = !supported ? "UNVERIFIED (unsupported stack)" : item.family === "budgets-and-ci" && !hasBudgets ? "UNVERIFIED (no static budgets configured)" : implemented2.has(item.family) ? "checked statically" : "UNVERIFIED (D1 pending)";
     else if (item.status === "D2") state = "UNVERIFIED (planned)";
-    else if (item.itemClass === "scale-gated") state = "not yet (scale target unset)";
+    else if (item.itemClass === "scale-gated") state = scale === "above" ? "advisory (scale gate met)" : scale === "below" ? "not yet (below scale gate)" : "not yet (scale target unset)";
     else if (item.itemClass === "measure-only") state = "UNVERIFIED (measure scripts)";
     else if (item.itemClass === "reference" || item.itemClass === "advisory") state = "reference";
     else if (item.itemClass === "manual") state = "MANUAL";
@@ -276419,7 +276598,7 @@ function renderCoverage(items, families) {
     else state = family.status === "CAT" ? "reference" : "UNVERIFIED";
     states.set(state, [...states.get(state) ?? [], item.id]);
   }
-  const lines = [`Catalog coverage: ${items.length} items / ${families.length} families`, `Status: ${Object.entries(counts).sort(([a], [b]) => a.localeCompare(b)).map(([name2, count]) => `${name2}=${count}`).join(" ")}`, `Class: ${Object.entries(classCounts).sort(([a], [b]) => a.localeCompare(b)).map(([name2, count]) => `${name2}=${count}`).join(" ")}`];
+  const lines = [`Catalog coverage: ${items.length} items / ${families.length} families`, `Stack: ${supported ? "supported" : "unsupported; framework-specific checks are unverified"}`, `Status: ${Object.entries(counts).sort(([a], [b]) => a.localeCompare(b)).map(([name2, count]) => `${name2}=${count}`).join(" ")}`, `Class: ${Object.entries(classCounts).sort(([a], [b]) => a.localeCompare(b)).map(([name2, count]) => `${name2}=${count}`).join(" ")}`];
   for (const [state, ids] of [...states.entries()].sort(([a], [b]) => a.localeCompare(b))) lines.push(`${state}: ${ranges(ids)}`);
   return lines.join("\n");
 }
@@ -276429,49 +276608,74 @@ function key(finding2) {
   return `${finding2.family}:${finding2.evidence.file}:${finding2.evidence.line}`;
 }
 function diffSnapshots(previous, current) {
-  if (!previous) return { fixed: [], regressions: [], stale: [] };
+  if (!previous) return { fixed: [], regressions: [], stale: [], routeDeltas: [] };
   const oldByKey = new Map(previous.findings.map((finding2) => [key(finding2), finding2]));
   const currentByKey = new Map(current.findings.map((finding2) => [key(finding2), finding2]));
-  const regressions = current.findings.filter((finding2) => !oldByKey.has(key(finding2)));
-  const staleKeys = new Set(previous.findings.filter((finding2) => current.fileHashes[finding2.evidence.file] !== finding2.evidence.hash).map(key));
+  const stale = previous.findings.filter((finding2) => current.fileHashes[finding2.evidence.file] !== finding2.evidence.hash);
+  const staleKeys = new Set(stale.map(key));
+  const oldFamilyFiles = new Set(previous.findings.map((finding2) => `${finding2.family}:${finding2.evidence.file}`));
+  const regressions = current.findings.filter((finding2) => !oldByKey.has(key(finding2)) && !oldFamilyFiles.has(`${finding2.family}:${finding2.evidence.file}`));
   const fixed = previous.findings.filter((finding2) => !currentByKey.has(key(finding2)) && !staleKeys.has(key(finding2)));
-  const stale = previous.findings.filter((finding2) => staleKeys.has(key(finding2)));
-  return { fixed, regressions, stale };
+  const metricKeys = ["dbCalls", "outboundFetches", "sequentialAwaits", "clientComponents", "heavyImports"];
+  const oldRoutes = new Map(previous.routes.map((route) => [route.route, route]));
+  const routeDeltas = current.routes.flatMap((route) => {
+    const old = oldRoutes.get(route.route);
+    if (!old) return [];
+    return metricKeys.filter((metric) => old[metric] !== route[metric]).map((metric) => ({ route: route.route, metric, before: old[metric], after: route[metric] }));
+  }).sort((a, b) => a.route.localeCompare(b.route) || a.metric.localeCompare(b.metric));
+  return { fixed, regressions, stale, routeDeltas };
 }
 function oneLine(value2) {
   return value2.replace(/[\r\n]+/g, " ").trim();
 }
-function renderReport(snapshot, families, items, diff) {
+function scaleState(config) {
+  if (!config || config.expectedUsers === null || config.targetRps === null) return "unknown";
+  const gate = config.scaleGate ?? { expectedUsers: 1e4, targetRps: 100 };
+  return config.expectedUsers >= gate.expectedUsers || config.targetRps >= gate.targetRps ? "above" : "below";
+}
+function renderReport(snapshot, families, items, diff, scale = "unknown", waivers = []) {
   const byRoute2 = /* @__PURE__ */ new Map();
-  for (const finding2 of snapshot.findings) byRoute2.set(finding2.route, [...byRoute2.get(finding2.route) ?? [], finding2]);
+  const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  const activeWaivers = waivers.filter((waiver) => /^\d{4}-\d{2}-\d{2}$/.test(waiver.expires) && waiver.expires >= today && waiver.reason.trim());
+  const expiredWaivers = waivers.filter((waiver) => !activeWaivers.includes(waiver));
+  const isWaived = (finding2) => activeWaivers.some((waiver) => waiver.family === finding2.family && (!waiver.route || waiver.route === finding2.route));
+  for (const finding2 of snapshot.findings) if (!isWaived(finding2)) byRoute2.set(finding2.route, [...byRoute2.get(finding2.route) ?? [], finding2]);
   const planned = families.filter((family) => family.status === "D2");
   const scaleGated = families.filter((family) => family.itemClass === "scale-gated");
   const measure = families.filter((family) => family.itemClass === "measure-only");
-  const waived = families.filter((family) => family.itemClass === "manual");
-  const staleKeys = new Set(diff.stale.map(key));
+  const manual = families.filter((family) => family.itemClass === "manual");
+  const fixedLines = diff.fixed.length ? diff.fixed.map((finding2) => `- ${finding2.family} on ${finding2.route} no longer appears in the static scan.`) : ["- No findings cleared since the previous snapshot."];
+  const improvingDeltas = diff.routeDeltas.filter((delta) => delta.after < delta.before);
+  const worseningDeltas = diff.routeDeltas.filter((delta) => delta.after > delta.before);
   const lines = [
     `# ${PRODUCT_NAME} report`,
     "",
     "Evidence in this report is static or config-only. No runtime or production measurements were collected.",
     "",
     "## Fixed",
-    diff.fixed.length ? `- ${diff.fixed.length} finding(s) no longer present in the latest static scan.` : "- No static deltas recorded.",
+    ...fixedLines,
+    ...improvingDeltas.map((delta) => `- ${delta.route} ${delta.metric}: ${delta.before} \u2192 ${delta.after}.`),
     "",
     "## Open"
   ];
   if (!snapshot.stack.supported) lines.push("- Unsupported stack: framework-specific rules were disabled.");
-  if (byRoute2.size === 0 && snapshot.stack.supported) lines.push("- No implemented static findings.");
-  for (const [route, findings] of [...byRoute2.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+  if (byRoute2.size === 0 && snapshot.stack.supported) lines.push(snapshot.findings.length ? "- No open findings; matching findings are waived." : "- No implemented static findings.");
+  for (const delta of worseningDeltas) lines.push(`- ${delta.route} ${delta.metric} increased: ${delta.before} \u2192 ${delta.after}.`);
+  const routePriority = new Map(snapshot.routes.map((route) => [route.route, route.priority]));
+  for (const [route, findings] of [...byRoute2.entries()].sort(([a], [b]) => (routePriority.get(b) ?? 0) - (routePriority.get(a) ?? 0) || a.localeCompare(b))) {
     lines.push(`### ${route}`);
     for (const finding2 of findings) {
-      const status = staleKeys.has(key(finding2)) ? "stale" : "open";
-      lines.push(`- **${finding2.ruleId}** \u2014 ${oneLine(finding2.message)} (${finding2.evidence.file}:${finding2.evidence.line}; ${finding2.evidenceLevel}; ${finding2.confidence} confidence; ${status}). ${oneLine(finding2.whyItHurts)}`);
+      lines.push(`- **${finding2.ruleId}** \u2014 ${oneLine(finding2.message)} (${finding2.evidence.file}:${finding2.evidence.line}; ${finding2.evidenceLevel}; ${finding2.confidence} confidence; open). ${oneLine(finding2.whyItHurts)}`);
     }
   }
-  lines.push("", "## Not yet", ...scaleGated.map((family) => `- ${family.name}: scale target is unspecified, so no scale recommendation is made.`));
-  lines.push("", "## Unverified", ...planned.map((family) => `- ${family.name}: planned static detector; no pass is claimed.`), ...measure.map((family) => `- ${family.name}: requires human or CI measurement; see scripts/measure/README.md.`));
-  lines.push("", "## Waived", ...waived.map((family) => `- ${family.name}: manual review required; no automatic pass is claimed.`));
+  lines.push("", "## Stale", ...diff.stale.map((finding2) => `- ${finding2.family} at ${finding2.evidence.file}:${finding2.evidence.line}: referenced file hash changed; review again.`));
+  lines.push("", "## Not yet", ...scale === "above" ? [] : scaleGated.map((family) => `- ${family.name}: ${scale === "unknown" ? "scale target is unset" : "expected users and RPS are below the configured scale gate"}; no recommendation is made.`));
+  lines.push("", "## Advisory", ...scale === "above" ? scaleGated.map((family) => `- ${family.name}: scale gate met; advisory only. Review references for trade-offs.`) : []);
+  lines.push("", "## Unverified", ...planned.map((family) => `- ${family.name}: planned static detector; no pass is claimed.`), ...measure.map((family) => `- ${family.name}: requires human or CI measurement; see scripts/measure/README.md.`), ...manual.map((family) => `- ${family.name}: MANUAL review required; no automatic pass is claimed.`));
+  lines.push("", "## Waived", ...activeWaivers.map((waiver) => `- ${waiver.family}${waiver.route ? ` on ${waiver.route}` : ""}: ${oneLine(waiver.reason)} (expires ${waiver.expires}).`), ...expiredWaivers.map((waiver) => `- ${waiver.family}: waiver expired or invalid; related findings remain open.`));
   lines.push("", "## Coverage", `- Catalog: ${items.length}/${items.length} items across ${families.length} families.`, `- D1 implemented: ${families.filter((family) => family.status === "D1").length} families in the full registry; findings listed above are static only.`, `- Routes inventoried: ${snapshot.routes.length}.`);
+  lines.push(`- Security pack: ${items.filter((item) => item.itemClass === "security-pack").length} catalog entries, not audited.`);
+  lines.push(`- Not-a-check items: ${items.filter((item) => item.itemClass === "not-a-check").length}; never scored.`);
   if (diff.regressions.length) lines.push(`- Regressions: ${diff.regressions.length} new finding(s).`);
   if (diff.stale.length) lines.push(`- Stale evidence: ${diff.stale.length} finding(s) reference files changed since the previous snapshot.`);
   lines.push("");
@@ -276480,7 +276684,8 @@ function renderReport(snapshot, families, items, diff) {
 
 // src/state/state.ts
 var import_promises = require("node:fs/promises");
-var import_node_path7 = require("node:path");
+var import_node_fs5 = require("node:fs");
+var import_node_path8 = require("node:path");
 async function readJson(path, fallback) {
   try {
     return JSON.parse(await (0, import_promises.readFile)(path, "utf8"));
@@ -276489,25 +276694,26 @@ async function readJson(path, fallback) {
   }
 }
 async function initializeState(root) {
-  const stateDir = (0, import_node_path7.join)(root, `.${PRODUCT_NAME}`);
+  const stateDir = (0, import_node_path8.join)(root, `.${PRODUCT_NAME}`);
   await (0, import_promises.mkdir)(stateDir, { recursive: true });
-  const configPath = (0, import_node_path7.join)(stateDir, "config.json");
-  const budgetsPath = (0, import_node_path7.join)(stateDir, "budgets.json");
-  const waiversPath = (0, import_node_path7.join)(stateDir, "waivers.json");
-  const config = await readJson(configPath, null);
-  if (!config) await (0, import_promises.writeFile)(configPath, JSON.stringify({ expectedUsers: null, targetRps: null, scaleNotes: "Set an expected users or RPS target before scale-gated advice is enabled." }, null, 2) + "\n");
-  const budgets = await readJson(budgetsPath, null);
-  if (!budgets) await (0, import_promises.writeFile)(budgetsPath, JSON.stringify({ defaults: { maxDbCalls: 5, maxOutboundFetches: 5, maxSequentialAwaits: 3, maxClientComponents: 2, maxHeavyImports: 0 }, routes: {} }, null, 2) + "\n");
-  const waivers = await readJson(waiversPath, null);
-  if (!waivers) await (0, import_promises.writeFile)(waiversPath, "[]\n");
+  const configPath = (0, import_node_path8.join)(stateDir, "config.json");
+  const budgetsPath = (0, import_node_path8.join)(stateDir, "budgets.json");
+  const waiversPath = (0, import_node_path8.join)(stateDir, "waivers.json");
+  if (!(0, import_node_fs5.existsSync)(configPath)) await (0, import_promises.writeFile)(configPath, JSON.stringify({ expectedUsers: null, targetRps: null, scaleNotes: "Set expected users and target RPS before scale-gated advice is enabled.", scaleGate: { expectedUsers: 1e4, targetRps: 100 } }, null, 2) + "\n");
+  if (!(0, import_node_fs5.existsSync)(budgetsPath)) await (0, import_promises.writeFile)(budgetsPath, JSON.stringify({ defaults: { maxDbCalls: 5, maxOutboundFetches: 5, maxSequentialAwaits: 3, maxClientComponents: 2, maxHeavyImports: 0 }, routes: {} }, null, 2) + "\n");
+  if (!(0, import_node_fs5.existsSync)(waiversPath)) await (0, import_promises.writeFile)(waiversPath, "[]\n");
 }
 async function readSnapshot(root) {
-  return readJson((0, import_node_path7.join)(root, `.${PRODUCT_NAME}`, "state.json"), null);
+  return readJson((0, import_node_path8.join)(root, `.${PRODUCT_NAME}`, "state.json"), null);
 }
 async function writeSnapshot(root, snapshot) {
   await initializeState(root);
-  const stable = { ...snapshot, findings: [...snapshot.findings].sort((a, b) => a.route.localeCompare(b.route) || a.ruleId.localeCompare(b.ruleId) || a.evidence.file.localeCompare(b.evidence.file) || a.evidence.line - b.evidence.line) };
-  await (0, import_promises.writeFile)((0, import_node_path7.join)(root, `.${PRODUCT_NAME}`, "state.json"), JSON.stringify(stable, null, 2) + "\n", "utf8");
+  const stable = {
+    ...snapshot,
+    findings: [...snapshot.findings].sort((a, b) => a.route.localeCompare(b.route) || a.ruleId.localeCompare(b.ruleId) || a.evidence.file.localeCompare(b.evidence.file) || a.evidence.line - b.evidence.line),
+    fileHashes: Object.fromEntries(Object.entries(snapshot.fileHashes).sort(([a], [b]) => a.localeCompare(b)))
+  };
+  await (0, import_promises.writeFile)((0, import_node_path8.join)(root, `.${PRODUCT_NAME}`, "state.json"), JSON.stringify(stable, null, 2) + "\n", "utf8");
 }
 
 // src/cli.ts
@@ -276521,6 +276727,7 @@ function redact(value2) {
 }
 async function makeSnapshot(root) {
   const result = detect(root);
+  const config = await readJson((0, import_node_path9.join)(root, `.${PRODUCT_NAME}`, "config.json"), null);
   const findings = result.stack.supported ? runRules(FAMILIES, {
     root: result.root,
     stack: result.stack,
@@ -276528,13 +276735,20 @@ async function makeSnapshot(root) {
     sourceFiles: result.project.sourceFiles,
     routes: result.project.routes,
     items: CATALOG_ITEMS
-  }) : [];
+  }, { expectedUsers: config?.expectedUsers ?? null, targetRps: config?.targetRps ?? null }) : [];
   const fileHashes = {};
   for (const file of result.project.sourceFiles) {
-    const rel = (0, import_node_path8.relative)(root, file.getFilePath()).split(import_node_path8.sep).join("/");
+    const rel = (0, import_node_path9.relative)(root, file.getFilePath()).split(import_node_path9.sep).join("/");
     fileHashes[rel] = (0, import_node_crypto2.createHash)("sha256").update(await (0, import_promises2.readFile)(file.getFilePath())).digest("hex");
   }
-  return { stack: result.stack, findings, routes: result.project.routes, fileHashes };
+  for (const finding2 of findings) {
+    if (fileHashes[finding2.evidence.file]) continue;
+    try {
+      fileHashes[finding2.evidence.file] = (0, import_node_crypto2.createHash)("sha256").update(await (0, import_promises2.readFile)((0, import_node_path9.resolve)(root, finding2.evidence.file))).digest("hex");
+    } catch {
+    }
+  }
+  return { stack: result.stack, findings, routes: result.project.routes, fileHashes: Object.fromEntries(Object.entries(fileHashes).sort(([a], [b]) => a.localeCompare(b))) };
 }
 function compactFindings(findings, limit) {
   return findings.slice(0, limit).map((finding2) => ({
@@ -276551,14 +276765,22 @@ function compactFindings(findings, limit) {
 function byRoute(findings) {
   const counts = /* @__PURE__ */ new Map();
   for (const finding2 of findings) counts.set(finding2.route, (counts.get(finding2.route) ?? 0) + 1);
-  return [...counts.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([route, count]) => ({ route: redact(route), count }));
+  return [...counts.entries()].map(([route, count]) => ({ route: redact(route), count }));
+}
+function snapshotSignature(snapshot) {
+  const findings = [...snapshot.findings].sort((a, b) => a.route.localeCompare(b.route) || a.ruleId.localeCompare(b.ruleId) || a.evidence.file.localeCompare(b.evidence.file) || a.evidence.line - b.evidence.line);
+  const fileHashes = Object.fromEntries(Object.entries(snapshot.fileHashes).sort(([a], [b]) => a.localeCompare(b)));
+  return JSON.stringify([snapshot.stack, findings, snapshot.routes, fileHashes]);
 }
 async function main() {
   const args = process.argv.slice(2);
   const command = args[0] && !args[0].startsWith("-") ? args[0] : "scan";
-  const root = (0, import_node_path8.resolve)(value(args, "--root") ?? process.cwd());
+  const root = (0, import_node_path9.resolve)(value(args, "--root") ?? process.cwd());
   if (command === "coverage" || args.includes("--coverage")) {
-    process.stdout.write(renderCoverage(CATALOG_ITEMS, FAMILIES) + "\n");
+    const config = await readJson((0, import_node_path9.join)(root, `.${PRODUCT_NAME}`, "config.json"), null);
+    const stack = detectStack(root);
+    const hasBudgets = (0, import_node_fs6.existsSync)((0, import_node_path9.join)(root, `.${PRODUCT_NAME}`, "budgets.json"));
+    process.stdout.write(renderCoverage(CATALOG_ITEMS, FAMILIES, scaleState(config), stack.supported, hasBudgets) + "\n");
     return;
   }
   if (command === "detect") {
@@ -276596,13 +276818,17 @@ async function main() {
     return;
   }
   if (command === "report" || command === "recheck") {
+    await initializeState(root);
     const previous = await readSnapshot(root);
     const snapshot = await makeSnapshot(root);
-    const diff = diffSnapshots(previous, snapshot);
-    await initializeState(root);
-    await writeSnapshot(root, snapshot);
-    const report = renderReport(snapshot, FAMILIES, CATALOG_ITEMS, diff);
-    await (0, import_promises2.writeFile)((0, import_node_path8.join)(root, `.${PRODUCT_NAME}`, "report.md"), report, "utf8");
+    const unchanged = previous && snapshotSignature(previous) === snapshotSignature(snapshot);
+    const diff = command === "report" && unchanged && previous?.lastDiff ? previous.lastDiff : diffSnapshots(previous, snapshot);
+    const state = { ...snapshot, lastDiff: diff };
+    const config = await readJson((0, import_node_path9.join)(root, `.${PRODUCT_NAME}`, "config.json"), null);
+    const waivers = await readJson((0, import_node_path9.join)(root, `.${PRODUCT_NAME}`, "waivers.json"), []);
+    await writeSnapshot(root, state);
+    const report = renderReport(state, FAMILIES, CATALOG_ITEMS, diff, scaleState(config), waivers);
+    await (0, import_promises2.writeFile)((0, import_node_path9.join)(root, `.${PRODUCT_NAME}`, "report.md"), report, "utf8");
     process.stdout.write(JSON.stringify({ product: PRODUCT_NAME, report: `.${PRODUCT_NAME}/report.md`, findings: snapshot.findings.length, fixed: diff.fixed.length, regressions: diff.regressions.length, stale: diff.stale.length }) + "\n");
     return;
   }

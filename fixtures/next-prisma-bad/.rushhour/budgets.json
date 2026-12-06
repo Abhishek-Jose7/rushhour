@@ -1,0 +1,12 @@
+{
+  "defaults": {
+    "maxDbCalls": 5,
+    "maxOutboundFetches": 5,
+    "maxSequentialAwaits": 3,
+    "maxClientComponents": 2,
+    "maxHeavyImports": 0
+  },
+  "routes": {
+    "/api/users": { "maxDbCalls": 3 }
+  }
+}

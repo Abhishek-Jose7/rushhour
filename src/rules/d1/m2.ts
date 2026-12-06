@@ -25,14 +25,11 @@ function define(
 function calls(file: SourceFile): CallExpression[] { return file.getDescendantsOfKind(SyntaxKind.CallExpression); }
 function name(call: CallExpression): string { return call.getExpression().getText().split(".").pop() ?? ""; }
 function sourceText(file: SourceFile): string { return file.getFullText(); }
-function firstLine(file: SourceFile): number { return Math.max(1, file.getStartLineNumber()); }
-function filePath(ctx: RuleContext, file: SourceFile): string { return file.getFilePath(); }
 function hasSignal(text: string): boolean { return /AbortController|AbortSignal|\bsignal\s*:|request\.signal|\.signal\b/i.test(text); }
 function hasGuard(text: string): boolean { return /AbortController|ignore\s*=|cancelled\s*=|isCurrent|requestId|sequenceRef|generation/i.test(text); }
 function hasDebounce(text: string): boolean { return /debounc|setTimeout|useDeferredValue|useTransition/i.test(text); }
 function inClient(file: SourceFile): boolean { return /^\s*["']use client["']\s*;?/m.test(sourceText(file)); }
 function isApiRoute(ctx: RuleContext, file: SourceFile): boolean { return ctx.routes.some((route) => route.file === relative(ctx.root, file.getFilePath()).split(sep).join("/") && route.kind === "api"); }
-function memberCalls(file: SourceFile, pattern: RegExp): CallExpression[] { return calls(file).filter((call) => pattern.test(name(call))); }
 function isEffectCall(call: CallExpression): boolean { return /^(useEffect|useLayoutEffect)$/.test(name(call)); }
 function handlerMethod(node: Node): boolean { return node.getKind() === SyntaxKind.MethodDeclaration || node.getKind() === SyntaxKind.FunctionDeclaration || node.getKind() === SyntaxKind.ArrowFunction || node.getKind() === SyntaxKind.FunctionExpression; }
 
@@ -91,8 +88,12 @@ function independentAwaitPairs(file: SourceFile): Array<{ node: Node; line: numb
       const previousAwaits = previous.getDescendantsOfKind(SyntaxKind.AwaitExpression);
       const currentAwaits = current.getDescendantsOfKind(SyntaxKind.AwaitExpression);
       if (!previousAwaits.length || !currentAwaits.length) continue;
-      const previousName = previous.getKind() === SyntaxKind.VariableStatement ? previous.getFirstDescendantByKind(SyntaxKind.Identifier)?.getText() : undefined;
-      if (previousName && current.getText().includes(previousName)) continue;
+      const previousNames = previous.getDescendantsOfKind(SyntaxKind.VariableDeclaration).flatMap((declaration) => {
+        const nameNode = declaration.getNameNode();
+        return nameNode.getKind() === SyntaxKind.Identifier ? [nameNode.getText()] : nameNode.getDescendantsOfKind(SyntaxKind.Identifier).map((identifier) => identifier.getText());
+      });
+      const currentNames = new Set(current.getDescendantsOfKind(SyntaxKind.Identifier).map((identifier) => identifier.getText()));
+      if (previousNames.some((name) => currentNames.has(name))) continue;
       out.push({ node: currentAwaits[0], line: currentAwaits[0].getStartLineNumber() });
     }
   }
@@ -192,6 +193,7 @@ export const regionMismatchRule = define("region-mismatch", 1, "medium", "Cross-
   if (!dbRegion || !regions.some((region) => regionMap[region.toLowerCase()] && regionMap[region.toLowerCase()] !== dbRegion)) return [];
   return [findingAtFile(ctx, rule, vercelPath, 1, `Deployment region ${regions.join(", ")} does not match the database region hint ${dbRegion}.`, "config")];
 });
+regionMismatchRule.minEvidence = "config";
 
 export const offsetPaginationRule = define("offset-pagination-large", 2, "medium", "Large offset scans read and discard earlier rows before returning a page.", (stack) => stack.orm !== "none", (ctx, rule) => {
   const out = [];
@@ -216,7 +218,8 @@ export const publicCacheRule = define("public-cache-of-user-data", 1, "high", "A
   const out = [];
   for (const file of ctx.sourceFiles) {
     const text = sourceText(file);
-    if (/public\s*,\s*max-age|s-maxage\s*=|public/i.test(text) && /cookies\(|getServerSession|session\.user|currentUser|userId/.test(text) && /Cache-Control|cache\s*:\s*["']force-cache/.test(text)) out.push(finding(ctx, rule, file, "Shared or public response caching is combined with session-dependent data.", "critical"));
+    const cacheHeader = file.getDescendants().find((node) => node.getKind() === SyntaxKind.StringLiteral && /cache-control/i.test(node.getText()));
+    if (/public\s*,\s*max-age|s-maxage\s*=|public/i.test(text) && /cookies\(|getServerSession|session\.user|currentUser|userId/.test(text) && /Cache-Control|cache\s*:\s*["']force-cache/.test(text)) out.push(finding(ctx, rule, cacheHeader ?? file, "Shared or public response caching is combined with session-dependent data.", "critical"));
   }
   return out;
 });
@@ -234,7 +237,8 @@ export const cacheNoInvalidationRule = define("cache-no-invalidation", 2, "mediu
   const out = [];
   for (const file of ctx.sourceFiles) {
     const text = sourceText(file);
-    if (/unstable_cache|\bcache\s*\(/.test(text) && /\.(?:create|update|delete|upsert)\s*\(/.test(text) && !/revalidatePath|revalidateTag|updateTag|\.invalidate\s*\(/.test(text)) out.push(finding(ctx, rule, file, "Cached data and mutations appear together without a visible invalidation call."));
+    const mutation = calls(file).find((call) => /\.(?:create|update|delete|upsert)\s*\(/.test(call.getText()));
+    if (/unstable_cache|\bcache\s*\(/.test(text) && mutation && !/revalidatePath|revalidateTag|updateTag|\.invalidate\s*\(/.test(text)) out.push(finding(ctx, rule, mutation, "Cached data and mutations appear together without a visible invalidation call."));
   }
   return out;
 });
@@ -248,8 +252,6 @@ export const cpuWorkRule = define("cpu-work-in-handler", 2, "medium", "Synchrono
 });
 
 function llmCall(call: CallExpression): boolean { return /^(create|generateText|generateObject|streamText|streamObject)$/.test(name(call)) && /(?:\.messages\.create|\.chat\.completions\.create|generateText|generateObject|streamText|streamObject)/.test(call.getExpression().getText()); }
-function aiEnabled(ctx: RuleContext): boolean { return ctx.stack.aiSdk.length > 0; }
-
 export const nonStreamingLlmRule = define("non-streaming-llm-response", 1, "medium", "Buffering a model response delays the first visible token and keeps the request occupied until completion.", (stack) => stack.aiSdk.length > 0, (ctx, rule) => {
   const out = [];
   for (const file of ctx.sourceFiles) {

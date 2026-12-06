@@ -1,13 +1,15 @@
 import { readFile, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { resolve, relative, sep, join } from "node:path";
 import { CATALOG_ITEMS, FAMILIES } from "./catalog/seed.generated.js";
 import { PRODUCT_NAME } from "./product.js";
 import { detect } from "./detect/index.js";
+import { detectStack } from "./detect/stack.js";
 import { runRules } from "./rules/registry.js";
 import type { Finding } from "./rules/types.js";
 import { renderCoverage } from "./report/coverage.js";
-import { diffSnapshots, renderReport } from "./report/render.js";
-import { initializeState, readSnapshot, writeSnapshot, type Snapshot } from "./state/state.js";
+import { diffSnapshots, renderReport, scaleState } from "./report/render.js";
+import { initializeState, readJson, readSnapshot, writeSnapshot, type Snapshot, type ToolConfig, type Waiver } from "./state/state.js";
 import { createHash } from "node:crypto";
 
 function value(args: string[], name: string): string | undefined {
@@ -24,6 +26,7 @@ function redact(value: string): string {
 
 async function makeSnapshot(root: string): Promise<Snapshot> {
   const result = detect(root);
+  const config = await readJson<ToolConfig | null>(join(root, `.${PRODUCT_NAME}`, "config.json"), null);
   const findings = result.stack.supported ? runRules(FAMILIES, {
     root: result.root,
     stack: result.stack,
@@ -31,13 +34,18 @@ async function makeSnapshot(root: string): Promise<Snapshot> {
     sourceFiles: result.project.sourceFiles,
     routes: result.project.routes,
     items: CATALOG_ITEMS,
-  }) : [];
+  }, { expectedUsers: config?.expectedUsers ?? null, targetRps: config?.targetRps ?? null }) : [];
   const fileHashes: Record<string, string> = {};
   for (const file of result.project.sourceFiles) {
     const rel = relative(root, file.getFilePath()).split(sep).join("/");
     fileHashes[rel] = createHash("sha256").update(await readFile(file.getFilePath())).digest("hex");
   }
-  return { stack: result.stack, findings, routes: result.project.routes, fileHashes };
+  for (const finding of findings) {
+    if (fileHashes[finding.evidence.file]) continue;
+    try { fileHashes[finding.evidence.file] = createHash("sha256").update(await readFile(resolve(root, finding.evidence.file))).digest("hex"); }
+    catch { /* evidence can become stale when its file disappears */ }
+  }
+  return { stack: result.stack, findings, routes: result.project.routes, fileHashes: Object.fromEntries(Object.entries(fileHashes).sort(([a], [b]) => a.localeCompare(b))) };
 }
 
 function compactFindings(findings: Finding[], limit: number): Array<Record<string, unknown>> {
@@ -56,7 +64,13 @@ function compactFindings(findings: Finding[], limit: number): Array<Record<strin
 function byRoute(findings: Finding[]): Array<{ route: string; count: number }> {
   const counts = new Map<string, number>();
   for (const finding of findings) counts.set(finding.route, (counts.get(finding.route) ?? 0) + 1);
-  return [...counts.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([route, count]) => ({ route: redact(route), count }));
+  return [...counts.entries()].map(([route, count]) => ({ route: redact(route), count }));
+}
+
+function snapshotSignature(snapshot: Snapshot): string {
+  const findings = [...snapshot.findings].sort((a, b) => a.route.localeCompare(b.route) || a.ruleId.localeCompare(b.ruleId) || a.evidence.file.localeCompare(b.evidence.file) || a.evidence.line - b.evidence.line);
+  const fileHashes = Object.fromEntries(Object.entries(snapshot.fileHashes).sort(([a], [b]) => a.localeCompare(b)));
+  return JSON.stringify([snapshot.stack, findings, snapshot.routes, fileHashes]);
 }
 
 async function main(): Promise<void> {
@@ -64,7 +78,10 @@ async function main(): Promise<void> {
   const command = args[0] && !args[0].startsWith("-") ? args[0] : "scan";
   const root = resolve(value(args, "--root") ?? process.cwd());
   if (command === "coverage" || args.includes("--coverage")) {
-    process.stdout.write(renderCoverage(CATALOG_ITEMS, FAMILIES) + "\n");
+    const config = await readJson<ToolConfig | null>(join(root, `.${PRODUCT_NAME}`, "config.json"), null);
+    const stack = detectStack(root);
+    const hasBudgets = existsSync(join(root, `.${PRODUCT_NAME}`, "budgets.json"));
+    process.stdout.write(renderCoverage(CATALOG_ITEMS, FAMILIES, scaleState(config), stack.supported, hasBudgets) + "\n");
     return;
   }
   if (command === "detect") {
@@ -102,12 +119,16 @@ async function main(): Promise<void> {
     return;
   }
   if (command === "report" || command === "recheck") {
+    await initializeState(root);
     const previous = await readSnapshot(root);
     const snapshot = await makeSnapshot(root);
-    const diff = diffSnapshots(previous, snapshot);
-    await initializeState(root);
-    await writeSnapshot(root, snapshot);
-    const report = renderReport(snapshot, FAMILIES, CATALOG_ITEMS, diff);
+    const unchanged = previous && snapshotSignature(previous) === snapshotSignature(snapshot);
+    const diff = command === "report" && unchanged && previous?.lastDiff ? previous.lastDiff : diffSnapshots(previous, snapshot);
+    const state = { ...snapshot, lastDiff: diff };
+    const config = await readJson<ToolConfig | null>(join(root, `.${PRODUCT_NAME}`, "config.json"), null);
+    const waivers = await readJson<Waiver[]>(join(root, `.${PRODUCT_NAME}`, "waivers.json"), []);
+    await writeSnapshot(root, state);
+    const report = renderReport(state, FAMILIES, CATALOG_ITEMS, diff, scaleState(config), waivers);
     await writeFile(join(root, `.${PRODUCT_NAME}`, "report.md"), report, "utf8");
     process.stdout.write(JSON.stringify({ product: PRODUCT_NAME, report: `.${PRODUCT_NAME}/report.md`, findings: snapshot.findings.length, fixed: diff.fixed.length, regressions: diff.regressions.length, stale: diff.stale.length }) + "\n");
     return;

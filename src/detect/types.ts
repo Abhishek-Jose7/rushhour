@@ -5,6 +5,7 @@ export interface AppStack {
   database: "postgres" | "other" | "unknown";
   deploy: string[];
   aiSdk: string[];
+  dbHostHints: string[];
   hints: string[];
 }
 
