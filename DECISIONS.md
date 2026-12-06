@@ -15,3 +15,6 @@
 - For M2, keep detectors AST-backed for TS/JS code and use narrowly scoped source/config parsing where ASTs do not apply (Prisma schema and deployment regions); findings contain metadata only, never source snippets.
 - Restrict whole-library import findings to client files, and label each detector's confidence so static heuristics do not imply runtime measurements.
 - Seed the bad fixture with at least one example for every implemented D1 family; keep the good fixture free of findings to catch broad heuristics.
+- Use one portable `SKILL.md` workflow for Codex, Claude Code, and Cursor; keep the main instructions under 150 lines and load only the relevant tier and rule recipe.
+- Keep `audit` read-only and expose `scan --rule <family>` so a single changed rule can be rechecked without printing the full finding set.
+- During a full skill run, ask once for expected users and target RPS when unset; preserve nulls when the team does not know so scale-gated items remain not-yet.

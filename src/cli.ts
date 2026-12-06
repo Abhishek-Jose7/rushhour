@@ -74,15 +74,18 @@ async function main(): Promise<void> {
   }
   if (["scan", "audit", "fix"].includes(command)) {
     const snapshot = await makeSnapshot(root);
-    const limit = args.includes("--all") ? snapshot.findings.length : 20;
+    const ruleFilter = value(args, "--rule");
+    const findings = ruleFilter ? snapshot.findings.filter((finding) => finding.family === ruleFilter) : snapshot.findings;
+    const limit = args.includes("--all") ? findings.length : 20;
     const output: Record<string, unknown> = {
       product: PRODUCT_NAME,
       stack: snapshot.stack.framework,
       supported: snapshot.stack.supported,
       routeCount: snapshot.routes.length,
-      byRoute: byRoute(snapshot.findings.slice(0, limit)),
-      findings: compactFindings(snapshot.findings, limit),
-      truncated: snapshot.findings.length > limit,
+      ...(ruleFilter ? { rule: ruleFilter } : {}),
+      byRoute: byRoute(findings.slice(0, limit)),
+      findings: compactFindings(findings, limit),
+      truncated: findings.length > limit,
     };
     if (args.includes("--ci")) {
       const previous = await readSnapshot(root);
