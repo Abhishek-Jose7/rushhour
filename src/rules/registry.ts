@@ -1,11 +1,13 @@
 import type { Family } from "../catalog/types.js";
 import { nPlusOneRule, missingTimeoutRule } from "./d1/m1.js";
+import { m2Rules } from "./d1/m2.js";
 import type { RuleContext, RuleDefinition } from "./types.js";
 import type { Finding } from "./types.js";
 
 const implemented = new Map<string, RuleDefinition>([
   [nPlusOneRule.family, nPlusOneRule],
   [missingTimeoutRule.family, missingTimeoutRule],
+  ...m2Rules.map((rule) => [rule.family, rule] as const),
 ]);
 
 export function getRule(family: string): RuleDefinition | undefined { return implemented.get(family); }

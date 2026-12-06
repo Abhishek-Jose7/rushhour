@@ -12,3 +12,6 @@
 - Keep the initial M1 detector set to `n-plus-one` and `missing-timeout`; coverage labels other D1 entries `UNVERIFIED (D1 pending)` until M2 implements them.
 - Use a conservative static heuristic for M1 findings: database calls inside loop constructs and outbound `fetch` calls without a visible timeout or abort signal.
 - Use CommonJS bundles for Node 20 compatibility with ts-morph's TypeScript compiler dependency; the dist directory declares its local module type so the root repository can remain ESM.
+- For M2, keep detectors AST-backed for TS/JS code and use narrowly scoped source/config parsing where ASTs do not apply (Prisma schema and deployment regions); findings contain metadata only, never source snippets.
+- Restrict whole-library import findings to client files, and label each detector's confidence so static heuristics do not imply runtime measurements.
+- Seed the bad fixture with at least one example for every implemented D1 family; keep the good fixture free of findings to catch broad heuristics.

@@ -2,3 +2,17 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+// Static deployment hint used by the region detector; no secret is stored here.
+// database-region: us-east-1
+
+model User {
+  id    String @id
+  posts Post[]
+}
+
+model Post {
+  id     String @id
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+}

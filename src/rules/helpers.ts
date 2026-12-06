@@ -28,6 +28,21 @@ export function finding(ctx: RuleContext, rule: RuleDefinition, node: Node, mess
   };
 }
 
+export function findingAtFile(ctx: RuleContext, rule: RuleDefinition, filePath: string, line: number, message: string, evidenceLevel: Finding["evidenceLevel"] = "static", severity: Finding["severity"] = "high"): Finding {
+  return {
+    ruleId: rule.family,
+    family: rule.family,
+    tier: rule.tier,
+    severity,
+    confidence: rule.confidence,
+    evidenceLevel,
+    evidence: { file: relative(ctx.root, filePath).split(sep).join("/"), line, hash: fileHash(filePath) },
+    route: fileRoute(ctx, filePath),
+    message,
+    whyItHurts: rule.whyItHurts,
+  };
+}
+
 export function isCallInsideLoop(node: CallExpression): boolean {
   let parent: Node | undefined = node.getParent();
   while (parent) {

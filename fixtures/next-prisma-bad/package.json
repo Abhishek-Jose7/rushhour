@@ -1,1 +1,1 @@
-{"name":"bad-fixture","private":true,"dependencies":{"next":"15.0.0","react":"19.0.0","@prisma/client":"6.0.0","prisma":"6.0.0","pg":"8.13.0"}}
+{"name":"bad-fixture","private":true,"dependencies":{"next":"15.0.0","react":"19.0.0","@prisma/client":"6.0.0","prisma":"6.0.0","pg":"8.13.0","@anthropic-ai/sdk":"0.39.0"}}
