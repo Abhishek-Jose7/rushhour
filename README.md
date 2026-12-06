@@ -1,40 +1,70 @@
-# rushhour
+<div align="center">
 
-### Performance and scalability audits, inside your coding agent.
+<h1>rushhour</h1>
 
-`rushhour` is a portable Agent Skill with a bundled static scanner. Install it for your user or a project, open an app in a supported coding agent, and ask for an audit. The agent scans that app, explains the strongest findings, and can make small, reviewable fixes.
+<strong>Find the bottlenecks before traffic does.</strong>
 
-It covers common performance risks in **Next.js, React, Prisma, Drizzle, Postgres, Vercel, Docker, and Anthropic, OpenAI, and Vercel AI SDK integrations**.
+An installable agent skill for auditing and fixing performance and scalability issues in web apps.
 
-## Quick start
+<img alt="Portable agent skill" src="https://img.shields.io/badge/agent%20skill-portable-167D8D?style=flat-square">
+<img alt="Node.js 20 or newer" src="https://img.shields.io/badge/Node.js-20%2B-43853D?style=flat-square&logo=node.js&logoColor=white">
+<img alt="Static and configuration evidence" src="https://img.shields.io/badge/evidence-static%20%2B%20config-6658C7?style=flat-square">
 
-From the app repository, install the skill with the [Skills CLI](https://github.com/vercel-labs/skills):
+[Install](#install) · [Use in an agent](#use-in-an-agent) · [Example](#example-finding) · [Coverage](#coverage)
+
+</div>
+
+---
+
+`rushhour` packages a portable `SKILL.md` workflow with a deterministic scanner. Install it in Codex, Claude Code, Cursor, or another supported agent; open your app repository; then ask the agent to audit or fix it. The agent runs the scanner against the open repository and handles the findings there.
+
+**Stack coverage:** Next.js · React · Prisma · Drizzle · Postgres · Vercel · Docker · Anthropic, OpenAI, and Vercel AI SDKs
+
+## Install
+
+Run this from the app repository. Replace `OWNER/REPO` with the published GitHub repository:
 
 ```sh
 npx skills add OWNER/REPO --skill rushhour
 ```
 
-Replace `OWNER/REPO` with the published GitHub repository. The CLI lets you choose supported agents and whether to install for this project or your user account. To install globally for all agents supported by the CLI:
+The Skills CLI lets you select the agents and install scope. To install globally for all agents supported by the CLI:
 
 ```sh
 npx skills add OWNER/REPO --skill rushhour -g -a '*'
 ```
 
-Start or refresh a chat with the **app repository open**, then invoke the skill:
+The installer currently requires Node.js 22.20+. The bundled scanner runs on Node.js 20+; the app being scanned needs no rushhour dependency.
+
+## Use in an agent
+
+Open the **app project** in your coding agent and invoke the installed skill:
 
 ```text
 /rushhour
 ```
 
-For a read-only audit, use `/rushhour audit`. In agents with different skill syntax, ask: “Use rushhour to audit this repository for performance and scalability issues.”
+That starts the full audit-and-fix workflow. Use `/rushhour audit` for a read-only scan. If your agent uses different skill syntax, ask it: “Use rushhour to audit this repository for performance and scalability issues.”
 
-> The Skills CLI currently requires Node.js 22.20+. The bundled scanner runs on Node.js 20+; target apps do not need a rushhour package or dependency.
+### The workflow
 
-## What a run looks like
+```mermaid
+flowchart LR
+    A[Open app repository] --> B[Invoke rushhour]
+    B --> C[Detect stack and scan]
+    C --> D{Finding}
+    D -->|Clear and safe| E[Make one focused fix]
+    D -->|Unclear| F[Leave open or unverified]
+    E --> G[Recheck]
+    F --> G
+    G --> H[Write report]
+```
 
-With `/rushhour audit`, the agent detects the stack and reports high-priority findings without editing files. A full `/rushhour` run detects, audits, prioritizes, fixes safe findings one at a time, rescans, and writes a report.
+For a full run, the agent asks once for expected users and target requests per second if they are unknown. Leave either value unset when the team does not know; scale-gated guidance then remains `not yet`.
 
-Example finding from the included Next.js fixture:
+## Example finding
+
+The scanner returns compact JSON. This example is from the included Next.js fixture:
 
 ```json
 {
@@ -49,54 +79,45 @@ Example finding from the included Next.js fixture:
 }
 ```
 
-The report identifies the route and code location, explains the likely impact, and labels the evidence. Findings are static or configuration-based; they are not runtime measurements.
-
-During a full run, if expected users or target requests per second are missing, the agent asks once. If the team does not know, the values can remain unset and scale-gated guidance stays marked `not yet`.
+In the agent workflow, rushhour uses the finding to inspect only the relevant code, make the smallest safe fix, and rescan that rule family before moving on. Low-confidence or unverifiable findings stay open for review.
 
 ## Commands
 
-| Invocation | What it does |
+| In the agent | Result |
 | --- | --- |
 | `/rushhour` | Full detect, audit, prioritized fixes, recheck, and report |
 | `/rushhour audit` | Read-only static audit |
 | `/rushhour fix` | Fix findings one at a time and recheck each rule family |
 | `/rushhour recheck` | Compare the current scan with the saved snapshot |
 | `/rushhour report` | Write `.rushhour/report.md` and update the snapshot |
-| `/rushhour coverage` | Summarize catalog and detector coverage |
+| `/rushhour coverage` | Show catalog and detector coverage |
 
-## Run the scanner directly
+### Direct CLI
 
-The direct CLI is useful for CI, scripting, and debugging. In the app repository, run the bundled scanner from the installed skill directory:
+The scanner is also available for CI, scripts, or debugging. This is optional for normal agent use:
 
 ```sh
 node <skill-root>/scripts/dist/rushhour.js scan --root .
-```
-
-Useful options:
-
-```sh
-node <skill-root>/scripts/dist/rushhour.js scan --root . --all
 node <skill-root>/scripts/dist/rushhour.js scan --coverage --root .
-node <skill-root>/scripts/dist/rushhour.js scan --rule n-plus-one --root .
 node <skill-root>/scripts/dist/rushhour.js scan --ci --fail-on critical,regression --root .
 ```
 
-Default scans return up to 20 findings grouped by route. `--all` expands the output. The CI regression check requires a saved baseline from `report` or `recheck`.
+By default, scans return up to 20 findings grouped by route. Add `--all` to expand the result or `--rule <family>` to rescan one family. CI regression checks require a saved baseline from `report` or `recheck`.
 
-## Coverage and evidence
+## Coverage
 
-The catalog contains **301 check items across 122 rule families**. All 29 D1 families have static detectors. Two high-confidence D2 checks are implemented; the other 71 D2 families remain explicitly `UNVERIFIED` until detectors are available.
+The catalog tracks **301 check items across 122 rule families**.
 
-Evidence emitted in v1:
+| Tier | Families | Status |
+| --- | ---: | --- |
+| D1 | 29 | Implemented with static detectors |
+| D2 | 73 | 2 implemented; 71 explicitly `UNVERIFIED` |
 
-- **`static`** — source or AST structure, with file, line, and SHA-256 hash.
-- **`config`** — explicit static budgets or deployment configuration.
+Evidence in v1 is `static` (source or AST structure) or `config` (explicit budgets or deployment configuration). Catalog entries without a detector are not passes. The scanner does not claim runtime, production, or benchmark results.
 
-The scanner does not claim runtime, production, or benchmark results. Catalog entries without a detector do not count as passes.
+## Reports and budgets
 
-## State and budgets
-
-`report` and `recheck` create or update these commit-friendly files in the app repository:
+`report` and `recheck` create or update these files in the app repository:
 
 ```text
 .rushhour/
@@ -107,22 +128,16 @@ The scanner does not claim runtime, production, or benchmark results. Catalog en
 └── report.md
 ```
 
-Default per-route budgets are 5 database calls, 5 outbound fetches, 3 independent sequential awaits, 2 client components, and 0 heavy imports. Adjust defaults or route-specific limits in `.rushhour/budgets.json`. The default scale gate is 10,000 expected users or 100 target RPS and can be changed in `.rushhour/config.json`.
+Default per-route budgets: **5** database calls · **5** outbound fetches · **3** sequential awaits · **2** client components · **0** heavy imports. Tune route limits in `.rushhour/budgets.json`. The default scale gate is 10,000 expected users or 100 target RPS; configure it in `.rushhour/config.json`.
 
-`scan` and `/rushhour audit` are read-only. State-writing commands are explicit: `report` and `recheck`.
+## Scope and guardrails
 
-## Scope
+- Performance and scalability only; security checks are outside this skill.
+- Static and configuration analysis only. It does not run a browser, benchmarks, load tests, or the app's tests.
+- Unsupported stacks are reported and framework-specific rules are disabled.
+- `scan` and `/rushhour audit` are read-only. `report` and `recheck` are the explicit state-writing commands.
 
-`rushhour` audits performance and scalability. It does not inspect security issues, run a browser, benchmark the app, or run the target app's tests. Automated analysis is static; runtime-only checks remain unverified. Unsupported stacks are reported, and framework-specific rules are disabled.
-
-## Contributing
-
-To add a detector:
-
-1. Register a `RuleDefinition` for a family in `docs/catalog-seed.md`, including applicability, evidence, confidence, impact, and recipe path.
-2. Add its evidence-based recipe under `skills/rushhour/references/rules/`.
-3. Add the issue to the bad fixture and keep the good fixture clear; cover both outcomes in a test.
-4. Build and verify the scanner, then commit the rebuilt bundle.
+## Develop
 
 ```sh
 npm ci
@@ -131,4 +146,4 @@ npm run typecheck
 npm test
 ```
 
-The catalog generator validates item IDs and generates `src/catalog/seed.generated.ts`; do not edit that generated file by hand.
+Add recipes under `skills/rushhour/references/rules/`. Register detectors against the catalog in `docs/catalog-seed.md`, and cover new rules with bad and good fixtures. The catalog generator validates item IDs and writes `src/catalog/seed.generated.ts`; do not edit that generated file by hand.
