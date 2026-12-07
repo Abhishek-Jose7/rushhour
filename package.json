@@ -1,11 +1,43 @@
 {
   "name": "rushhour",
   "version": "0.1.0",
-  "private": true,
   "description": "Static performance and scalability audits for web apps",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Abhishek-Jose7/rushhour.git"
+  },
+  "homepage": "https://github.com/Abhishek-Jose7/rushhour#readme",
+  "bugs": {
+    "url": "https://github.com/Abhishek-Jose7/rushhour/issues"
+  },
+  "keywords": [
+    "performance",
+    "scalability",
+    "static-analysis",
+    "nextjs",
+    "react",
+    "agent-skill"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
+  "bin": {
+    "rushhour": "skills/rushhour/scripts/dist/rushhour.js"
+  },
+  "files": [
+    "README.md",
+    "LICENSE",
+    "skills/rushhour/scripts/dist/rushhour.js",
+    "skills/rushhour/scripts/dist/package.json"
+  ],
   "scripts": {
     "build": "node scripts/build.mjs",
+    "prepack": "npm run build",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "scan:coverage": "node skills/rushhour/scripts/dist/rushhour.js scan --coverage"

@@ -278583,6 +278583,44 @@ function isCurrentDiff(diff) {
 }
 async function main() {
   const args = process.argv.slice(2);
+  if (args.includes("--help") || args.includes("-h")) {
+    process.stdout.write(`rushhour \u2014 static performance and scalability checks
+
+Usage:
+  npx rushhour [scan] [options]
+  npx rushhour <command> [options]
+
+Commands:
+  scan       Scan the project (default; read-only)
+  detect     Show the detected stack and route inventory
+  coverage   Show which catalog checks are implemented or unverified
+  report     Save a comparison report and dashboard
+  recheck    Refresh the saved report and dashboard
+  config     Set expected users and peak requests per second
+
+Options:
+  --root <path>             Project to scan (default: current directory)
+  --all                     Show every finding instead of the short prioritized list
+  --rule <family>           Show findings for one implemented rule family
+  --coverage                Print detector and catalog coverage
+  --max-files <number>      Set the source-file limit (default: 5000)
+  --include-tests           Include tests, scripts, and migrations
+  --ci [--fail-on <values>] Set a CI exit gate (critical,new)
+  --open                    Open the report dashboard in a browser
+  --expected-users <number> Set with --target-rps when using config
+  --target-rps <number>     Set with --expected-users when using config
+  -h, --help                Show this help
+
+Examples:
+  npx rushhour scan --root .
+  npx rushhour scan --coverage --root .
+  npx rushhour report --open --root .
+  npx rushhour config --expected-users 10000 --target-rps 100 --root .
+
+Scanning is static: it does not run the app or measure live performance.
+`);
+    return;
+  }
   const command = args[0] && !args[0].startsWith("-") ? args[0] : "scan";
   const root = (0, import_node_path11.resolve)(value(args, "--root") ?? process.cwd());
   const options = scanOptions(args);

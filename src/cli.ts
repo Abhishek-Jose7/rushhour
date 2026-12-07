@@ -127,6 +127,10 @@ function isCurrentDiff(diff: SnapshotDiff | undefined): diff is SnapshotDiff {
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
+  if (args.includes("--help") || args.includes("-h")) {
+    process.stdout.write(`rushhour — static performance and scalability checks\n\nUsage:\n  npx rushhour [scan] [options]\n  npx rushhour <command> [options]\n\nCommands:\n  scan       Scan the project (default; read-only)\n  detect     Show the detected stack and route inventory\n  coverage   Show which catalog checks are implemented or unverified\n  report     Save a comparison report and dashboard\n  recheck    Refresh the saved report and dashboard\n  config     Set expected users and peak requests per second\n\nOptions:\n  --root <path>             Project to scan (default: current directory)\n  --all                     Show every finding instead of the short prioritized list\n  --rule <family>           Show findings for one implemented rule family\n  --coverage                Print detector and catalog coverage\n  --max-files <number>      Set the source-file limit (default: 5000)\n  --include-tests           Include tests, scripts, and migrations\n  --ci [--fail-on <values>] Set a CI exit gate (critical,new)\n  --open                    Open the report dashboard in a browser\n  --expected-users <number> Set with --target-rps when using config\n  --target-rps <number>     Set with --expected-users when using config\n  -h, --help                Show this help\n\nExamples:\n  npx rushhour scan --root .\n  npx rushhour scan --coverage --root .\n  npx rushhour report --open --root .\n  npx rushhour config --expected-users 10000 --target-rps 100 --root .\n\nScanning is static: it does not run the app or measure live performance.\n`);
+    return;
+  }
   const command = args[0] && !args[0].startsWith("-") ? args[0] : "scan";
   const root = resolve(value(args, "--root") ?? process.cwd());
   const options = scanOptions(args);

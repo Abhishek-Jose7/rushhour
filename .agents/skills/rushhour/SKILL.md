@@ -124,7 +124,13 @@ Do not turn a clean static result into a guarantee of runtime performance. Keep 
 
 ## Direct CLI reference
 
+If the npm package has been published, the same scanner can also be run directly from a terminal with `npx rushhour`. This is optional; `/rushhour` remains the normal chat interface, and an installed skill already includes its own bundled scanner.
+
 ```sh
+# Optional npm CLI (after publication)
+npx rushhour scan --root "<app-repo>"
+npx rushhour scan --coverage --root "<app-repo>"
+
 # Read-only route and stack inventory
 node "<skill-root>/scripts/dist/rushhour.js" detect --root "<app-repo>"
 

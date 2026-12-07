@@ -6,11 +6,12 @@
 
 <strong>Find the bottlenecks before traffic does.</strong>
 
-Installable agent skill · Static performance scanner · Reviewable fixes
+Agent skill · npx CLI · Static performance scanner · Reviewable fixes
 
 <img alt="Portable agent skill" src="https://img.shields.io/badge/agent%20skill-portable-167D8D?style=flat-square">
 <img alt="Node.js 20 or newer" src="https://img.shields.io/badge/Node.js-20%2B-43853D?style=flat-square&logo=node.js&logoColor=white">
 <img alt="Static and configuration evidence" src="https://img.shields.io/badge/evidence-static%20%2B%20config-6658C7?style=flat-square">
+<a href="https://www.npmjs.com/package/rushhour"><img alt="npm downloads per month" src="https://img.shields.io/npm/dm/rushhour?style=flat-square&label=npm%20downloads%2Fmonth"></a>
 
 [Install](#install) · [Run an audit](#run-an-audit) · [See an example](#example-n1-query) · [Coverage](#coverage)
 
@@ -18,7 +19,7 @@ Installable agent skill · Static performance scanner · Reviewable fixes
 
 ---
 
-`rushhour` teaches a coding agent how to inspect an app for performance and scalability risks, use a bundled deterministic scanner, and work through findings safely. The scan runs against the app repository you already have open; you do not add a rushhour dependency to that app.
+`rushhour` checks an app for performance and scalability risks. Use the standalone CLI in a terminal or CI, or install the agent skill to audit and fix an app from your coding-agent chat. The scan runs against the app repository you point it at; it does not add a dependency to that app.
 
 <table>
   <tr>
@@ -37,6 +38,19 @@ Installable agent skill · Static performance scanner · Reviewable fixes
 
 ## Install
 
+### Run from a terminal with npm
+
+After the first npm release, you can use Rushhour in any app without adding it to that app's dependencies:
+
+```sh
+npx rushhour --help
+npx rushhour scan --root .
+```
+
+No command is needed to start a basic scan: `npx rushhour` scans the current project. Add `--root <path>` when you are running it from somewhere else.
+
+### Install the agent skill
+
 From the app repository, install Rushhour with the [Skills CLI](https://github.com/vercel-labs/skills):
 
 ```sh
@@ -50,6 +64,8 @@ npx skills add Abhishek-Jose7/rushhour --skill rushhour -g -a '*'
 ```
 
 The installer currently requires Node.js 22.20+. The bundled scanner runs on Node.js 20+.
+
+The npm CLI and the agent skill are two ways to use the same scanner. The npm CLI is for terminal and CI workflows; the skill adds the `/rushhour` workflow inside supported coding agents.
 
 ## Run an audit
 
@@ -115,6 +131,8 @@ A possible remedy is to load the related rows with the ORM relation or a single 
 
 `scan --coverage` currently reports **301 catalog items across 122 families**. **30 families currently have detectors: 28 D1 and 2 D2.** Route budgets are tracked separately and are not findings.
 
+That means Rushhour does **not** automatically check all 301 catalog items yet. The other entries include planned checks, manual reviews, runtime measurements, references, and a separate security pack; coverage marks these explicitly instead of treating them as passed.
+
 | Tier | Families | Status |
 | --- | ---: | --- |
 | D1 | 28 | Implemented with static detectors |
@@ -139,12 +157,23 @@ Catalog entries without a detector are not passes. Evidence in v1 is `static` (s
 The CLI is useful for CI, scripts, and debugging; it is optional for normal agent use.
 
 ```sh
+npx rushhour --help
+npx rushhour scan --root .
+npx rushhour scan --coverage --root .
+npx rushhour report --open --root .
+```
+
+For an installed agent skill, you can also run its bundled CLI directly:
+
+```sh
 node <skill-root>/scripts/dist/rushhour.js scan --root .
 node <skill-root>/scripts/dist/rushhour.js scan --coverage --root .
 node <skill-root>/scripts/dist/rushhour.js scan --ci --fail-on critical,new --root .
 node <skill-root>/scripts/dist/rushhour.js recheck --open --root .
 node <skill-root>/scripts/dist/rushhour.js config --expected-users 10000 --target-rps 100 --root .
 ```
+
+The npm command is available after the npm package is published. The agent skill install above remains independent of npm publication.
 
 Replace the sample scale values with your own expected users and peak requests per second. Until both values are set, finding severity is capped at medium.
 
@@ -180,6 +209,12 @@ Set scale targets with the `config` command above or edit `.rushhour/config.json
 - Static and configuration analysis only. It does not run browsers, benchmarks, load tests, or the app's tests.
 - Unsupported stacks are reported and framework-specific rules are disabled.
 - `scan` and `/rushhour audit` are read-only. `report` and `recheck` are the explicit state-writing commands.
+
+## Usage counts
+
+After publication, the [npm package page](https://www.npmjs.com/package/rushhour) and [monthly npm download count](https://api.npmjs.org/downloads/point/last-month/rushhour) show download totals. These are package downloads, not a count of unique people or successful scans: one person may download more than once, and cached `npx` runs may not download again. The `/rushhour` skill installed from GitHub is a separate distribution path and is not fully represented in npm download totals. Rushhour does not send usage telemetry.
+
+To release the CLI, sign in to npm with an account that can publish the package, then run `npm publish --access public` from this repository. Publishing makes `npx rushhour` available and starts npm's download counter; the package is not published yet.
 
 ## Develop
 
