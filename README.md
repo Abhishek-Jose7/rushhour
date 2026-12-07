@@ -37,16 +37,16 @@ Installable agent skill · Static performance scanner · Reviewable fixes
 
 ## Install
 
-From the app repository, install with the [Skills CLI](https://github.com/vercel-labs/skills). Replace `OWNER/REPO` with the published GitHub repository:
+From the app repository, install Rushhour with the [Skills CLI](https://github.com/vercel-labs/skills):
 
 ```sh
-npx skills add OWNER/REPO --skill rushhour
+npx skills add Abhishek-Jose7/rushhour --skill rushhour
 ```
 
 The CLI lets you choose the agent and install scope. To install globally for all agents supported by the CLI:
 
 ```sh
-npx skills add OWNER/REPO --skill rushhour -g -a '*'
+npx skills add Abhishek-Jose7/rushhour --skill rushhour -g -a '*'
 ```
 
 The installer currently requires Node.js 22.20+. The bundled scanner runs on Node.js 20+.
