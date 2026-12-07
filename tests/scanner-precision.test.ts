@@ -48,10 +48,13 @@ describe("finding precision", () => {
   });
 
   it("derives severity from confidence, route importance and configured scale", () => {
-    const modest = scanBadFixture().find((finding) => finding.family === "unbounded-query" && finding.evidence.file === "app/api/users/route.ts");
+    const noScale = scanBadFixture();
+    const modest = noScale.find((finding) => finding.family === "unbounded-query" && finding.evidence.file === "app/api/users/route.ts");
     const large = scanBadFixture({ expectedUsers: 100000, targetRps: 1000 }).find((finding) => finding.family === "unbounded-query" && finding.evidence.file === "app/api/users/route.ts");
     const mediumConfidence = scanBadFixture({ expectedUsers: 100000, targetRps: 1000 }).filter((finding) => finding.confidence === "medium");
     expect(modest?.severity).toBe("medium");
+    expect(noScale.every((finding) => finding.severity === "medium")).toBe(true);
+    expect(scanBadFixture({ expectedUsers: null, targetRps: 100 }).every((finding) => finding.severity === "medium")).toBe(true);
     expect(large?.severity).toBe("high");
     expect(mediumConfidence.every((finding) => finding.severity === "medium")).toBe(true);
   });

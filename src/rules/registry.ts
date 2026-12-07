@@ -2,7 +2,6 @@ import type { Family } from "../catalog/types.js";
 import { FAMILIES } from "../catalog/seed.generated.js";
 import { nPlusOneRule, missingTimeoutRule } from "./d1/m1.js";
 import { m2Rules } from "./d1/m2.js";
-import { budgetsAndCiRule } from "./d1/m4.js";
 import { d2Stubs, implementedD2Rules } from "./d2/stubs.js";
 import type { RuleContext, RuleDefinition, ScaleContext } from "./types.js";
 import type { Finding } from "./types.js";
@@ -10,7 +9,6 @@ import type { Finding } from "./types.js";
 const implemented = new Map<string, RuleDefinition>([
   [nPlusOneRule.family, nPlusOneRule],
   [missingTimeoutRule.family, missingTimeoutRule],
-  [budgetsAndCiRule.family, budgetsAndCiRule],
   ...m2Rules.map((rule) => [rule.family, rule] as const),
   ...d2Stubs.map((rule) => [rule.family, rule] as const),
   ...implementedD2Rules.map((rule) => [rule.family, rule] as const),
@@ -32,16 +30,12 @@ function routeImportance(ctx: RuleContext, finding: Finding): number {
 }
 
 function scaleWeight(scale: ScaleContext): number {
-  const ratios = [
-    scale.expectedUsers === null ? undefined : scale.expectedUsers / 10000,
-    scale.targetRps === null ? undefined : scale.targetRps / 100,
-  ].filter((ratio): ratio is number => ratio !== undefined);
-  if (!ratios.length) return 1; // Default severity assumes a modest 10k-user / 100-RPS target.
+  const ratios = [(scale.expectedUsers ?? 0) / 10000, (scale.targetRps ?? 0) / 100];
   return Math.max(0.5, Math.min(3, Math.sqrt(Math.max(0.25, ...ratios))));
 }
 
 function severityFor(finding: Finding, importance: number, scale: ScaleContext): Finding["severity"] {
-  if (finding.confidence !== "high") return "medium";
+  if (finding.confidence !== "high" || scale.expectedUsers === null || scale.targetRps === null) return "medium";
   const score = 3 * importance * scaleWeight(scale);
   return score >= 24 ? "critical" : score >= 9 ? "high" : "medium";
 }

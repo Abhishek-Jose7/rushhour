@@ -14,6 +14,7 @@ Use this skill when a developer asks to audit, improve, recheck, or report perfo
 | `/rushhour audit` or “audit this app” | Read-only scan, prioritize, explain the findings | No |
 | `/rushhour` | Detect, scan, work through safe fixes, recheck, and summarize | Yes, for relevant fixes |
 | `/rushhour fix` | Work through scan findings one at a time and recheck each changed family | Yes, for relevant fixes |
+| `/rushhour fix rh-<id>` | Focus the fix workflow on the dashboard finding with that ID | Yes, for relevant fixes |
 | `/rushhour recheck` | Compare the current scan with the saved snapshot and open the visual report | No source fixes |
 | `/rushhour report` | Refresh the snapshot, report, and dashboard | No source fixes |
 | `/rushhour coverage` | Show catalog and implemented-rule coverage | No |
@@ -51,7 +52,7 @@ The catalog is broader than the implemented detector set. `UNVERIFIED`, `MANUAL`
 - Default `scan` output includes a per-rule finding count and confidence, then at most 20 prioritized findings. It rotates across rules and routes and shows no more than three findings per rule. High-confidence, lower-count rule families get earlier attention.
 - `truncated: true` means the default finding list omitted additional findings. It is separate from a source-file-cap warning. Use `--all` when the full finding list is needed; use `--rule <family> --all` to inspect every result for one family.
 - Findings can name a shared file as `(shared; reachable from N routes: …)`. Treat the route list as context for prioritization, not proof that every route executes the code on every request.
-- Severity reflects confidence, route importance, and configured scale. Medium-confidence findings cannot be high or critical. A high severity still needs code review before changing behavior.
+- Severity reflects confidence, route importance, and configured scale. Medium-confidence findings cannot be high or critical. Until both expected users and peak requests per second are configured, severity is capped at medium.
 
 Never read or print `.env` values. Do not copy credentials, database URLs, private data, or secret-bearing source into the chat or report. The scanner emits compact finding records; inspect only the referenced source needed to confirm a proposed fix.
 
@@ -61,6 +62,7 @@ Each compact finding includes:
 
 | Field | Meaning |
 | --- | --- |
+| `id` | Stable short identifier used by `/rushhour fix rh-<id>` |
 | `rule` | Implemented detector family, such as `n-plus-one` |
 | `route` | Route directly owning the file, or routes that reach a shared file |
 | `file`, `line` | Source or configuration location to inspect |
@@ -69,7 +71,7 @@ Each compact finding includes:
 | `confidence` | Strength of the static evidence: high, medium, or low |
 | `evidence` | `static` source evidence or `config` configuration evidence |
 
-Use severity to order review, not to decide whether a code change is safe. Confirm that the pattern exists at the reported location, check its callers and data flow, and look for existing bounds, cancellation, caching, or concurrency controls that the detector may not see.
+When the developer gives a dashboard ID, run `scan --all` and select the finding whose `id` exactly matches it; do not substitute a different finding. If no ID matches, report that and ask which item they mean. Use severity to order review, not to decide whether a code change is safe. Confirm that the pattern exists at the reported location, check its callers and data flow, and look for existing bounds, cancellation, caching, or concurrency controls that the detector may not see.
 
 ### Example: N+1 query
 
@@ -99,14 +101,14 @@ Use this workflow for `/rushhour` or `/rushhour fix`:
 
 1. Check the repository state before editing. Preserve the developer's existing changes and work only in files relevant to the selected finding.
 2. Detect the stack and routes. If unsupported, stop framework-specific work and report the limitation.
-3. If scale-dependent advice matters and expected users or target requests per second are unset, ask once for both values during a full run. Save confirmed values in `.rushhour/config.json` before taking the baseline. If the developer does not know, leave them `null`; do not invent scale targets or present scale-gated items as current priorities.
-4. Preserve a pre-fix snapshot with `report` when beginning a full remediation run. `report` and `recheck` write `.rushhour/` state; do not use either in a read-only audit.
+3. If expected users or peak requests per second are unset, ask once for both values during a full run. Save confirmed values with `config --expected-users N --target-rps N` before the first report. If the developer does not know, leave them `null`; severity stays capped at medium.
+4. Preserve a pre-fix snapshot with `report` when beginning a full remediation run. This records current route metrics as ratchets. Later runs flag increases only and tighten ratchets when metrics improve. `report` and `recheck` write `.rushhour/` state; do not use either in a read-only audit.
 5. Prioritize by tier, then severity and confidence, with core user-facing and API routes considered first. Read only the relevant `references/tier-N.md` and `references/rules/<family>.md` when more guidance is needed.
 6. Confirm one finding in the source. Consider whether the detector could have missed a bound or dependency. Do not make speculative changes for low-confidence findings; leave them open with the reason.
 7. Make the smallest change that addresses the confirmed issue. Preserve authentication and ownership filters, transaction boundaries, stable ordering, pagination semantics, retries, cancellation, and response contracts. Do not combine unrelated cleanup with the fix.
 8. Recheck every changed family with `scan --rule <family> --all`. Confirm the finding is gone and that related behavior remains intact. If a scanner warning makes the recheck partial, state that instead of calling it clear.
 9. Run typecheck or app tests only when the developer asks or repository instructions require them. Do not run browser, load, benchmark, or performance suites as part of a static fix unless explicitly requested.
-10. After the fixes, run `recheck --open` to compare against the saved snapshot, write `.rushhour/report.md` and `.rushhour/report.html`, and open the visual dashboard in the system browser. This is the final step before the chat summary. If automatic opening is unavailable, give the user a direct link to `.rushhour/report.html`. Summarize fixed, remaining, stale, regressed, and unverified items accurately.
+10. After the fixes, run `recheck --open` to compare against the last run, write `.rushhour/report.md` and `.rushhour/report.html`, and open the visual dashboard in the system browser. This is the final step before the chat summary. If automatic opening is unavailable, give the user a direct link to `.rushhour/report.html`. Summarize resolved, needs-review, new, remaining, and unverified items accurately.
 
 If a change exposes a new dependency or the result differs from the hypothesis, stop and reassess that finding before proceeding. Do not force a fix to make the scanner quiet.
 
@@ -136,8 +138,11 @@ node "<skill-root>/scripts/dist/rushhour.js" scan --coverage --root "<app-repo>"
 node "<skill-root>/scripts/dist/rushhour.js" scan --rule n-plus-one --all --root "<app-repo>"
 node "<skill-root>/scripts/dist/rushhour.js" scan --all --root "<app-repo>"
 
-# Optional CI gate; regression checks need a saved report/recheck baseline
-node "<skill-root>/scripts/dist/rushhour.js" scan --ci --fail-on critical,regression --root "<app-repo>"
+# Optional CI gate; new-finding checks need a saved report/recheck from the last run
+node "<skill-root>/scripts/dist/rushhour.js" scan --ci --fail-on critical,new --root "<app-repo>"
+
+# Set expected users and peak requests per second (use the app's actual targets)
+node "<skill-root>/scripts/dist/rushhour.js" config --expected-users 10000 --target-rps 100 --root "<app-repo>"
 
 # State-writing operations
 node "<skill-root>/scripts/dist/rushhour.js" recheck --open --root "<app-repo>"
@@ -148,7 +153,7 @@ The CLI's `audit` and `fix` commands are scan aliases; the CLI itself never edit
 
 ## State, waivers, and final response
 
-`report` and `recheck` create or update `.rushhour/config.json`, `budgets.json`, `waivers.json`, `state.json`, `report.md`, and the self-contained visual dashboard `report.html`. Add `--open` to launch the dashboard in the system browser; use it after the final recheck in a full run. Treat these as project state and mention when they are created. `scan`, `detect`, and `scan --coverage` are read-only and do not generate a dashboard.
+`report` and `recheck` create or update `.rushhour/config.json`, `budgets.json`, `waivers.json`, `state.json`, `report.md`, and the self-contained visual dashboard `report.html`. Budget ratchets are captured per route from the first report and are not findings. Add `--open` to launch the dashboard in the system browser; use it after the final recheck in a full run. Treat these as project state and mention when they are created. `scan`, `detect`, and `scan --coverage` are read-only and do not generate a dashboard.
 
 Record a waiver only when the developer accepts a finding and provides a reason. Include an expiry date in `.rushhour/waivers.json`; expired waivers return to open status. Do not use waivers to hide uncertainty.
 

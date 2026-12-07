@@ -27,7 +27,7 @@ export function renderCoverage(items: CatalogItem[], families: Family[], scale: 
   for (const item of items) {
     const family = families.find((entry) => entry.name === item.family)!;
     let state: string;
-    if (item.status === "D1") state = !supported ? "UNVERIFIED (unsupported stack)" : item.family === "budgets-and-ci" && !hasBudgets ? "UNVERIFIED (no static budgets configured)" : implemented.has(item.family) ? "checked statically" : "UNVERIFIED (D1 pending)";
+    if (item.status === "D1") state = !supported ? "UNVERIFIED (unsupported stack)" : item.family === "budgets-and-ci" ? hasBudgets ? "route ratchets tracked separately" : "route ratchets recorded on first report" : implemented.has(item.family) ? "checked statically" : "UNVERIFIED (D1 pending)";
     else if (item.status === "D2") state = planned.has(item.family) ? "UNVERIFIED (planned)" : "checked statically";
     else if (item.itemClass === "scale-gated") state = scale === "above" ? "advisory (scale gate met)" : scale === "below" ? "not yet (below scale gate)" : "not yet (scale target unset)";
     else if (item.itemClass === "measure-only") state = "UNVERIFIED (measure scripts)";
@@ -61,7 +61,8 @@ export function renderCoverage(items: CatalogItem[], families: Family[], scale: 
       }
       return `  ${family}: ${status}`;
     });
-    lines.push(`Implemented rule status (${statuses.length} rules):`, ...statuses);
+    statuses.push(`budgets-and-ci: ${ruleCoverage.stack.supported ? hasBudgets ? "route ratchets tracked separately" : "route ratchets initialize on first report" : "unsupported stack"}`);
+    lines.push(`Implemented rule status (${implementedFamilies().length} detectors plus route budgets):`, ...statuses);
   }
   for (const [state, ids] of [...states.entries()].sort(([a], [b]) => a.localeCompare(b))) lines.push(`${state}: ${ranges(ids)}`);
   return lines.join("\n");

@@ -1,5 +1,4 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { existsSync } from "node:fs";
 import { resolve, relative, sep, join } from "node:path";
 import { CATALOG_ITEMS, FAMILIES } from "./catalog/seed.generated.js";
 import { PRODUCT_NAME } from "./product.js";
@@ -10,7 +9,9 @@ import type { Finding, ScaleContext } from "./rules/types.js";
 import { renderCoverage } from "./report/coverage.js";
 import { ruleSummary, selectDefaultFindings } from "./report/scan-output.js";
 import { diffSnapshots, renderReport, scaleState } from "./report/render.js";
-import { initializeState, readJson, readSnapshot, writeSnapshot, type Snapshot, type ToolConfig, type Waiver } from "./state/state.js";
+import { initializeState, readJson, readSnapshot, writeSnapshot, type BudgetConfig, type Snapshot, type SnapshotDiff, type ToolConfig, type Waiver } from "./state/state.js";
+import { ratchetBudgets } from "./state/budgets.js";
+import { findingId } from "./report/finding-id.js";
 import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
 import { pathToFileURL } from "node:url";
@@ -76,6 +77,7 @@ async function makeSnapshot(root: string, options = scanOptions([])): Promise<Sn
 function compactFindings(findings: Finding[], limit: number): Array<Record<string, unknown>> {
   return findings.slice(0, limit).map((finding) => ({
     rule: finding.ruleId,
+    id: findingId(finding),
     route: redact(finding.route),
     file: redact(finding.evidence.file),
     line: finding.evidence.line,
@@ -107,15 +109,36 @@ function openDashboard(path: string): void {
   child.unref();
 }
 
+function isCurrentDiff(diff: SnapshotDiff | undefined): diff is SnapshotDiff {
+  return Boolean(diff && Array.isArray(diff.resolved) && Array.isArray(diff.needsReview) && Array.isArray(diff.new) && Array.isArray(diff.routeDeltas));
+}
+
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const command = args[0] && !args[0].startsWith("-") ? args[0] : "scan";
   const root = resolve(value(args, "--root") ?? process.cwd());
   const options = scanOptions(args);
+  if (command === "config") {
+    const usersRaw = value(args, "--expected-users");
+    const rpsRaw = value(args, "--target-rps");
+    const expectedUsers = Number(usersRaw);
+    const targetRps = Number(rpsRaw);
+    if (!usersRaw || !rpsRaw || !Number.isInteger(expectedUsers) || expectedUsers < 1 || !Number.isFinite(targetRps) || targetRps <= 0) {
+      throw new Error("config requires --expected-users <positive integer> and --target-rps <positive number>.");
+    }
+    await initializeState(root);
+    const path = join(root, `.${PRODUCT_NAME}`, "config.json");
+    const config = await readJson<ToolConfig>(path, { expectedUsers: null, targetRps: null, scaleNotes: "", scaleGate: { expectedUsers: 10000, targetRps: 100 } });
+    const updated = { ...config, expectedUsers, targetRps, scaleNotes: "Scale target configured by the developer." };
+    await writeFile(path, JSON.stringify(updated, null, 2) + "\n", "utf8");
+    process.stdout.write(JSON.stringify({ product: PRODUCT_NAME, config: `.${PRODUCT_NAME}/config.json`, expectedUsers, targetRps }) + "\n");
+    return;
+  }
   if (command === "coverage" || args.includes("--coverage")) {
     const config = await readJson<ToolConfig | null>(join(root, `.${PRODUCT_NAME}`, "config.json"), null);
     const result = detect(root, options);
-    const hasBudgets = existsSync(join(root, `.${PRODUCT_NAME}`, "budgets.json"));
+    const budgets = await readJson<BudgetConfig>(join(root, `.${PRODUCT_NAME}`, "budgets.json"), { version: 1, routes: {} });
+    const hasBudgets = Object.keys(budgets.routes ?? {}).length > 0;
     try {
       const scaleContext = { expectedUsers: config?.expectedUsers ?? null, targetRps: config?.targetRps ?? null };
       const findings = result.stack.supported ? runRules(FAMILIES, {
@@ -134,7 +157,7 @@ async function main(): Promise<void> {
   if (command === "detect") {
     const result = detect(root, options);
     try {
-      process.stdout.write(JSON.stringify({ product: PRODUCT_NAME, stack: result.stack, routeCount: result.project.routes.length, routeMap: result.project.routes.map(({ route, file, kind, dbCalls, outboundFetches, sequentialAwaits, clientComponents, heavyImports, priority }) => ({ route, file, kind, dbCalls, outboundFetches, sequentialAwaits, clientComponents, heavyImports, priority })), ...(result.project.warnings.length ? { warnings: result.project.warnings } : {}) }, null, 2) + "\n");
+      process.stdout.write(JSON.stringify({ product: PRODUCT_NAME, stack: result.stack, routeCount: result.project.routes.length, routeMap: result.project.routes.map(({ route, file, kind, dbCalls, reachableDbCalls, outboundFetches, sequentialAwaits, clientComponents, heavyImports, priority }) => ({ route, file, kind, dbCalls, reachableDbCalls, outboundFetches, sequentialAwaits, clientComponents, heavyImports, priority })), ...(result.project.warnings.length ? { warnings: result.project.warnings } : {}) }, null, 2) + "\n");
     } finally { disposeProject(result.project); }
     return;
   }
@@ -162,8 +185,9 @@ async function main(): Promise<void> {
       const diff = diffSnapshots(previous, snapshot);
       const failOn = (value(args, "--fail-on") ?? "critical").split(",").map((part) => part.trim());
       const critical = snapshot.findings.some((finding) => finding.severity === "critical");
-      const missingBaseline = !previous && failOn.includes("regression");
-      output.ci = { critical, regressions: diff.regressions.length, baseline: previous ? "available" : "missing", exit: critical && failOn.includes("critical") || diff.regressions.length > 0 && failOn.includes("regression") || missingBaseline ? 1 : 0 };
+      const failOnNew = failOn.includes("new") || failOn.includes("regression");
+      const missingLastRun = !previous && failOnNew;
+      output.ci = { critical, new: diff.new.length, lastRun: previous ? "available" : "missing", exit: critical && failOn.includes("critical") || diff.new.length > 0 && failOnNew || missingLastRun ? 1 : 0 };
       process.stdout.write(JSON.stringify(output) + "\n");
       if ((output.ci as { exit: number }).exit) process.exitCode = 1;
       return;
@@ -176,20 +200,24 @@ async function main(): Promise<void> {
     const previous = await readSnapshot(root);
     const snapshot = await makeSnapshot(root);
     const unchanged = previous && snapshotSignature(previous) === snapshotSignature(snapshot);
-    const diff = command === "report" && unchanged && previous?.lastDiff ? previous.lastDiff : diffSnapshots(previous, snapshot);
-    const state = { ...snapshot, lastDiff: diff };
+    const diff = command === "report" && unchanged && isCurrentDiff(previous?.lastDiff) ? previous.lastDiff : diffSnapshots(previous, snapshot);
     const config = await readJson<ToolConfig | null>(join(root, `.${PRODUCT_NAME}`, "config.json"), null);
     const waivers = await readJson<Waiver[]>(join(root, `.${PRODUCT_NAME}`, "waivers.json"), []);
+    const budgetPath = join(root, `.${PRODUCT_NAME}`, "budgets.json");
+    const existingBudgets = await readJson<unknown>(budgetPath, { version: 1, routes: {} });
+    const { config: budgets, statuses: budgetStatuses } = ratchetBudgets(existingBudgets, snapshot.routes);
+    await writeFile(budgetPath, JSON.stringify(budgets, null, 2) + "\n", "utf8");
+    const state = { ...snapshot, budgetStatuses, lastDiff: diff };
     await writeSnapshot(root, state);
-    const report = renderReport(state, FAMILIES, CATALOG_ITEMS, diff, scaleState(config), waivers);
+    const report = renderReport(state, FAMILIES, CATALOG_ITEMS, diff, scaleState(config), waivers, budgetStatuses);
     await writeFile(join(root, `.${PRODUCT_NAME}`, "report.md"), report, "utf8");
     const dashboardPath = join(root, `.${PRODUCT_NAME}`, "report.html");
     await writeFile(dashboardPath, renderDashboard(state, previous, diff, config, waivers), "utf8");
     if (args.includes("--open")) openDashboard(dashboardPath);
-    process.stdout.write(JSON.stringify({ product: PRODUCT_NAME, report: `.${PRODUCT_NAME}/report.md`, dashboard: `.${PRODUCT_NAME}/report.html`, opened: args.includes("--open"), findings: snapshot.findings.length, fixed: diff.fixed.length, regressions: diff.regressions.length, stale: diff.stale.length }) + "\n");
+    process.stdout.write(JSON.stringify({ product: PRODUCT_NAME, report: `.${PRODUCT_NAME}/report.md`, dashboard: `.${PRODUCT_NAME}/report.html`, opened: args.includes("--open"), findings: snapshot.findings.length, resolved: diff.resolved.length, needsReview: diff.needsReview.length, new: diff.new.length }) + "\n");
     return;
   }
-  process.stderr.write(`Usage: node scripts/dist/${PRODUCT_NAME}.js [scan|audit|fix|detect|report|recheck|coverage] [--root PATH] [--all] [--max-files N] [--include-tests] [--open] [--ci --fail-on critical,regression]\n`);
+  process.stderr.write(`Usage: node scripts/dist/${PRODUCT_NAME}.js [scan|audit|fix|detect|report|recheck|coverage|config] [--root PATH] [--all] [--max-files N] [--include-tests] [--open] [--expected-users N --target-rps N] [--ci --fail-on critical,new]\n`);
   process.exitCode = 2;
 }
 

@@ -72,9 +72,9 @@ The skill guides the agent through this loop. You see findings as it goes, and t
 1. **Detect the app.** Identify the supported stack and route map. If the stack is unsupported, stop framework-specific analysis.
 2. **Scan and prioritize.** Run deterministic static checks; order findings by tier, severity, confidence, and route.
 3. **Resolve one finding at a time.** Make a minimal safe change. If evidence is weak or a behavior change is unclear, leave the item open for review.
-4. **Recheck and report.** Rescan the changed rule family, compare the result with the snapshot, and summarize fixed and remaining findings.
+4. **Recheck and report.** Rescan the changed rule family and summarize new, resolved, and needs-review findings since the last run.
 
-On the first full run, if expected users or target requests per second are unset, the agent asks once. Unknown values can stay unset; scale-gated advice then stays `not yet`.
+On the first full run, if expected users or peak requests per second are unset, the agent asks once. Until both are configured, severity is capped at medium.
 
 ## Example: N+1 query
 
@@ -91,6 +91,7 @@ That pattern can issue one query for each user. The scanner reports the code loc
 ```json
 {
   "rule": "n-plus-one",
+  "id": "rh-8a4f13c2",
   "route": "/api/users",
   "file": "app/api/users/route.ts",
   "line": 9,
@@ -112,11 +113,11 @@ A possible remedy is to load the related rows with the ORM relation or a single 
 | Delivery | Cache configuration, large imports, images and scripts, Docker and serverless settings |
 | AI calls | Missing timeouts, retry handling, non-streaming responses, token budgets and call waterfalls |
 
-`scan --coverage` currently reports **301 catalog items across 122 families**. **31 families currently have detectors: 29 D1 and 2 D2.**
+`scan --coverage` currently reports **301 catalog items across 122 families**. **30 families currently have detectors: 28 D1 and 2 D2.** Route budgets are tracked separately and are not findings.
 
 | Tier | Families | Status |
 | --- | ---: | --- |
-| D1 | 29 | Implemented with static detectors |
+| D1 | 28 | Implemented with static detectors |
 | D2 | 73 | 2 implemented; 71 remain `UNVERIFIED` |
 
 Catalog entries without a detector are not passes. Evidence in v1 is `static` (source or AST structure) or `config` (explicit budgets or deployment configuration). Runtime-only checks stay unverified.
@@ -128,6 +129,7 @@ Catalog entries without a detector are not passes. Evidence in v1 is `static` (s
 | `/rushhour` | Full detect, audit, prioritized fixes, recheck, and report |
 | `/rushhour audit` | Read-only static audit |
 | `/rushhour fix` | Fix findings one at a time and recheck each rule family |
+| `/rushhour fix rh-<id>` | Focus on a specific card from the dashboard |
 | `/rushhour recheck` | Compare with the saved snapshot and open the visual report |
 | `/rushhour report` | Write the Markdown report and visual dashboard |
 | `/rushhour coverage` | Show catalog and detector coverage |
@@ -139,11 +141,14 @@ The CLI is useful for CI, scripts, and debugging; it is optional for normal agen
 ```sh
 node <skill-root>/scripts/dist/rushhour.js scan --root .
 node <skill-root>/scripts/dist/rushhour.js scan --coverage --root .
-node <skill-root>/scripts/dist/rushhour.js scan --ci --fail-on critical,regression --root .
+node <skill-root>/scripts/dist/rushhour.js scan --ci --fail-on critical,new --root .
 node <skill-root>/scripts/dist/rushhour.js recheck --open --root .
+node <skill-root>/scripts/dist/rushhour.js config --expected-users 10000 --target-rps 100 --root .
 ```
 
-Default output starts with a count and confidence summary for each implemented rule, then shows at most 20 prioritized findings. It rotates across rules and routes and shows no more than three findings per rule. Add `--all` for the full result set or `--rule <family>` to rescan one family. CI regression checks require a saved baseline from `report` or `recheck`.
+Replace the sample scale values with your own expected users and peak requests per second. Until both values are set, finding severity is capped at medium.
+
+Default output starts with a count and confidence summary for each implemented rule, then shows at most 20 prioritized findings. It rotates across rules and routes and shows no more than three findings per rule. Add `--all` for the full result set or `--rule <family>` to rescan one family. CI checks for new findings compare against the last saved `report` or `recheck`.
 
 The scanner honors `.gitignore` and always skips dependency, build, coverage, generated, agent-state, and `.env*` paths before parsing source. It also skips `tests`, `scripts`, `e2e`, migrations, and test/spec/story files by default. Use `--include-tests` to include those default-excluded paths. The scanner processes source files in batches, disposes its AST after the scan, and caps a scan at 5,000 files by default; it reports a warning when the cap makes a scan partial. Raise the limit with `--max-files N`.
 
@@ -161,15 +166,11 @@ The scanner honors `.gitignore` and always skips dependency, build, coverage, ge
 └── report.html
 ```
 
-The HTML dashboard compares the current scan with the saved baseline, summarizes open findings by rule and severity, shows changed route metrics, and highlights the highest-priority items. It is self-contained and works offline. Use `recheck --open` or `report --open` to open it in your system browser. A normal `/rushhour` remediation run opens the dashboard after its final recheck; `/rushhour audit` remains read-only and does not create report files.
+The HTML dashboard leads with a fix-now/review/resolved count, shows up to five prioritized fixes, and groups route findings into expandable lanes. Review items, route ratchets, and changes since the last run are collapsed. It supports light and dark mode, works offline, and contains no external assets. Use `recheck --open` or `report --open` to open it in your system browser. A normal `/rushhour` remediation run opens the dashboard after its final recheck; `/rushhour audit` remains read-only and does not create report files.
 
-Default per-route budgets:
+Route budgets are learned from the first saved report. Each route starts with its observed counters; later runs flag increases and lower the ratchet when a counter improves. Budget changes are shown separately from code findings. Database call budgets count calls reachable through invoked route handlers; imported-file call counts are labeled separately as an upper bound, not executed work.
 
-| Database calls | Outbound fetches | Sequential awaits | Client components | Heavy imports |
-| ---: | ---: | ---: | ---: | ---: |
-| 5 | 5 | 3 | 2 | 0 |
-
-Adjust them in `.rushhour/budgets.json`. The default scale gate is 10,000 expected users or 100 target RPS; configure it in `.rushhour/config.json`.
+Set scale targets with the `config` command above or edit `.rushhour/config.json`. No sample threshold is applied automatically.
 
 ## Boundaries
 

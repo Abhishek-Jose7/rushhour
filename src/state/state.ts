@@ -10,6 +10,7 @@ export interface Snapshot {
   findings: Finding[];
   routes: RouteInventory[];
   fileHashes: Record<string, string>;
+  budgetStatuses?: RouteBudgetStatus[];
   lastDiff?: SnapshotDiff;
 }
 
@@ -21,9 +22,9 @@ export interface RouteDelta {
 }
 
 export interface SnapshotDiff {
-  fixed: Finding[];
-  regressions: Finding[];
-  stale: Finding[];
+  resolved: Finding[];
+  needsReview: Finding[];
+  new: Finding[];
   routeDeltas: RouteDelta[];
 }
 
@@ -41,15 +42,22 @@ export interface Waiver {
   expires: string;
 }
 
+export const ROUTE_BUDGET_METRICS = ["dbCalls", "outboundFetches", "sequentialAwaits", "clientComponents", "heavyImports"] as const;
+export type RouteBudgetMetric = typeof ROUTE_BUDGET_METRICS[number];
+export type RouteBudgetValues = Partial<Record<RouteBudgetMetric, number>>;
+
 export interface BudgetConfig {
-  defaults: {
-    maxDbCalls: number;
-    maxOutboundFetches: number;
-    maxSequentialAwaits: number;
-    maxClientComponents: number;
-    maxHeavyImports: number;
-  };
-  routes: Record<string, Partial<BudgetConfig["defaults"]>>;
+  version: 1;
+  routes: Record<string, RouteBudgetValues>;
+}
+
+export interface RouteBudgetStatus {
+  route: string;
+  metric: RouteBudgetMetric;
+  previous: number | null;
+  current: number;
+  budget: number;
+  status: "recorded" | "within" | "improved" | "increased";
 }
 
 export async function readJson<T>(path: string, fallback: T): Promise<T> {
@@ -64,7 +72,7 @@ export async function initializeState(root: string): Promise<void> {
   const budgetsPath = join(stateDir, "budgets.json");
   const waiversPath = join(stateDir, "waivers.json");
   if (!existsSync(configPath)) await writeFile(configPath, JSON.stringify({ expectedUsers: null, targetRps: null, scaleNotes: "Set expected users and target RPS before scale-gated advice is enabled.", scaleGate: { expectedUsers: 10000, targetRps: 100 } }, null, 2) + "\n");
-  if (!existsSync(budgetsPath)) await writeFile(budgetsPath, JSON.stringify({ defaults: { maxDbCalls: 5, maxOutboundFetches: 5, maxSequentialAwaits: 3, maxClientComponents: 2, maxHeavyImports: 0 }, routes: {} }, null, 2) + "\n");
+  if (!existsSync(budgetsPath)) await writeFile(budgetsPath, JSON.stringify({ version: 1, routes: {} }, null, 2) + "\n");
   if (!existsSync(waiversPath)) await writeFile(waiversPath, "[]\n");
 }
 

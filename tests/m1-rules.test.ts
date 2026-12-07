@@ -13,7 +13,8 @@ function scan(root: string) {
 describe("D1 static rules", () => {
   it("implements and finds each D1 family in the bad Next.js fixture", () => {
     const findings = scan("fixtures/next-prisma-bad");
-    const expected = FAMILIES.filter((family) => family.status === "D1").map((family) => family.name).sort();
+    // Route budgets are ratchets, not static findings or D1 detectors.
+    const expected = FAMILIES.filter((family) => family.status === "D1" && family.name !== "budgets-and-ci").map((family) => family.name).sort();
     expect(implementedD1Families()).toEqual(expected);
     const foundD1 = findings.filter((finding) => FAMILIES.some((family) => family.name === finding.family && family.status === "D1"));
     expect([...new Set(foundD1.map((finding) => finding.family))].sort()).toEqual(expected);
