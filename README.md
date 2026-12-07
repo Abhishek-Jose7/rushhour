@@ -11,7 +11,6 @@ Agent skill · npx CLI · Static performance scanner · Reviewable fixes
 <img alt="Portable agent skill" src="https://img.shields.io/badge/agent%20skill-portable-167D8D?style=flat-square">
 <img alt="Node.js 20 or newer" src="https://img.shields.io/badge/Node.js-20%2B-43853D?style=flat-square&logo=node.js&logoColor=white">
 <img alt="Static and configuration evidence" src="https://img.shields.io/badge/evidence-static%20%2B%20config-6658C7?style=flat-square">
-<a href="https://www.npmjs.com/package/rushhour"><img alt="npm downloads per month" src="https://img.shields.io/npm/dm/rushhour?style=flat-square&label=npm%20downloads%2Fmonth"></a>
 
 [Install](#install) · [Run an audit](#run-an-audit) · [See an example](#example-n1-query) · [Coverage](#coverage)
 
@@ -209,12 +208,6 @@ Set scale targets with the `config` command above or edit `.rushhour/config.json
 - Static and configuration analysis only. It does not run browsers, benchmarks, load tests, or the app's tests.
 - Unsupported stacks are reported and framework-specific rules are disabled.
 - `scan` and `/rushhour audit` are read-only. `report` and `recheck` are the explicit state-writing commands.
-
-## Usage counts
-
-After publication, the [npm package page](https://www.npmjs.com/package/rushhour) and [monthly npm download count](https://api.npmjs.org/downloads/point/last-month/rushhour) show download totals. These are package downloads, not a count of unique people or successful scans: one person may download more than once, and cached `npx` runs may not download again. The `/rushhour` skill installed from GitHub is a separate distribution path and is not fully represented in npm download totals. Rushhour does not send usage telemetry.
-
-To release the CLI, sign in to npm with an account that can publish the package, then run `npm publish --access public` from this repository. Publishing makes `npx rushhour` available and starts npm's download counter; the package is not published yet.
 
 ## Develop
 
