@@ -212,7 +212,7 @@ async function main(): Promise<void> {
     const report = renderReport(state, FAMILIES, CATALOG_ITEMS, diff, scaleState(config), waivers, budgetStatuses);
     await writeFile(join(root, `.${PRODUCT_NAME}`, "report.md"), report, "utf8");
     const dashboardPath = join(root, `.${PRODUCT_NAME}`, "report.html");
-    await writeFile(dashboardPath, renderDashboard(state, previous, diff, config, waivers), "utf8");
+    await writeFile(dashboardPath, renderDashboard(state, previous, diff, config, waivers, budgetStatuses, resolve(process.argv[1] ?? "rushhour.js")), "utf8");
     if (args.includes("--open")) openDashboard(dashboardPath);
     process.stdout.write(JSON.stringify({ product: PRODUCT_NAME, report: `.${PRODUCT_NAME}/report.md`, dashboard: `.${PRODUCT_NAME}/report.html`, opened: args.includes("--open"), findings: snapshot.findings.length, resolved: diff.resolved.length, needsReview: diff.needsReview.length, new: diff.new.length }) + "\n");
     return;

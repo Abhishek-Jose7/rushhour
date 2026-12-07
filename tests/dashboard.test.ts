@@ -41,22 +41,30 @@ describe("clarity-focused HTML dashboard", () => {
     };
     const previous: Snapshot = { ...current, findings: [fix, review, stale, resolved], budgetStatuses: undefined };
     const diff: SnapshotDiff = { new: [], resolved: [resolved], needsReview: [stale], routeDeltas: [] };
-    const html = renderDashboard(current, previous, diff, null);
+    const html = renderDashboard(current, previous, diff, null, [], undefined, "C:/tools/rushhour.js");
 
-    expect(html).toContain("1 issue worth fixing now, 2 to review. Nothing new since last run.");
+    expect(html).toContain("0 issues worth fixing now, 3 to review. Nothing new since last run.");
     expect(html).toContain("Fix now");
     expect(html).toContain("Resolved");
     expect(html).toContain("Needs review");
-    expect(html).toContain("Set your scale target to tune severity");
+    expect(html).toContain("Set your scale target");
     expect(html).toContain("--expected-users 10000 --target-rps 100");
+    expect(html).toContain("node &quot;C:/tools/rushhour.js&quot; config --expected-users 10000 --target-rps 100 --root .");
     expect(html).toContain("Budgets");
     expect(html).toContain("increased to 2 (ratchet 1)");
     expect(html).toContain("Changes since last run");
     expect(html).toContain("src/app/api/export/route.ts:17");
-    expect(html).toContain("/rushhour fix rh-");
+    expect(html).not.toContain("/rushhour fix rh-");
     expect(html).not.toContain("budgets-and-ci</strong>");
     expect(html).not.toContain(".rushhour/budgets.json");
-    expect(html).not.toContain("baseline");
+    expect(html.slice(html.indexOf("</style>"))).not.toContain("baseline");
+    expect(html).toContain("aria-label=\"Report sections\"");
+    expect(html).toContain("Severity stays capped at medium until expected users and peak requests per second are set.");
+
+    const configuredHtml = renderDashboard(current, previous, diff, { expectedUsers: 50000, targetRps: 500, scaleNotes: "", scaleGate: { expectedUsers: 10000, targetRps: 100 } }, [], undefined, "C:/tools/rushhour.js");
+    expect(configuredHtml).toContain("1 issue worth fixing now, 2 to review. Nothing new since last run.");
+    expect(configuredHtml).toContain("src/app/api/export/route.ts:17");
+    expect(configuredHtml).toContain("/rushhour fix rh-");
   });
 
   it("renders route lanes, categorized collapsed review groups, dark mode, and no external assets", () => {
@@ -70,7 +78,7 @@ describe("clarity-focused HTML dashboard", () => {
     const diff: SnapshotDiff = { new: items, resolved: [], needsReview: [], routeDeltas: [] };
     const html = renderDashboard(current, null, diff, { expectedUsers: 5000, targetRps: 20, scaleNotes: "", scaleGate: { expectedUsers: 10000, targetRps: 100 } });
 
-    expect(html).toContain("@media(prefers-color-scheme:dark)");
+    expect(html).toContain("@media (prefers-color-scheme: dark)");
     expect(html).toContain('id="all-routes"');
     expect(html).toContain("Show all 11 routes");
     expect(html).toContain("Database");
