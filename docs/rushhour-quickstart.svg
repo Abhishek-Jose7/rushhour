@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 430" role="img" aria-labelledby="title desc">
+  <title id="title">Choose how to use Rushhour</title>
+  <desc id="desc">The recommended coding-agent skill can review, fix, and recheck an app. The terminal CLI scans an app and creates reports for scripts and CI.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M1 1 7 4 1 7" fill="none" stroke="#E87552" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="1080" height="430" rx="28" fill="#F3F6FA"/>
+  <text x="42" y="47" fill="#758196" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="2">TWO WAYS TO USE RUSHHOUR</text>
+  <text x="42" y="78" fill="#182230" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700">Pick the workflow that fits your day</text>
+
+  <g font-family="Segoe UI,Arial,sans-serif">
+    <g transform="translate(32 103)">
+      <rect width="494" height="272" rx="20" fill="#FFFFFF" stroke="#C7DDD9" stroke-width="1.5"/>
+      <rect x="20" y="18" width="124" height="25" rx="12.5" fill="#E4F3EF"/>
+      <text x="82" y="35" text-anchor="middle" fill="#176E64" font-size="11" font-weight="700" letter-spacing=".8">RECOMMENDED</text>
+      <text x="20" y="76" fill="#182230" font-size="19" font-weight="700">Inside your coding agent</text>
+      <text x="20" y="99" fill="#647185" font-size="13">For a review that can lead to careful code fixes.</text>
+
+      <rect x="20" y="119" width="454" height="46" rx="10" fill="#F6F8FA"/>
+      <circle cx="42" cy="142" r="12" fill="#D9EEE9"/>
+      <text x="42" y="146" text-anchor="middle" fill="#176E64" font-size="11" font-weight="700">1</text>
+      <text x="64" y="138" fill="#344154" font-size="11" font-weight="700">INSTALL THE SKILL</text>
+      <text x="64" y="155" fill="#425169" font-family="Consolas,monospace" font-size="11">npx skills add Abhishek-Jose7/rushhour --skill rushhour</text>
+
+      <path d="M42 165v14" stroke="#E87552" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="20" y="183" width="454" height="38" rx="10" fill="#F6F8FA"/>
+      <circle cx="42" cy="202" r="12" fill="#D9EEE9"/>
+      <text x="42" y="206" text-anchor="middle" fill="#176E64" font-size="11" font-weight="700">2</text>
+      <text x="64" y="207" fill="#344154" font-size="12">Open your app and type <tspan font-family="Consolas,monospace" font-weight="700">/rushhour</tspan></text>
+
+      <path d="M42 221v14" stroke="#E87552" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="20" y="239" width="454" height="18" rx="9" fill="#EAF5F2"/>
+      <text x="34" y="252" fill="#176E64" font-size="11" font-weight="700">AGENT REVIEWS → FIXES → RECHECKS → DASHBOARD</text>
+    </g>
+
+    <g transform="translate(554 103)">
+      <rect width="494" height="272" rx="20" fill="#FFFFFF" stroke="#D8D9ED" stroke-width="1.5"/>
+      <rect x="20" y="18" width="115" height="25" rx="12.5" fill="#EEEEF9"/>
+      <text x="77" y="35" text-anchor="middle" fill="#514A9C" font-size="11" font-weight="700" letter-spacing=".8">TERMINAL / CI</text>
+      <text x="20" y="76" fill="#182230" font-size="19" font-weight="700">Run the scanner directly</text>
+      <text x="20" y="99" fill="#647185" font-size="13">For a quick scan, scripts, and build checks.</text>
+
+      <rect x="20" y="119" width="454" height="66" rx="10" fill="#172331"/>
+      <circle cx="42" cy="142" r="12" fill="#DCDCF3"/>
+      <text x="42" y="146" text-anchor="middle" fill="#514A9C" font-size="11" font-weight="700">1</text>
+      <text x="64" y="141" fill="#B9C5D3" font-size="11" font-weight="700">FROM YOUR APP FOLDER</text>
+      <text x="64" y="164" fill="#F4F7FA" font-family="Consolas,monospace" font-size="13">npx rushhour scan --root .</text>
+
+      <path d="M42 185v14" stroke="#E87552" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <rect x="20" y="203" width="454" height="54" rx="10" fill="#F6F8FA"/>
+      <circle cx="42" cy="230" r="12" fill="#EEEEF9"/>
+      <text x="42" y="234" text-anchor="middle" fill="#514A9C" font-size="11" font-weight="700">2</text>
+      <text x="64" y="226" fill="#344154" font-size="12" font-weight="700">GET FINDINGS OR A REPORT</text>
+      <text x="64" y="245" fill="#647185" font-size="11">The CLI scans; it does not edit app code.</text>
+    </g>
+  </g>
+
+  <text x="540" y="407" text-anchor="middle" fill="#68768A" font-family="Segoe UI,Arial,sans-serif" font-size="12">Run from the app folder, or set <tspan font-family="Consolas,monospace" font-weight="700">--root C:\path\to\app</tspan>. Scanning Rushhour's source repo reports unsupported stack.</text>
+</svg>

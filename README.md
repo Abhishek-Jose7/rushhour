@@ -16,24 +16,24 @@ Agent skill · npx CLI · Static performance scanner · Reviewable fixes
 
 </div>
 
----
+<p align="center">
+  <img src="docs/rushhour-quickstart.svg" alt="Choose Rushhour's recommended coding-agent skill for in-chat reviews and fixes, or use the CLI for terminal and CI scans" width="100%">
+</p>
 
-`rushhour` checks an app for performance and scalability risks. Use the standalone CLI in a terminal or CI, or install the agent skill to audit and fix an app from your coding-agent chat. The scan runs against the app repository you point it at; it does not add a dependency to that app.
+---
 
 <table>
   <tr>
-    <th align="left">Find</th>
-    <th align="left">Fix</th>
-    <th align="left">Verify</th>
+    <th align="left" width="50%">🤖 Recommended · Agent skill</th>
+    <th align="left" width="50%">⌘ npm CLI</th>
   </tr>
   <tr>
-    <td>Static and configuration findings, grouped by route.</td>
-    <td>One focused change at a time, with uncertain items left open.</td>
-    <td>Rescan each changed rule and write a report of the remaining work.</td>
+    <td>Use <code>/rushhour</code> when you want the coding agent to inspect findings in context, make requested fixes, and recheck the app.</td>
+    <td>Use <code>npx rushhour</code> for direct scans, scripts, and CI. It reports findings; it does not edit app code.</td>
   </tr>
 </table>
 
-**Stack coverage:** Next.js · React · Prisma · Drizzle · Postgres · Vercel · Docker · Anthropic, OpenAI, and Vercel AI SDKs
+<p><strong>Checks:</strong> Next.js · React · Prisma · Drizzle · Postgres · Vercel · Docker · Anthropic, OpenAI, and Vercel AI SDKs</p>
 
 ## Install
 
@@ -51,9 +51,10 @@ The [Skills CLI](https://github.com/vercel-labs/skills) lets you choose the agen
 npx skills add Abhishek-Jose7/rushhour --skill rushhour -g -a '*'
 ```
 
-Pushing a change to this GitHub repository does **not** automatically change skill copies already installed on people's computers. There is no background update on each push; users run the [Skills CLI update command](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) when they want the latest copy:
+Pushing a change to this GitHub repository does **not** automatically change skill copies already installed on people's computers. Check for an update, then pull it with the [Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md):
 
 ```sh
+npx skills check
 npx skills update rushhour -p   # project install, run from that project
 npx skills update rushhour -g   # global install
 ```
@@ -62,14 +63,22 @@ The update command fetches the latest skill from its recorded GitHub source. Pro
 
 ### Use the npm CLI for terminal and CI scans
 
-After the first npm release, run the standalone scanner without adding Rushhour to your app's dependencies:
+Run the standalone scanner without adding Rushhour to your app's dependencies:
 
 ```sh
 npx rushhour --help
 npx rushhour scan --root .
 ```
 
-`npx rushhour` scans the current project by default. Use the npm CLI for terminal scripts and CI. It reports findings; it does not make code fixes. The skill is the recommended choice for the full in-chat audit and fix workflow.
+`npx rushhour` scans the current folder by default. Run it inside your app, or pass the app folder explicitly. For example, `--root .` from `C:\readiness` scans the Rushhour source repo, not your app, and can correctly report an unsupported stack.
+
+```powershell
+# from the app folder
+npx rushhour scan --root .
+
+# or from another folder
+npx rushhour scan --root C:\path\to\your\app
+```
 
 ## Run an audit
 
@@ -83,22 +92,20 @@ For a read-only audit, use `/rushhour audit`. If an agent uses another skill syn
 
 ### The full run
 
-The skill guides the agent through this loop. You see findings as it goes, and the agent keeps changes small enough to review.
+The skill guides the agent through this loop, keeping each proposed change small enough to review.
 
 <p align="center">
   <img src="docs/rushhour-workflow.svg" alt="Rushhour workflow: open the app, scan and prioritize findings, fix or leave each finding open, then recheck and report" width="100%">
 </p>
 
-1. **Detect the app.** Identify the supported stack and route map. If the stack is unsupported, stop framework-specific analysis.
-2. **Scan and prioritize.** Run deterministic static checks; order findings by tier, severity, confidence, and route.
-3. **Resolve one finding at a time.** Make a minimal safe change. If evidence is weak or a behavior change is unclear, leave the item open for review.
-4. **Recheck and report.** Rescan the changed rule family and summarize new, resolved, and needs-review findings since the last run.
-
 On the first full run, if expected users or peak requests per second are unset, the agent asks once. Until both are configured, severity is capped at medium.
 
 ## Example: N+1 query
 
-The scanner may report a database call inside a loop:
+Repeated database requests inside a loop can make a page slow as the list grows. The agent checks the real code before suggesting a safe batch-loading fix.
+
+<details>
+  <summary>See the code pattern and example finding</summary>
 
 ```ts
 for (const user of users) {
@@ -122,27 +129,40 @@ That pattern can issue one query for each user. The scanner reports the code loc
 }
 ```
 
-A possible remedy is to load the related rows with the ORM relation or a single `in` query. The agent checks which option fits the schema and preserves authorization filters and the response shape. If it cannot establish a safe change, it reports the finding without guessing.
+The exact fix depends on your schema and authorization rules; the agent should preserve both when batching the lookup.
 
-## What it checks
+</details>
 
-| Area | Examples |
-| --- | --- |
-| App and routes | N+1 calls, duplicate requests, sequential awaits, unbounded lists, missing cancellation |
-| Database | Missing indexes, expensive queries, unsafe pagination, connection-pool and transaction patterns |
-| Delivery | Cache configuration, large imports, images and scripts, Docker and serverless settings |
-| AI calls | Missing timeouts, retry handling, non-streaming responses, token budgets and call waterfalls |
+## What Rushhour looks for
 
-`scan --coverage` currently reports **301 catalog items across 122 families**. **30 families currently have detectors: 28 D1 and 2 D2.** Route budgets are tracked separately and are not findings.
+| 🧭 App behavior | 🗄️ Database | 📦 Delivery | ✨ AI requests |
+| --- | --- | --- | --- |
+| Duplicate work, slow lists, requests that keep running after you leave | Unbounded reads, repeated lookups, missing indexes, unsafe paging | Cache setup, large imports, images, scripts, serverless settings | Missing timeouts, instant retries, repeated calls, response streaming |
 
-That means Rushhour does **not** automatically check all 301 catalog items yet. The other entries include planned checks, manual reviews, runtime measurements, references, and a separate security pack; coverage marks these explicitly instead of treating them as passed.
+### Coverage today
+
+<table>
+  <tr>
+    <td align="center"><strong>301</strong><br>catalog items</td>
+    <td align="center"><strong>122</strong><br>families</td>
+    <td align="center"><strong>30</strong><br>families with detectors</td>
+    <td align="center"><strong>71</strong><br>D2 families still unverified</td>
+  </tr>
+</table>
+
+Rushhour does **not** automatically check all 301 catalog items. The remaining entries include planned work, manual reviews, runtime measurements, references, and a separate security pack. Unverified items are not passes.
+
+<details>
+  <summary>See the detector coverage by tier</summary>
 
 | Tier | Families | Status |
 | --- | ---: | --- |
 | D1 | 28 | Implemented with static detectors |
-| D2 | 73 | 2 implemented; 71 remain `UNVERIFIED` |
+| D2 | 73 | 2 implemented; 71 remain unverified |
 
-Catalog entries without a detector are not passes. Evidence in v1 is `static` (source or AST structure) or `config` (explicit budgets or deployment configuration). Runtime-only checks stay unverified.
+Route budgets are tracked separately. Findings use source patterns (`static`) or explicit configuration (`config`); Rushhour does not measure production latency.
+
+</details>
 
 ## Commands
 
@@ -177,15 +197,38 @@ node <skill-root>/scripts/dist/rushhour.js recheck --open --root .
 node <skill-root>/scripts/dist/rushhour.js config --expected-users 10000 --target-rps 100 --root .
 ```
 
-The npm command is available after the npm package is published. The agent skill install above remains independent of npm publication.
+The npm CLI is published separately from the GitHub agent skill. Updating one does not automatically update the other.
 
 Replace the sample scale values with your own expected users and peak requests per second. Until both values are set, finding severity is capped at medium.
+
+<details>
+  <summary>Advanced scan options and file limits</summary>
 
 Default output starts with a count and confidence summary for each implemented rule, then shows at most 20 prioritized findings. It rotates across rules and routes and shows no more than three findings per rule. Add `--all` for the full result set or `--rule <family>` to rescan one family. CI checks for new findings compare against the last saved `report` or `recheck`.
 
 The scanner honors `.gitignore` and always skips dependency, build, coverage, generated, agent-state, and `.env*` paths before parsing source. It also skips `tests`, `scripts`, `e2e`, migrations, and test/spec/story files by default. Use `--include-tests` to include those default-excluded paths. The scanner processes source files in batches, disposes its AST after the scan, and caps a scan at 5,000 files by default; it reports a warning when the cap makes a scan partial. Raise the limit with `--max-files N`.
 
+</details>
+
 ## Reports and budgets
+
+<table>
+  <tr>
+    <th align="left">🔎 Scan</th>
+    <th align="left">📊 Report</th>
+    <th align="left">🔁 Recheck</th>
+  </tr>
+  <tr>
+    <td>Read-only results; no report files created.</td>
+    <td>Save a snapshot and open the visual dashboard.</td>
+    <td>Compare the app with the previous saved snapshot.</td>
+  </tr>
+</table>
+
+The dashboard compares the last check with the current one, shows what remains to fix, and keeps exact code locations in folded technical details. It works offline and makes no runtime-performance claims.
+
+<details>
+  <summary>Files, place labels, and route budgets</summary>
 
 `report` and `recheck` create or update this state in the app repository:
 
@@ -199,13 +242,13 @@ The scanner honors `.gitignore` and always skips dependency, build, coverage, ge
 └── report.html
 ```
 
-The HTML dashboard starts with a plain-language verdict and a **Last check / Now** comparison. It counts grouped issues rather than repeated source locations, shows up to five things to fix first, and keeps code names and exact locations inside each collapsed **Technical details** section. Extra issues, saved limits, and changes stay folded until you need them. It supports light and dark mode, works offline, and contains no external assets. Use `recheck --open` or `report --open` to open it in your system browser. A normal `/rushhour` remediation run opens the dashboard after its final recheck; `/rushhour audit` remains read-only and does not create report files.
-
 Friendly place names are inferred from your app paths. Override any name by creating `.rushhour/labels.json` with a JSON object from route names to labels. For example, `/api/v1/export/account.json` can appear as “Account export.” Keep labels stable between runs so the comparison can match the same issue.
 
 Route budgets are learned from the first saved report. Each route starts with its observed counters; later runs flag increases and lower the ratchet when a counter improves. Budget changes are shown separately from code findings. Database call budgets count calls reachable through invoked route handlers; imported-file call counts are labeled separately as an upper bound, not executed work.
 
 Set scale targets with the `config` command above or edit `.rushhour/config.json`. No sample threshold is applied automatically.
+
+</details>
 
 ## Boundaries
 
