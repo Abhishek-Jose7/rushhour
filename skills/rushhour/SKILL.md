@@ -14,8 +14,8 @@ Use this skill when a developer asks to audit, improve, recheck, or report perfo
 | `/rushhour audit` or “audit this app” | Read-only scan, prioritize, explain the findings | No |
 | `/rushhour` | Detect, scan, work through safe fixes, recheck, and summarize | Yes, for relevant fixes |
 | `/rushhour fix` | Work through scan findings one at a time and recheck each changed family | Yes, for relevant fixes |
-| `/rushhour recheck` | Compare the current scan with the saved Rushhour snapshot | No source fixes |
-| `/rushhour report` | Refresh the snapshot and human-readable report | No source fixes |
+| `/rushhour recheck` | Compare the current scan with the saved snapshot and open the visual report | No source fixes |
+| `/rushhour report` | Refresh the snapshot, report, and dashboard | No source fixes |
 | `/rushhour coverage` | Show catalog and implemented-rule coverage | No |
 
 Follow the requested mode. In particular, an audit stays read-only: do not fix code or create `.rushhour/` state during it. A request to fix findings authorizes small, relevant source changes, but it does not authorize unrelated refactors or external publishing.
@@ -106,7 +106,7 @@ Use this workflow for `/rushhour` or `/rushhour fix`:
 7. Make the smallest change that addresses the confirmed issue. Preserve authentication and ownership filters, transaction boundaries, stable ordering, pagination semantics, retries, cancellation, and response contracts. Do not combine unrelated cleanup with the fix.
 8. Recheck every changed family with `scan --rule <family> --all`. Confirm the finding is gone and that related behavior remains intact. If a scanner warning makes the recheck partial, state that instead of calling it clear.
 9. Run typecheck or app tests only when the developer asks or repository instructions require them. Do not run browser, load, benchmark, or performance suites as part of a static fix unless explicitly requested.
-10. After the fixes, run `recheck` to compare against the saved snapshot. Refresh `report` when the developer asks for a report or a final full report is part of the requested run. Summarize fixed, remaining, stale, regressed, and unverified items accurately.
+10. After the fixes, run `recheck --open` to compare against the saved snapshot, write `.rushhour/report.md` and `.rushhour/report.html`, and open the visual dashboard in the system browser. This is the final step before the chat summary. If automatic opening is unavailable, give the user a direct link to `.rushhour/report.html`. Summarize fixed, remaining, stale, regressed, and unverified items accurately.
 
 If a change exposes a new dependency or the result differs from the hypothesis, stop and reassess that finding before proceeding. Do not force a fix to make the scanner quiet.
 
@@ -140,15 +140,15 @@ node "<skill-root>/scripts/dist/rushhour.js" scan --all --root "<app-repo>"
 node "<skill-root>/scripts/dist/rushhour.js" scan --ci --fail-on critical,regression --root "<app-repo>"
 
 # State-writing operations
-node "<skill-root>/scripts/dist/rushhour.js" recheck --root "<app-repo>"
-node "<skill-root>/scripts/dist/rushhour.js" report --root "<app-repo>"
+node "<skill-root>/scripts/dist/rushhour.js" recheck --open --root "<app-repo>"
+node "<skill-root>/scripts/dist/rushhour.js" report --open --root "<app-repo>"
 ```
 
 The CLI's `audit` and `fix` commands are scan aliases; the CLI itself never edits application code. Fixes happen in the coding agent workflow described above.
 
 ## State, waivers, and final response
 
-`report` and `recheck` create or update `.rushhour/config.json`, `budgets.json`, `waivers.json`, `state.json`, and `report.md`. Treat these as project state and mention when they are created. `scan`, `detect`, and `scan --coverage` are read-only.
+`report` and `recheck` create or update `.rushhour/config.json`, `budgets.json`, `waivers.json`, `state.json`, `report.md`, and the self-contained visual dashboard `report.html`. Add `--open` to launch the dashboard in the system browser; use it after the final recheck in a full run. Treat these as project state and mention when they are created. `scan`, `detect`, and `scan --coverage` are read-only and do not generate a dashboard.
 
 Record a waiver only when the developer accepts a finding and provides a reason. Include an expiry date in `.rushhour/waivers.json`; expired waivers return to open status. Do not use waivers to hide uncertainty.
 

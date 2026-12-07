@@ -128,8 +128,8 @@ Catalog entries without a detector are not passes. Evidence in v1 is `static` (s
 | `/rushhour` | Full detect, audit, prioritized fixes, recheck, and report |
 | `/rushhour audit` | Read-only static audit |
 | `/rushhour fix` | Fix findings one at a time and recheck each rule family |
-| `/rushhour recheck` | Compare the current scan with the saved snapshot |
-| `/rushhour report` | Write `.rushhour/report.md` and update the snapshot |
+| `/rushhour recheck` | Compare with the saved snapshot and open the visual report |
+| `/rushhour report` | Write the Markdown report and visual dashboard |
 | `/rushhour coverage` | Show catalog and detector coverage |
 
 ### Direct CLI
@@ -140,6 +140,7 @@ The CLI is useful for CI, scripts, and debugging; it is optional for normal agen
 node <skill-root>/scripts/dist/rushhour.js scan --root .
 node <skill-root>/scripts/dist/rushhour.js scan --coverage --root .
 node <skill-root>/scripts/dist/rushhour.js scan --ci --fail-on critical,regression --root .
+node <skill-root>/scripts/dist/rushhour.js recheck --open --root .
 ```
 
 Default output starts with a count and confidence summary for each implemented rule, then shows at most 20 prioritized findings. It rotates across rules and routes and shows no more than three findings per rule. Add `--all` for the full result set or `--rule <family>` to rescan one family. CI regression checks require a saved baseline from `report` or `recheck`.
@@ -156,8 +157,11 @@ The scanner honors `.gitignore` and always skips dependency, build, coverage, ge
 ├── budgets.json
 ├── waivers.json
 ├── state.json
-└── report.md
+├── report.md
+└── report.html
 ```
+
+The HTML dashboard compares the current scan with the saved baseline, summarizes open findings by rule and severity, shows changed route metrics, and highlights the highest-priority items. It is self-contained and works offline. Use `recheck --open` or `report --open` to open it in your system browser. A normal `/rushhour` remediation run opens the dashboard after its final recheck; `/rushhour audit` remains read-only and does not create report files.
 
 Default per-route budgets:
 

@@ -1,0 +1,7 @@
+# layout-thrashing
+
+Status: planned. This family remains UNVERIFIED until its detector is implemented and reviewed.
+
+Catalog scope: interleaved DOM reads and writes
+
+Do not infer a pass or recommend a change from this placeholder.

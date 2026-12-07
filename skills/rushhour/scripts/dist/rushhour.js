@@ -277970,8 +277970,8 @@ function renderReport(snapshot, families, items, diff, scale = "unknown", waiver
   const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
   const activeWaivers = waivers.filter((waiver) => /^\d{4}-\d{2}-\d{2}$/.test(waiver.expires) && waiver.expires >= today && waiver.reason.trim());
   const expiredWaivers = waivers.filter((waiver) => !activeWaivers.includes(waiver));
-  const isWaived = (finding2) => activeWaivers.some((waiver) => waiver.family === finding2.family && (!waiver.route || waiver.route === finding2.route));
-  for (const finding2 of snapshot.findings) if (!isWaived(finding2)) byRoute2.set(finding2.route, [...byRoute2.get(finding2.route) ?? [], finding2]);
+  const isWaived2 = (finding2) => activeWaivers.some((waiver) => waiver.family === finding2.family && (!waiver.route || waiver.route === finding2.route));
+  for (const finding2 of snapshot.findings) if (!isWaived2(finding2)) byRoute2.set(finding2.route, [...byRoute2.get(finding2.route) ?? [], finding2]);
   const plannedSet = new Set(plannedFamilies());
   const planned = families.filter((family) => family.status === "D2" && plannedSet.has(family.name));
   const scaleGated = families.filter((family) => family.itemClass === "scale-gated");
@@ -278052,6 +278052,69 @@ async function writeSnapshot(root, snapshot) {
 
 // src/cli.ts
 var import_node_crypto2 = require("node:crypto");
+var import_node_child_process = require("node:child_process");
+var import_node_url = require("node:url");
+
+// src/report/dashboard.ts
+function escapeHtml(value2) {
+  return value2.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+}
+function isWaived(finding2, waivers, today) {
+  return waivers.some((waiver) => waiver.family === finding2.family && (!waiver.route || waiver.route === finding2.route) && /^\d{4}-\d{2}-\d{2}$/.test(waiver.expires) && waiver.expires >= today && waiver.reason.trim());
+}
+function bar(value2, max, color) {
+  const width = max === 0 ? 0 : Math.max(value2 > 0 ? 2 : 0, Math.round(value2 / max * 100));
+  return `<span class="bar-track"><span class="bar-fill ${color}" style="width:${width}%"></span></span>`;
+}
+function metricCard(label, value2, hint, tone = "neutral") {
+  return `<article class="metric ${tone}"><span class="metric-label">${escapeHtml(label)}</span><strong>${escapeHtml(String(value2))}</strong><span class="metric-hint">${escapeHtml(hint)}</span></article>`;
+}
+function severityRank(severity) {
+  return severity === "critical" ? 3 : severity === "high" ? 2 : 1;
+}
+function renderDashboard(current, previous, diff, config, waivers = []) {
+  const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  const openFindings = current.findings.filter((finding2) => !isWaived(finding2, waivers, today));
+  const previousOpen = previous?.findings.filter((finding2) => !isWaived(finding2, waivers, today)) ?? [];
+  const routePriority = new Map(current.routes.map((route) => [route.route, route.priority]));
+  const severityOrder = ["critical", "high", "medium"];
+  const severityCounts = severityOrder.map((severity) => ({ severity, before: previousOpen.filter((finding2) => finding2.severity === severity).length, after: openFindings.filter((finding2) => finding2.severity === severity).length }));
+  const ruleNames = [.../* @__PURE__ */ new Set([...previousOpen.map((finding2) => finding2.family), ...openFindings.map((finding2) => finding2.family)])].sort();
+  const ruleCounts = ruleNames.map((rule) => ({ rule, before: previousOpen.filter((finding2) => finding2.family === rule).length, after: openFindings.filter((finding2) => finding2.family === rule).length }));
+  const chartMax = Math.max(1, ...ruleCounts.flatMap((row) => [row.before, row.after]));
+  const totalDelta = previous ? openFindings.length - previousOpen.length : null;
+  const deltaLabel = totalDelta === null ? "No saved baseline" : `${totalDelta > 0 ? "+" : ""}${totalDelta} vs baseline`;
+  const scale = scaleState(config);
+  const scaleLabel = scale === "above" ? "Configured target met" : scale === "below" ? "Below configured scale gate" : "Scale target not configured";
+  const ruleRows = ruleCounts.length ? ruleCounts.map((row) => {
+    const delta = row.after - row.before;
+    return `<tr><td><code>${escapeHtml(row.rule)}</code></td><td class="number">${previous ? row.before : "\u2014"}</td><td class="number strong">${row.after}</td><td>${previous ? `<span class="change ${delta > 0 ? "bad" : delta < 0 ? "good" : "flat"}">${delta > 0 ? "+" : ""}${delta}</span>` : '<span class="muted">baseline pending</span>'}</td><td class="bars">${previous ? bar(row.before, chartMax, "before") : ""}${bar(row.after, chartMax, "after")}</td></tr>`;
+  }).join("") : `<tr><td colspan="5" class="empty">No implemented static findings in this scan.</td></tr>`;
+  const severityRows = severityCounts.map((row) => `<div class="severity-row"><span class="severity-name"><i class="dot ${row.severity}"></i>${escapeHtml(row.severity)}</span><span class="severity-before">${previous ? row.before : "\u2014"}</span><span class="severity-after">${row.after}</span><span class="severity-delta ${row.after > row.before ? "bad" : row.after < row.before ? "good" : "flat"}">${previous ? `${row.after - row.before > 0 ? "+" : ""}${row.after - row.before}` : "\u2014"}</span></div>`).join("");
+  const topFindings = [...openFindings].sort((a, b) => severityRank(b.severity) - severityRank(a.severity) || (b.confidence === "high" ? 2 : b.confidence === "medium" ? 1 : 0) - (a.confidence === "high" ? 2 : a.confidence === "medium" ? 1 : 0) || (routePriority.get(b.route) ?? 0) - (routePriority.get(a.route) ?? 0) || a.route.localeCompare(b.route)).slice(0, 12);
+  const findingRows = topFindings.length ? topFindings.map((finding2) => `<article class="finding"><span class="pill ${finding2.severity}">${escapeHtml(finding2.severity)}</span><div class="finding-main"><strong>${escapeHtml(finding2.family)}</strong><span>${escapeHtml(finding2.route)}</span><small>${escapeHtml(finding2.evidence.file)}:${finding2.evidence.line} \xB7 ${escapeHtml(finding2.confidence)} confidence \xB7 ${escapeHtml(finding2.evidenceLevel)} evidence</small><p>${escapeHtml(finding2.message)}</p></div></article>`).join("") : `<div class="empty-card">Nothing open in the implemented static checks.</div>`;
+  const routeRows = diff.routeDeltas.slice(0, 12).map((delta) => `<tr><td>${escapeHtml(delta.route)}</td><td>${escapeHtml(delta.metric)}</td><td class="number">${delta.before}</td><td class="number strong">${delta.after}</td><td class="change ${delta.after > delta.before ? "bad" : "good"}">${delta.after > delta.before ? "+" : ""}${delta.after - delta.before}</td></tr>`).join("");
+  const baselineValue = previous ? previousOpen.length : "\u2014";
+  const changedMetrics = diff.routeDeltas.length;
+  const statusClass = diff.regressions.length ? "status-warn" : diff.fixed.length ? "status-good" : "status-neutral";
+  const statusLabel = diff.regressions.length ? `${diff.regressions.length} new regression${diff.regressions.length === 1 ? "" : "s"}` : diff.fixed.length ? `${diff.fixed.length} finding${diff.fixed.length === 1 ? "" : "s"} cleared` : "No regression detected";
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>${PRODUCT_NAME} performance report</title>
+<style>
+:root{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#172020;background:#f3f5f2;font-synthesis:none;text-rendering:optimizeLegibility;--ink:#172020;--muted:#63716e;--line:#e1e8e4;--paper:#fff;--teal:#087f70;--coral:#e7684f;--amber:#b87518;--dark:#102724}*{box-sizing:border-box}body{margin:0;background:#f3f5f2}.hero{background:radial-gradient(ellipse at 85% 15%,#23594f 0,transparent 37%),linear-gradient(125deg,#102724,#152f2b 58%,#173831);color:#f4faf7;padding:36px max(24px,calc((100vw - 1180px)/2)) 34px}.hero-top{display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:11px;font-size:14px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.mark{display:grid;place-items:center;width:34px;height:34px;border:1px solid #68a899;border-radius:11px;color:#b5f2df;font-size:19px}.eyebrow{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#a9c9bf}.hero h1{font-size:clamp(30px,5vw,52px);letter-spacing:-.045em;line-height:1.02;margin:28px 0 10px}.hero p{max-width:720px;color:#c3d5ce;font-size:15px;line-height:1.6;margin:0}.hero-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.tag{font-size:11px;padding:7px 10px;border:1px solid #44665e;border-radius:99px;color:#d7e8e1}.shell{max-width:1180px;margin:0 auto;padding:26px 24px 60px}.status-line{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.status{font-size:12px;font-weight:750;padding:8px 11px;border-radius:99px}.status-warn{background:#fff0e8;color:#ad482a}.status-good{background:#e1f5ed;color:#14755b}.status-neutral{background:#e8eeeb;color:#53615d}.baseline-note{color:var(--muted);font-size:12px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.metric{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:17px 18px;min-height:120px;box-shadow:0 4px 18px #152c2608}.metric-label,.metric-hint{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:34px;letter-spacing:-.05em;margin:9px 0 4px}.metric.warn strong{color:#bd4e37}.metric.good strong{color:var(--teal)}.section-grid{display:grid;grid-template-columns:1.45fr 1fr;gap:14px;margin-top:14px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 4px 18px #152c2608}.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:17px}.panel h2{font-size:17px;letter-spacing:-.02em;margin:0}.panel-sub{color:var(--muted);font-size:12px;line-height:1.5;margin:6px 0 0}.legend{display:flex;gap:11px;color:var(--muted);font-size:11px;white-space:nowrap}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;background:#aab7b2}.legend i.current{background:var(--teal)}.rule-table,.route-table{width:100%;border-collapse:collapse;font-size:12px}.rule-table th,.route-table th{text-align:left;color:var(--muted);font-size:10px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;padding:9px 7px;border-bottom:1px solid var(--line)}.rule-table td,.route-table td{padding:10px 7px;border-bottom:1px solid #edf1ee}.rule-table tr:last-child td,.route-table tr:last-child td{border-bottom:0}.rule-table code{font-size:11px;color:#23584e}.number{text-align:right;font-variant-numeric:tabular-nums}.strong{font-weight:750}.change{font-size:11px;font-weight:750;font-variant-numeric:tabular-nums}.good{color:#087f70}.bad{color:#c24f38}.flat{color:#76837e}.bars{min-width:110px}.bar-track{display:block;height:5px;background:#edf1ef;border-radius:9px;overflow:hidden;margin:3px 0}.bar-fill{display:block;height:100%;border-radius:9px}.bar-fill.before{background:#afbbb6}.bar-fill.after{background:var(--teal)}.severity-head,.severity-row{display:grid;grid-template-columns:1fr 45px 45px 42px;gap:6px;align-items:center}.severity-head{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:0 0 9px;border-bottom:1px solid var(--line)}.severity-row{font-size:12px;padding:12px 0;border-bottom:1px solid #edf1ee}.severity-row:last-child{border-bottom:0}.severity-name{display:flex;align-items:center;gap:8px;text-transform:capitalize}.dot{width:8px;height:8px;border-radius:50%;background:#dda34d}.dot.critical{background:#bd3f32}.dot.high{background:#e5744f}.dot.medium{background:#daa43e}.severity-before,.severity-after,.severity-delta{text-align:right;font-variant-numeric:tabular-nums}.severity-after{font-weight:750}.finding-list{display:grid;gap:9px}.finding{display:flex;align-items:flex-start;gap:12px;padding:13px 0;border-bottom:1px solid #edf1ee}.finding:last-child{border-bottom:0}.finding-main{min-width:0;display:grid;gap:4px}.finding-main strong{font-size:13px}.finding-main>span{font-size:12px;color:#23584e}.finding-main small{font-size:10px;color:var(--muted);overflow-wrap:anywhere}.finding-main p{font-size:12px;color:#475551;line-height:1.5;margin:3px 0 0}.pill{flex:none;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;border-radius:99px;padding:5px 7px;background:#fff0e8;color:#ad482a}.pill.critical{background:#fde7e5;color:#9c3029}.pill.medium{background:#fff5df;color:#8b6518}.pill.high{background:#fff0e8;color:#ad482a}.empty,.empty-card{color:var(--muted);font-size:12px;padding:18px;text-align:center}.empty-card{background:#f6f8f6;border-radius:12px}.route-wrap{overflow:auto}.footnote{margin-top:16px;color:var(--muted);font-size:11px;line-height:1.55}.footnote strong{color:#43524e}.muted{color:var(--muted);font-size:10px}.wide{margin-top:14px}.footer{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--line);margin-top:21px;padding-top:15px;color:var(--muted);font-size:10px}.footer a{color:var(--teal);text-decoration:none}@media(max-width:800px){.metrics{grid-template-columns:repeat(2,1fr)}.section-grid{grid-template-columns:1fr}.hero{padding-top:24px}.shell{padding:18px 14px 40px}}@media(max-width:480px){.metrics{grid-template-columns:1fr 1fr;gap:8px}.metric{padding:13px;min-height:105px}.metric strong{font-size:28px}.panel{padding:15px}.bars{display:none}.rule-table th:last-child{display:none}.status-line{align-items:flex-start;flex-direction:column}.hero h1{margin-top:23px}}
+</style></head><body>
+<header class="hero"><div class="hero-top"><div class="brand"><span class="mark" aria-hidden="true">\u2197</span> Rushhour</div><span class="eyebrow">Performance &amp; scalability review</span></div><h1>Your app, at a glance.</h1><p>A visual readout of the current static scan and how it compares with the saved baseline. Findings are code signals to review; they are not runtime measurements.</p><div class="hero-meta"><span class="tag">${escapeHtml(current.stack.framework)}${current.stack.orm !== "none" ? ` \xB7 ${escapeHtml(current.stack.orm)}` : ""}</span><span class="tag">${current.routes.length} routes inventoried</span><span class="tag">${escapeHtml(scaleLabel)}</span></div></header>
+<main class="shell"><div class="status-line"><span class="status ${statusClass}">${escapeHtml(statusLabel)}</span><span class="baseline-note">${previous ? "Compared with the previous saved snapshot" : "First report \xB7 baseline starts with this snapshot"}</span></div>
+<section class="metrics" aria-label="Scan summary">${metricCard("Open findings", openFindings.length, deltaLabel, openFindings.length > previousOpen.length ? "warn" : "good")}${metricCard("Previous baseline", baselineValue, previous ? "open findings at last snapshot" : "not available yet")}${metricCard("Fixed since baseline", diff.fixed.length, "static findings no longer present", diff.fixed.length ? "good" : "neutral")}${metricCard("Regressions", diff.regressions.length, `${diff.stale.length} stale evidence \xB7 ${changedMetrics} route metrics changed`, diff.regressions.length ? "warn" : "neutral")}</section>
+<section class="section-grid"><article class="panel"><div class="panel-head"><div><h2>Findings by rule</h2><p class="panel-sub">Compare open finding counts for each implemented rule.</p></div><div class="legend"><span><i></i>Baseline</span><span><i class="current"></i>Current</span></div></div><div class="route-wrap"><table class="rule-table"><thead><tr><th>Rule</th><th class="number">Before</th><th class="number">Now</th><th>\u0394</th><th>Volume</th></tr></thead><tbody>${ruleRows}</tbody></table></div></article>
+<article class="panel"><div class="panel-head"><div><h2>Severity mix</h2><p class="panel-sub">Current risk distribution against baseline.</p></div></div><div class="severity-head"><span>Severity</span><span class="number">Before</span><span class="number">Now</span><span class="number">\u0394</span></div>${severityRows}<p class="footnote">Severity helps sort review work. Confirm each finding in context before changing code.</p></article></section>
+<section class="section-grid"><article class="panel"><div class="panel-head"><div><h2>Priority review</h2><p class="panel-sub">Highest-severity and highest-confidence open findings, with route importance considered.</p></div></div><div class="finding-list">${findingRows}</div>${openFindings.length > topFindings.length ? `<p class="footnote">Showing ${topFindings.length} of ${openFindings.length} open findings. See <code>.rushhour/report.md</code> for the full report.</p>` : ""}</article>
+<article class="panel"><div class="panel-head"><div><h2>Route metrics</h2><p class="panel-sub">Static route inventory counters that changed since baseline.</p></div></div>${routeRows ? `<div class="route-wrap"><table class="route-table"><thead><tr><th>Route</th><th>Metric</th><th class="number">Before</th><th class="number">Now</th><th>\u0394</th></tr></thead><tbody>${routeRows}</tbody></table></div>${changedMetrics > 12 ? `<p class="footnote">Showing 12 of ${changedMetrics} route metric changes.</p>` : ""}` : `<div class="empty-card">No route metric changes recorded.</div>`}</article></section>
+<div class="panel wide"><div class="panel-head"><div><h2>How to read this dashboard</h2><p class="panel-sub">Rushhour checks visible source and configuration patterns. It does not run your app or measure production latency.</p></div></div><p class="footnote"><strong>Baseline:</strong> the last saved Rushhour snapshot. <strong>Fixed:</strong> previous findings that no longer appear with unchanged evidence. <strong>Stale:</strong> findings whose source file changed and need human review. <strong>Regressions:</strong> newly detected finding locations. Waived findings are excluded from open counts while their waiver remains valid.</p></div>
+<footer class="footer"><span>${PRODUCT_NAME} \xB7 generated ${escapeHtml(today)} \xB7 ${escapeHtml(current.stack.supported ? "supported stack" : "unsupported stack; framework rules skipped")}</span><span>Static evidence only \xB7 no benchmark claims</span></footer></main></body></html>`;
+}
+
+// src/cli.ts
 function value(args, name2) {
   const index = args.indexOf(name2);
   return index < 0 ? void 0 : args[index + 1];
@@ -278123,6 +278186,14 @@ function snapshotSignature(snapshot) {
   const findings = [...snapshot.findings].sort((a, b) => a.route.localeCompare(b.route) || a.ruleId.localeCompare(b.ruleId) || a.evidence.file.localeCompare(b.evidence.file) || a.evidence.line - b.evidence.line);
   const fileHashes = Object.fromEntries(Object.entries(snapshot.fileHashes).sort(([a], [b]) => a.localeCompare(b)));
   return JSON.stringify([snapshot.stack, findings, snapshot.routes, fileHashes]);
+}
+function openDashboard(path) {
+  const target = process.platform === "win32" ? path : (0, import_node_url.pathToFileURL)(path).href;
+  const [command, args] = process.platform === "win32" ? ["explorer.exe", [target]] : process.platform === "darwin" ? ["open", [target]] : ["xdg-open", [target]];
+  const child = (0, import_node_child_process.spawn)(command, args, { detached: true, stdio: "ignore", windowsHide: true });
+  child.once("error", (error) => process.stderr.write(`Could not open the Rushhour dashboard automatically: ${error.message}
+`));
+  child.unref();
 }
 async function main() {
   const args = process.argv.slice(2);
@@ -278205,10 +278276,13 @@ Warnings: ${result.project.warnings.join(" ")}` : "") + "\n");
     await writeSnapshot(root, state);
     const report = renderReport(state, FAMILIES, CATALOG_ITEMS, diff, scaleState(config), waivers);
     await (0, import_promises2.writeFile)((0, import_node_path11.join)(root, `.${PRODUCT_NAME}`, "report.md"), report, "utf8");
-    process.stdout.write(JSON.stringify({ product: PRODUCT_NAME, report: `.${PRODUCT_NAME}/report.md`, findings: snapshot.findings.length, fixed: diff.fixed.length, regressions: diff.regressions.length, stale: diff.stale.length }) + "\n");
+    const dashboardPath = (0, import_node_path11.join)(root, `.${PRODUCT_NAME}`, "report.html");
+    await (0, import_promises2.writeFile)(dashboardPath, renderDashboard(state, previous, diff, config, waivers), "utf8");
+    if (args.includes("--open")) openDashboard(dashboardPath);
+    process.stdout.write(JSON.stringify({ product: PRODUCT_NAME, report: `.${PRODUCT_NAME}/report.md`, dashboard: `.${PRODUCT_NAME}/report.html`, opened: args.includes("--open"), findings: snapshot.findings.length, fixed: diff.fixed.length, regressions: diff.regressions.length, stale: diff.stale.length }) + "\n");
     return;
   }
-  process.stderr.write(`Usage: node scripts/dist/${PRODUCT_NAME}.js [scan|audit|fix|detect|report|recheck|coverage] [--root PATH] [--all] [--max-files N] [--include-tests] [--ci --fail-on critical,regression]
+  process.stderr.write(`Usage: node scripts/dist/${PRODUCT_NAME}.js [scan|audit|fix|detect|report|recheck|coverage] [--root PATH] [--all] [--max-files N] [--include-tests] [--open] [--ci --fail-on critical,regression]
 `);
   process.exitCode = 2;
 }

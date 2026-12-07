@@ -12,6 +12,9 @@ import { ruleSummary, selectDefaultFindings } from "./report/scan-output.js";
 import { diffSnapshots, renderReport, scaleState } from "./report/render.js";
 import { initializeState, readJson, readSnapshot, writeSnapshot, type Snapshot, type ToolConfig, type Waiver } from "./state/state.js";
 import { createHash } from "node:crypto";
+import { spawn } from "node:child_process";
+import { pathToFileURL } from "node:url";
+import { renderDashboard } from "./report/dashboard.js";
 
 function value(args: string[], name: string): string | undefined {
   const index = args.indexOf(name);
@@ -95,6 +98,15 @@ function snapshotSignature(snapshot: Snapshot): string {
   return JSON.stringify([snapshot.stack, findings, snapshot.routes, fileHashes]);
 }
 
+function openDashboard(path: string): void {
+  const target = process.platform === "win32" ? path : pathToFileURL(path).href;
+  const [command, args] = process.platform === "win32" ? ["explorer.exe", [target]]
+    : process.platform === "darwin" ? ["open", [target]] : ["xdg-open", [target]];
+  const child = spawn(command, args, { detached: true, stdio: "ignore", windowsHide: true });
+  child.once("error", (error) => process.stderr.write(`Could not open the Rushhour dashboard automatically: ${error.message}\n`));
+  child.unref();
+}
+
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const command = args[0] && !args[0].startsWith("-") ? args[0] : "scan";
@@ -171,10 +183,13 @@ async function main(): Promise<void> {
     await writeSnapshot(root, state);
     const report = renderReport(state, FAMILIES, CATALOG_ITEMS, diff, scaleState(config), waivers);
     await writeFile(join(root, `.${PRODUCT_NAME}`, "report.md"), report, "utf8");
-    process.stdout.write(JSON.stringify({ product: PRODUCT_NAME, report: `.${PRODUCT_NAME}/report.md`, findings: snapshot.findings.length, fixed: diff.fixed.length, regressions: diff.regressions.length, stale: diff.stale.length }) + "\n");
+    const dashboardPath = join(root, `.${PRODUCT_NAME}`, "report.html");
+    await writeFile(dashboardPath, renderDashboard(state, previous, diff, config, waivers), "utf8");
+    if (args.includes("--open")) openDashboard(dashboardPath);
+    process.stdout.write(JSON.stringify({ product: PRODUCT_NAME, report: `.${PRODUCT_NAME}/report.md`, dashboard: `.${PRODUCT_NAME}/report.html`, opened: args.includes("--open"), findings: snapshot.findings.length, fixed: diff.fixed.length, regressions: diff.regressions.length, stale: diff.stale.length }) + "\n");
     return;
   }
-  process.stderr.write(`Usage: node scripts/dist/${PRODUCT_NAME}.js [scan|audit|fix|detect|report|recheck|coverage] [--root PATH] [--all] [--max-files N] [--include-tests] [--ci --fail-on critical,regression]\n`);
+  process.stderr.write(`Usage: node scripts/dist/${PRODUCT_NAME}.js [scan|audit|fix|detect|report|recheck|coverage] [--root PATH] [--all] [--max-files N] [--include-tests] [--open] [--ci --fail-on critical,regression]\n`);
   process.exitCode = 2;
 }
 
