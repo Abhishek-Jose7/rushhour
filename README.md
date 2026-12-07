@@ -37,34 +37,39 @@ Agent skill · npx CLI · Static performance scanner · Reviewable fixes
 
 ## Install
 
-### Run from a terminal with npm
+### Recommended: use the agent skill
 
-After the first npm release, you can use Rushhour in any app without adding it to that app's dependencies:
+Use the skill when you want Rushhour to work with your coding agent inside the app project: it can review findings in context, make requested fixes, recheck them, and open the dashboard.
+
+```sh
+npx skills add Abhishek-Jose7/rushhour --skill rushhour
+```
+
+The [Skills CLI](https://github.com/vercel-labs/skills) lets you choose the agent and install scope. To install globally for all agents supported by the CLI:
+
+```sh
+npx skills add Abhishek-Jose7/rushhour --skill rushhour -g -a '*'
+```
+
+Pushing a change to this GitHub repository does **not** automatically change skill copies already installed on people's computers. There is no background update on each push; users run the [Skills CLI update command](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) when they want the latest copy:
+
+```sh
+npx skills update rushhour -p   # project install, run from that project
+npx skills update rushhour -g   # global install
+```
+
+The update command fetches the latest skill from its recorded GitHub source. Project and global installations update separately. The installer currently requires Node.js 22.20+. The bundled scanner runs on Node.js 20+.
+
+### Use the npm CLI for terminal and CI scans
+
+After the first npm release, run the standalone scanner without adding Rushhour to your app's dependencies:
 
 ```sh
 npx rushhour --help
 npx rushhour scan --root .
 ```
 
-No command is needed to start a basic scan: `npx rushhour` scans the current project. Add `--root <path>` when you are running it from somewhere else.
-
-### Install the agent skill
-
-From the app repository, install Rushhour with the [Skills CLI](https://github.com/vercel-labs/skills):
-
-```sh
-npx skills add Abhishek-Jose7/rushhour --skill rushhour
-```
-
-The CLI lets you choose the agent and install scope. To install globally for all agents supported by the CLI:
-
-```sh
-npx skills add Abhishek-Jose7/rushhour --skill rushhour -g -a '*'
-```
-
-The installer currently requires Node.js 22.20+. The bundled scanner runs on Node.js 20+.
-
-The npm CLI and the agent skill are two ways to use the same scanner. The npm CLI is for terminal and CI workflows; the skill adds the `/rushhour` workflow inside supported coding agents.
+`npx rushhour` scans the current project by default. Use the npm CLI for terminal scripts and CI. It reports findings; it does not make code fixes. The skill is the recommended choice for the full in-chat audit and fix workflow.
 
 ## Run an audit
 
