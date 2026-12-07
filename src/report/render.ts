@@ -3,35 +3,34 @@ import type { CatalogItem, Family } from "../catalog/types.js";
 import type { RouteBudgetStatus, Snapshot, SnapshotDiff, ToolConfig, Waiver } from "../state/state.js";
 import { PRODUCT_NAME } from "../product.js";
 import { implementedD1Families, plannedFamilies } from "../rules/registry.js";
+import { groupFindingsIntoIssues, issueGroupKey } from "./issues.js";
+import type { PlaceLabels } from "./plain-language.js";
 
 export type Diff = SnapshotDiff;
 
 export type ScaleState = "unknown" | "below" | "above";
 
-function groupKey(finding: Finding): string {
-  return `${finding.family}:${finding.evidence.file}`;
-}
-
-export function diffSnapshots(previous: Snapshot | null, current: Snapshot): Diff {
+export function diffSnapshots(previous: Snapshot | null, current: Snapshot, labels: PlaceLabels = {}): Diff {
   if (!previous) return { resolved: [], needsReview: [], new: [], routeDeltas: [] };
-  const oldGroups = new Map<string, Finding[]>();
-  const currentGroups = new Map<string, Finding[]>();
-  // Older snapshots stored the fixed-threshold budget detector as ordinary findings.
-  for (const finding of previous.findings.filter((item) => item.family !== "budgets-and-ci")) oldGroups.set(groupKey(finding), [...(oldGroups.get(groupKey(finding)) ?? []), finding]);
-  for (const finding of current.findings.filter((item) => item.family !== "budgets-and-ci")) currentGroups.set(groupKey(finding), [...(currentGroups.get(groupKey(finding)) ?? []), finding]);
+  const oldGroups = new Map(groupFindingsIntoIssues(previous.findings, labels).map((issue) => [issueGroupKey(issue.representative, labels), issue]));
+  const currentGroups = new Map(groupFindingsIntoIssues(current.findings, labels).map((issue) => [issueGroupKey(issue.representative, labels), issue]));
   const resolved: Finding[] = [];
   const needsReview: Finding[] = [];
   const newFindings: Finding[] = [];
   for (const group of new Set([...oldGroups.keys(), ...currentGroups.keys()])) {
-    const oldItems = (oldGroups.get(group) ?? []).sort((a, b) => a.evidence.line - b.evidence.line);
-    const currentItems = (currentGroups.get(group) ?? []).sort((a, b) => a.evidence.line - b.evidence.line);
-    const unmatchedOld = oldItems.slice(currentItems.length);
-    const unmatchedCurrent = currentItems.slice(oldItems.length);
-    for (const finding of unmatchedOld) {
-      if (current.fileHashes[finding.evidence.file] !== finding.evidence.hash) needsReview.push(finding);
-      else resolved.push(finding);
+    const oldIssue = oldGroups.get(group);
+    const currentIssue = currentGroups.get(group);
+    const sourceChanged = oldIssue && currentIssue
+      ? Boolean(previous.fileHashes[oldIssue.file] && current.fileHashes[currentIssue.file] && previous.fileHashes[oldIssue.file] !== current.fileHashes[currentIssue.file])
+      : Boolean(oldIssue && previous.fileHashes[oldIssue.file] && current.fileHashes[oldIssue.file] && previous.fileHashes[oldIssue.file] !== current.fileHashes[oldIssue.file]);
+    if (oldIssue && !currentIssue) {
+      if (sourceChanged) needsReview.push(oldIssue.representative);
+      else resolved.push(oldIssue.representative);
     }
-    newFindings.push(...unmatchedCurrent);
+    if (!oldIssue && currentIssue) newFindings.push(currentIssue.representative);
+    if (oldIssue && currentIssue && sourceChanged) {
+      needsReview.push(currentIssue.representative);
+    }
   }
   const metricKeys = ["dbCalls", "outboundFetches", "sequentialAwaits", "clientComponents", "heavyImports"] as const;
   const oldRoutes = new Map(previous.routes.map((route) => [route.route, route]));

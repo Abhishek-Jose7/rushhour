@@ -4,7 +4,7 @@ import type { Project, SourceFile } from "ts-morph";
 
 export type EvidenceLevel = "static" | "config";
 export type Confidence = "high" | "medium" | "low";
-export type Severity = "critical" | "high" | "medium";
+export type Severity = "critical" | "high" | "medium" | "info";
 
 export interface ScaleContext {
   expectedUsers: number | null;
@@ -17,6 +17,11 @@ export interface Evidence {
   hash: string;
 }
 
+export interface FindingIdentity {
+  enclosingFunction: string;
+  normalizedCodeHash: string;
+}
+
 export interface Finding {
   ruleId: string;
   family: string;
@@ -25,6 +30,7 @@ export interface Finding {
   confidence: Confidence;
   evidenceLevel: EvidenceLevel;
   evidence: Evidence;
+  identity?: FindingIdentity;
   route: string;
   message: string;
   whyItHurts: string;

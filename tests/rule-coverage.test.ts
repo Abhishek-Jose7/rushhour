@@ -81,4 +81,11 @@ describe("implemented rule fixture coverage", () => {
       expect(row.goodClean, `${row.rule} should stay clean in the Drizzle good fixture`).toBe(true);
     }
   });
+
+  it("keeps request cancellation, unbounded parallel work, and unbounded lists detectable", () => {
+    const findings = scan("fixtures/next-prisma-bad");
+    for (const family of ["request-no-abort", "unbounded-promise-all", "unbounded-query"]) {
+      expect(findings.some((finding) => finding.family === family), family + " should still trigger in the bad fixture").toBe(true);
+    }
+  });
 });

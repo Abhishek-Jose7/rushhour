@@ -2,7 +2,7 @@ import type { RouteInventory } from "../detect/types.js";
 import { getRule, implementedFamilies } from "../rules/registry.js";
 import type { Finding } from "../rules/types.js";
 
-function severityWeight(finding: Finding): number { return finding.severity === "critical" ? 3 : finding.severity === "high" ? 2 : 1; }
+function severityWeight(finding: Finding): number { return finding.severity === "critical" ? 4 : finding.severity === "high" ? 3 : finding.severity === "medium" ? 2 : 1; }
 function confidenceWeight(finding: Finding): number { return finding.confidence === "high" ? 3 : finding.confidence === "medium" ? 2 : 1; }
 
 function findingRouteImportance(finding: Finding, routes: RouteInventory[]): number {

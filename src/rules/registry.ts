@@ -47,9 +47,12 @@ export function runRules(families: Family[], ctx: RuleContext, scale: ScaleConte
     if (!rule || rule.planned || !rule.appliesWhen(ctx.stack, scale)) continue;
     findings.push(...rule.detect(ctx));
   }
-  const severityWeight = { critical: 3, high: 2, medium: 1 };
+  const severityWeight = { critical: 4, high: 3, medium: 2, info: 1 };
   const confidenceWeight = { high: 3, medium: 2, low: 1 };
-  for (const item of findings) item.severity = severityFor(item, routeImportance(ctx, item), scale);
+  for (const item of findings) {
+    item.severity = severityFor(item, routeImportance(ctx, item), scale);
+    if (item.family === "over-fetching" && /export|download/i.test(item.route)) item.severity = "info";
+  }
   const score = (item: Finding) => severityWeight[item.severity] * confidenceWeight[item.confidence] * routeImportance(ctx, item);
   return findings.sort((a, b) =>
     score(b) - score(a) ||

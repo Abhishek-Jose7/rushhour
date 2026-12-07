@@ -166,7 +166,9 @@ The scanner honors `.gitignore` and always skips dependency, build, coverage, ge
 └── report.html
 ```
 
-The HTML dashboard leads with a fix-now/review/resolved count, shows up to five prioritized fixes, and groups route findings into expandable lanes. Review items, route ratchets, and changes since the last run are collapsed. It supports light and dark mode, works offline, and contains no external assets. Use `recheck --open` or `report --open` to open it in your system browser. A normal `/rushhour` remediation run opens the dashboard after its final recheck; `/rushhour audit` remains read-only and does not create report files.
+The HTML dashboard starts with a plain-language verdict and a **Last check / Now** comparison. It counts grouped issues rather than repeated source locations, shows up to five things to fix first, and keeps code names and exact locations inside each collapsed **Technical details** section. Extra issues, saved limits, and changes stay folded until you need them. It supports light and dark mode, works offline, and contains no external assets. Use `recheck --open` or `report --open` to open it in your system browser. A normal `/rushhour` remediation run opens the dashboard after its final recheck; `/rushhour audit` remains read-only and does not create report files.
+
+Friendly place names are inferred from your app paths. Override any name by creating `.rushhour/labels.json` with a JSON object from route names to labels. For example, `/api/v1/export/account.json` can appear as “Account export.” Keep labels stable between runs so the comparison can match the same issue.
 
 Route budgets are learned from the first saved report. Each route starts with its observed counters; later runs flag increases and lower the ratchet when a counter improves. Budget changes are shown separately from code findings. Database call budgets count calls reachable through invoked route handlers; imported-file call counts are labeled separately as an upper bound, not executed work.
 

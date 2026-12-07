@@ -16,6 +16,8 @@ import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { renderDashboard } from "./report/dashboard.js";
+import { attachFindingIdentity } from "./report/finding-identity.js";
+import type { PlaceLabels } from "./report/plain-language.js";
 
 function value(args: string[], name: string): string | undefined {
   const index = args.indexOf(name);
@@ -38,12 +40,21 @@ function scanOptions(args: string[]) {
   return { maxFiles, includeTests: args.includes("--include-tests") };
 }
 
+async function readPlaceLabels(root: string): Promise<PlaceLabels> {
+  const raw = await readJson<unknown>(join(root, "." + PRODUCT_NAME, "labels.json"), {});
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  return Object.fromEntries(Object.entries(raw)
+    .filter((entry): entry is [string, string] => typeof entry[1] === "string")
+    .map(([route, label]) => [route, label.trim()])
+    .filter(([, label]) => Boolean(label)));
+}
+
 async function makeSnapshot(root: string, options = scanOptions([])): Promise<SnapshotWithWarnings> {
   const result = detect(root, options);
   try {
     const config = await readJson<ToolConfig | null>(join(root, `.${PRODUCT_NAME}`, "config.json"), null);
     const scale: ScaleContext = { expectedUsers: config?.expectedUsers ?? null, targetRps: config?.targetRps ?? null };
-    const findings = result.stack.supported ? runRules(FAMILIES, {
+    const rawFindings = result.stack.supported ? runRules(FAMILIES, {
       root: result.root,
       stack: result.stack,
       project: result.project.project,
@@ -52,6 +63,7 @@ async function makeSnapshot(root: string, options = scanOptions([])): Promise<Sn
       sourceRoutes: result.project.sourceRoutes,
       items: CATALOG_ITEMS,
     }, scale) : [];
+    const findings = attachFindingIdentity(rawFindings, result.project.sourceFiles, root);
     const fileHashes: Record<string, string> = {};
     for (const file of result.project.sourceFiles) {
       const rel = relative(root, file.getFilePath()).split(sep).join("/");
@@ -74,10 +86,10 @@ async function makeSnapshot(root: string, options = scanOptions([])): Promise<Sn
   }
 }
 
-function compactFindings(findings: Finding[], limit: number): Array<Record<string, unknown>> {
+function compactFindings(findings: Finding[], limit: number, labels: PlaceLabels = {}): Array<Record<string, unknown>> {
   return findings.slice(0, limit).map((finding) => ({
     rule: finding.ruleId,
-    id: findingId(finding),
+    id: findingId(finding, labels),
     route: redact(finding.route),
     file: redact(finding.evidence.file),
     line: finding.evidence.line,
@@ -162,6 +174,7 @@ async function main(): Promise<void> {
     return;
   }
   if (["scan", "audit", "fix"].includes(command)) {
+    const labels = await readPlaceLabels(root);
     const snapshot = await makeSnapshot(root, options);
     const ruleFilter = value(args, "--rule");
     const findings = ruleFilter ? snapshot.findings.filter((finding) => finding.family === ruleFilter) : snapshot.findings;
@@ -177,12 +190,12 @@ async function main(): Promise<void> {
       ...(snapshot.scanWarnings ? { warnings: snapshot.scanWarnings } : {}),
       ruleSummary: ruleSummary(findings, ruleFilter),
       byRoute: byRoute(selectedFindings),
-      findings: compactFindings(selectedFindings, limit),
+      findings: compactFindings(selectedFindings, limit, labels),
       truncated: findings.length > limit,
     };
     if (args.includes("--ci")) {
       const previous = await readSnapshot(root);
-      const diff = diffSnapshots(previous, snapshot);
+      const diff = diffSnapshots(previous, snapshot, labels);
       const failOn = (value(args, "--fail-on") ?? "critical").split(",").map((part) => part.trim());
       const critical = snapshot.findings.some((finding) => finding.severity === "critical");
       const failOnNew = failOn.includes("new") || failOn.includes("regression");
@@ -198,9 +211,10 @@ async function main(): Promise<void> {
   if (command === "report" || command === "recheck") {
     await initializeState(root);
     const previous = await readSnapshot(root);
-    const snapshot = await makeSnapshot(root);
+    const labels = await readPlaceLabels(root);
+    const snapshot = await makeSnapshot(root, scanOptions([]));
     const unchanged = previous && snapshotSignature(previous) === snapshotSignature(snapshot);
-    const diff = command === "report" && unchanged && isCurrentDiff(previous?.lastDiff) ? previous.lastDiff : diffSnapshots(previous, snapshot);
+    const diff = command === "report" && unchanged && isCurrentDiff(previous?.lastDiff) ? previous.lastDiff : diffSnapshots(previous, snapshot, labels);
     const config = await readJson<ToolConfig | null>(join(root, `.${PRODUCT_NAME}`, "config.json"), null);
     const waivers = await readJson<Waiver[]>(join(root, `.${PRODUCT_NAME}`, "waivers.json"), []);
     const budgetPath = join(root, `.${PRODUCT_NAME}`, "budgets.json");
@@ -212,7 +226,7 @@ async function main(): Promise<void> {
     const report = renderReport(state, FAMILIES, CATALOG_ITEMS, diff, scaleState(config), waivers, budgetStatuses);
     await writeFile(join(root, `.${PRODUCT_NAME}`, "report.md"), report, "utf8");
     const dashboardPath = join(root, `.${PRODUCT_NAME}`, "report.html");
-    await writeFile(dashboardPath, renderDashboard(state, previous, diff, config, waivers, budgetStatuses, resolve(process.argv[1] ?? "rushhour.js")), "utf8");
+    await writeFile(dashboardPath, renderDashboard(state, previous, diff, config, waivers, budgetStatuses, resolve(process.argv[1] ?? "rushhour.js"), labels), "utf8");
     if (args.includes("--open")) openDashboard(dashboardPath);
     process.stdout.write(JSON.stringify({ product: PRODUCT_NAME, report: `.${PRODUCT_NAME}/report.md`, dashboard: `.${PRODUCT_NAME}/report.html`, opened: args.includes("--open"), findings: snapshot.findings.length, resolved: diff.resolved.length, needsReview: diff.needsReview.length, new: diff.new.length }) + "\n");
     return;

@@ -25180,8 +25180,8 @@ ${lanes.join("\n")}
                     break loop;
                   }
                   if (meaning & 16) {
-                    const functionName = location.name;
-                    if (functionName && name2 === functionName.escapedText) {
+                    const functionName2 = location.name;
+                    if (functionName2 && name2 === functionName2.escapedText) {
                       result = location.symbol;
                       break loop;
                     }
@@ -107108,15 +107108,15 @@ ${lanes.join("\n")}
           if (!info.isValid) {
             return node;
           }
-          const functionName = getHoistedFunctionName(node);
-          if (functionName) {
+          const functionName2 = getHoistedFunctionName(node);
+          if (functionName2) {
             getPendingExpressions().push(
               factory2.createAssignment(
-                functionName,
+                functionName2,
                 factory2.createFunctionExpression(
                   filter(node.modifiers, (m) => isModifier(m) && !isStaticModifier(m) && !isAccessorModifier(m)),
                   node.asteriskToken,
-                  functionName,
+                  functionName2,
                   /*typeParameters*/
                   void 0,
                   visitParameterList(node.parameters, visitor, context),
@@ -111784,12 +111784,12 @@ ${lanes.join("\n")}
             /* NoComments */
           );
           const prefix = kind === "get" || kind === "set" ? kind : void 0;
-          const functionName = factory2.createStringLiteralFromNode(
+          const functionName2 = factory2.createStringLiteralFromNode(
             name2,
             /*isSingleQuote*/
             void 0
           );
-          const namedFunction = emitHelpers().createSetFunctionNameHelper(func, functionName, prefix);
+          const namedFunction = emitHelpers().createSetFunctionNameHelper(func, functionName2, prefix);
           const method = factory2.createPropertyAssignment(factory2.createIdentifier(kind), namedFunction);
           setOriginalNode(method, original);
           setSourceMapRange(method, moveRangePastDecorators(original));
@@ -119061,7 +119061,7 @@ ${lanes.join("\n")}
           );
         }
         function createFunctionForInitializerOfForStatement(node, currentState) {
-          const functionName = factory2.createUniqueName("_loop_init");
+          const functionName2 = factory2.createUniqueName("_loop_init");
           const containsYield = (node.initializer.transformFlags & 1048576) !== 0;
           let emitFlags = 0;
           if (currentState.containsLexicalThis) emitFlags |= 16;
@@ -119079,7 +119079,7 @@ ${lanes.join("\n")}
             setEmitFlags(
               factory2.createVariableDeclarationList([
                 factory2.createVariableDeclaration(
-                  functionName,
+                  functionName2,
                   /*exclamationToken*/
                   void 0,
                   /*type*/
@@ -119119,10 +119119,10 @@ ${lanes.join("\n")}
             )
           );
           const part = factory2.createVariableDeclarationList(map(currentState.loopOutParameters, createOutVariable));
-          return { functionName, containsYield, functionDeclaration, part };
+          return { functionName: functionName2, containsYield, functionDeclaration, part };
         }
         function createFunctionForBodyOfIterationStatement(node, currentState, outerState) {
-          const functionName = factory2.createUniqueName("_loop");
+          const functionName2 = factory2.createUniqueName("_loop");
           startLexicalEnvironment();
           const statement = visitNode(node.statement, visitor, isStatement, factory2.liftToBlock);
           const lexicalEnvironment = endLexicalEnvironment();
@@ -119173,7 +119173,7 @@ ${lanes.join("\n")}
               factory2.createVariableDeclarationList(
                 [
                   factory2.createVariableDeclaration(
-                    functionName,
+                    functionName2,
                     /*exclamationToken*/
                     void 0,
                     /*type*/
@@ -119204,8 +119204,8 @@ ${lanes.join("\n")}
               /* NoHoisting */
             )
           );
-          const part = generateCallToConvertedLoop(functionName, currentState, outerState, containsYield);
-          return { functionName, containsYield, functionDeclaration, part };
+          const part = generateCallToConvertedLoop(functionName2, currentState, outerState, containsYield);
+          return { functionName: functionName2, containsYield, functionDeclaration, part };
         }
         function copyOutParameter(outParam, copyDirection) {
           const source = copyDirection === 0 ? outParam.outParamName : outParam.originalName;
@@ -123104,7 +123104,7 @@ ${lanes.join("\n")}
           }
         }
         function createImportCallExpressionAMD(arg, containsLexicalThis) {
-          const resolve6 = factory2.createUniqueName("resolve");
+          const resolve7 = factory2.createUniqueName("resolve");
           const reject = factory2.createUniqueName("reject");
           const parameters = [
             factory2.createParameterDeclaration(
@@ -123113,7 +123113,7 @@ ${lanes.join("\n")}
               /*dotDotDotToken*/
               void 0,
               /*name*/
-              resolve6
+              resolve7
             ),
             factory2.createParameterDeclaration(
               /*modifiers*/
@@ -123130,7 +123130,7 @@ ${lanes.join("\n")}
                 factory2.createIdentifier("require"),
                 /*typeArguments*/
                 void 0,
-                [factory2.createArrayLiteralExpression([arg || factory2.createOmittedExpression()]), resolve6, reject]
+                [factory2.createArrayLiteralExpression([arg || factory2.createOmittedExpression()]), resolve7, reject]
               )
             )
           ]);
@@ -159795,7 +159795,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         const file = scope.getSourceFile();
         const functionNameText = getUniqueName(isClassLike(scope) ? "newMethod" : "newFunction", file);
         const isJS = isInJSFile(scope);
-        const functionName = factory.createIdentifier(functionNameText);
+        const functionName2 = factory.createIdentifier(functionNameText);
         let returnType;
         const parameters = [];
         const callArguments = [];
@@ -159878,7 +159878,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               42
               /* AsteriskToken */
             ) : void 0,
-            functionName,
+            functionName2,
             /*questionToken*/
             void 0,
             typeParameters,
@@ -159919,7 +159919,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               42
               /* AsteriskToken */
             ) : void 0,
-            functionName,
+            functionName2,
             typeParameters,
             parameters,
             returnType,
@@ -209712,8 +209712,8 @@ ${e.message}`;
         installPackage(options) {
           this.packageInstallId++;
           const request = { kind: "installPackage", ...options, id: this.packageInstallId };
-          const promise = new Promise((resolve6, reject) => {
-            (this.packageInstalledPromise ?? (this.packageInstalledPromise = /* @__PURE__ */ new Map())).set(this.packageInstallId, { resolve: resolve6, reject });
+          const promise = new Promise((resolve7, reject) => {
+            (this.packageInstalledPromise ?? (this.packageInstalledPromise = /* @__PURE__ */ new Map())).set(this.packageInstallId, { resolve: resolve7, reject });
           });
           this.installer.send(request);
           return promise;
@@ -216581,41 +216581,41 @@ var require_queue = __commonJS({
       queue.drained = drained;
       return queue;
       function push(value2) {
-        var p = new Promise(function(resolve6, reject) {
+        var p = new Promise(function(resolve7, reject) {
           pushCb(value2, function(err, result) {
             if (err) {
               reject(err);
               return;
             }
-            resolve6(result);
+            resolve7(result);
           });
         });
         p.catch(noop);
         return p;
       }
       function unshift(value2) {
-        var p = new Promise(function(resolve6, reject) {
+        var p = new Promise(function(resolve7, reject) {
           unshiftCb(value2, function(err, result) {
             if (err) {
               reject(err);
               return;
             }
-            resolve6(result);
+            resolve7(result);
           });
         });
         p.catch(noop);
         return p;
       }
       function drained() {
-        var p = new Promise(function(resolve6) {
+        var p = new Promise(function(resolve7) {
           process.nextTick(function() {
             if (queue.idle()) {
-              resolve6();
+              resolve7();
             } else {
               var previousDrain = queue.drain;
               queue.drain = function() {
                 if (typeof previousDrain === "function") previousDrain();
-                resolve6();
+                resolve7();
                 queue.drain = previousDrain;
               };
             }
@@ -217101,9 +217101,9 @@ var require_stream3 = __commonJS({
         });
       }
       _getStat(filepath) {
-        return new Promise((resolve6, reject) => {
+        return new Promise((resolve7, reject) => {
           this._stat(filepath, this._fsStatSettings, (error, stats) => {
-            return error === null ? resolve6(stats) : reject(error);
+            return error === null ? resolve7(stats) : reject(error);
           });
         });
       }
@@ -217127,10 +217127,10 @@ var require_async5 = __commonJS({
         this._readerStream = new stream_1.default(this._settings);
       }
       dynamic(root, options) {
-        return new Promise((resolve6, reject) => {
+        return new Promise((resolve7, reject) => {
           this._walkAsync(root, options, (error, entries) => {
             if (error === null) {
-              resolve6(entries);
+              resolve7(entries);
             } else {
               reject(error);
             }
@@ -217140,10 +217140,10 @@ var require_async5 = __commonJS({
       async static(patterns, options) {
         const entries = [];
         const stream = this._readerStream.static(patterns, options);
-        return new Promise((resolve6, reject) => {
+        return new Promise((resolve7, reject) => {
           stream.once("error", reject);
           stream.on("data", (entry) => entries.push(entry));
-          stream.once("end", () => resolve6(entries));
+          stream.once("end", () => resolve7(entries));
         });
       }
     };
@@ -217885,7 +217885,7 @@ var require_path_browserify = __commonJS({
     }
     var posix = {
       // path.resolve([from ...], to)
-      resolve: function resolve6() {
+      resolve: function resolve7() {
         var resolvedPath = "";
         var resolvedAbsolute = false;
         var cwd;
@@ -249739,12 +249739,12 @@ type XMLHttpRequestResponseType = "" | "arraybuffer" | "blob" | "document" | "js
     };
     var NodeRuntimeFileSystem = class {
       delete(path2) {
-        return new Promise((resolve6, reject) => {
+        return new Promise((resolve7, reject) => {
           fs__namespace.rm(path2, { recursive: true }, (err) => {
             if (err)
               reject(err);
             else
-              resolve6();
+              resolve7();
           });
         });
       }
@@ -249763,12 +249763,12 @@ type XMLHttpRequestResponseType = "" | "arraybuffer" | "blob" | "document" | "js
         }));
       }
       readFile(filePath, encoding = "utf-8") {
-        return new Promise((resolve6, reject) => {
+        return new Promise((resolve7, reject) => {
           fs__namespace.readFile(filePath, encoding, (err, data) => {
             if (err)
               reject(err);
             else
-              resolve6(data);
+              resolve7(data);
           });
         });
       }
@@ -249776,12 +249776,12 @@ type XMLHttpRequestResponseType = "" | "arraybuffer" | "blob" | "document" | "js
         return fs__namespace.readFileSync(filePath, encoding);
       }
       async writeFile(filePath, fileText) {
-        await new Promise((resolve6, reject) => {
+        await new Promise((resolve7, reject) => {
           fs__namespace.writeFile(filePath, fileText, (err) => {
             if (err)
               reject(err);
             else
-              resolve6();
+              resolve7();
           });
         });
       }
@@ -249795,12 +249795,12 @@ type XMLHttpRequestResponseType = "" | "arraybuffer" | "blob" | "document" | "js
         fs__namespace.mkdirSync(dirPath, { recursive: true });
       }
       move(srcPath, destPath) {
-        return new Promise((resolve6, reject) => {
+        return new Promise((resolve7, reject) => {
           fs__namespace.rename(srcPath, destPath, (err) => {
             if (err)
               reject(err);
             else
-              resolve6();
+              resolve7();
           });
         });
       }
@@ -249808,12 +249808,12 @@ type XMLHttpRequestResponseType = "" | "arraybuffer" | "blob" | "document" | "js
         fs__namespace.renameSync(srcPath, destPath);
       }
       copy(srcPath, destPath) {
-        return new Promise((resolve6, reject) => {
+        return new Promise((resolve7, reject) => {
           fs__namespace.copyFile(srcPath, destPath, (err) => {
             if (err)
               reject(err);
             else
-              resolve6();
+              resolve7();
           });
         });
       }
@@ -249821,15 +249821,15 @@ type XMLHttpRequestResponseType = "" | "arraybuffer" | "blob" | "document" | "js
         fs__namespace.copyFileSync(srcPath, destPath);
       }
       stat(path2) {
-        return new Promise((resolve6, reject) => {
+        return new Promise((resolve7, reject) => {
           fs__namespace.stat(path2, (err, stat) => {
             if (err) {
               if (err.code === "ENOENT" || err.code === "ENOTDIR")
-                resolve6(void 0);
+                resolve7(void 0);
               else
                 reject(err);
             } else {
-              resolve6(stat);
+              resolve7(stat);
             }
           });
         });
@@ -252636,7 +252636,7 @@ var require_ts_morph = __commonJS({
       const nameNode = node.getNameNode();
       if (nameNode == null)
         return false;
-      if (Node2.isArrayBindingPattern(nameNode) || Node2.isObjectBindingPattern(nameNode))
+      if (Node3.isArrayBindingPattern(nameNode) || Node3.isObjectBindingPattern(nameNode))
         return nameNode.getElements().some((element) => nodeHasName(element, name2));
       const nodeName = node.getName != null ? node.getName() : nameNode.getText();
       return nodeName === name2;
@@ -253066,7 +253066,7 @@ var require_ts_morph = __commonJS({
     }
     function checkNodeIsAmbient(node) {
       const isThisAmbient = (node.getCombinedModifierFlags() & common.ts.ModifierFlags.Ambient) === common.ts.ModifierFlags.Ambient;
-      return isThisAmbient || Node2.isInterfaceDeclaration(node) || Node2.isTypeAliasDeclaration(node);
+      return isThisAmbient || Node3.isInterfaceDeclaration(node) || Node3.isTypeAliasDeclaration(node);
     }
     function isStringKind(kind) {
       switch (kind) {
@@ -253467,15 +253467,15 @@ var require_ts_morph = __commonJS({
       #getSourceFileForLiteral(literal) {
         const parent = literal.getParentOrThrow();
         const grandParent = parent.getParent();
-        if (Node2.isImportDeclaration(parent) || Node2.isExportDeclaration(parent))
+        if (Node3.isImportDeclaration(parent) || Node3.isExportDeclaration(parent))
           return parent.getModuleSpecifierSourceFile();
-        else if (grandParent != null && Node2.isImportEqualsDeclaration(grandParent))
+        else if (grandParent != null && Node3.isImportEqualsDeclaration(grandParent))
           return grandParent.getExternalModuleReferenceSourceFile();
-        else if (grandParent != null && Node2.isImportTypeNode(grandParent)) {
+        else if (grandParent != null && Node3.isImportTypeNode(grandParent)) {
           const importTypeSymbol = grandParent.getSymbol();
           if (importTypeSymbol != null)
             return ModuleUtils.getReferencedSourceFileFromSymbol(importTypeSymbol);
-        } else if (Node2.isCallExpression(parent)) {
+        } else if (Node3.isCallExpression(parent)) {
           const literalSymbol = literal.getSymbol();
           if (literalSymbol != null)
             return ModuleUtils.getReferencedSourceFileFromSymbol(literalSymbol);
@@ -253567,16 +253567,16 @@ var require_ts_morph = __commonJS({
       FormattingKind2[FormattingKind2["None"] = 3] = "None";
     })(FormattingKind || (FormattingKind = {}));
     function getClassMemberFormatting(parent, member) {
-      if (Node2.isAmbientable(parent) && parent.isAmbient())
+      if (Node3.isAmbientable(parent) && parent.isAmbient())
         return FormattingKind.Newline;
       if (hasBody$1(member))
         return FormattingKind.Blankline;
       return FormattingKind.Newline;
     }
     function hasBody$1(node) {
-      if (Node2.isBodyable(node) && node.getBody() != null)
+      if (Node3.isBodyable(node) && node.getBody() != null)
         return true;
-      if (Node2.isBodied(node))
+      if (Node3.isBodied(node))
         return true;
       return false;
     }
@@ -253598,11 +253598,11 @@ var require_ts_morph = __commonJS({
       return FormattingKind.Newline;
     }
     function hasBody(node) {
-      if (Node2.isBodyable(node) && node.hasBody())
+      if (Node3.isBodyable(node) && node.hasBody())
         return true;
-      if (Node2.isBodied(node))
+      if (Node3.isBodied(node))
         return true;
-      return Node2.isInterfaceDeclaration(node) || Node2.isClassDeclaration(node) || Node2.isEnumDeclaration(node);
+      return Node3.isInterfaceDeclaration(node) || Node3.isClassDeclaration(node) || Node3.isEnumDeclaration(node);
     }
     function getStatementedNodeChildFormatting(parent, member) {
       if (hasBody(member))
@@ -253613,9 +253613,9 @@ var require_ts_morph = __commonJS({
       return FormattingKind.Newline;
     }
     function getGeneralFormatting(parent, child) {
-      if (Node2.isClassDeclaration(parent))
+      if (Node3.isClassDeclaration(parent))
         return getClassMemberFormatting(parent, child);
-      if (Node2.isInterfaceDeclaration(parent))
+      if (Node3.isInterfaceDeclaration(parent))
         return getInterfaceMemberFormatting();
       return getStatementedNodeChildFormatting(parent, child);
     }
@@ -253764,9 +253764,9 @@ var require_ts_morph = __commonJS({
     function getInsertPosFromIndex(index, syntaxList, children) {
       if (index === 0) {
         const parent = syntaxList.getParentOrThrow();
-        if (Node2.isSourceFile(parent))
+        if (Node3.isSourceFile(parent))
           return 0;
-        else if (Node2.isCaseClause(parent) || Node2.isDefaultClause(parent)) {
+        else if (Node3.isCaseClause(parent) || Node3.isDefaultClause(parent)) {
           const colonToken = parent.getFirstChildByKindOrThrow(common.SyntaxKind.ColonToken);
           return colonToken.getEnd();
         }
@@ -253783,9 +253783,9 @@ var require_ts_morph = __commonJS({
     function getEndPosFromIndex(index, parent, children, fullText) {
       let endPos;
       if (index === children.length) {
-        if (Node2.isSourceFile(parent))
+        if (Node3.isSourceFile(parent))
           endPos = parent.getEnd();
-        else if (Node2.isCaseClause(parent) || Node2.isDefaultClause(parent))
+        else if (Node3.isCaseClause(parent) || Node3.isDefaultClause(parent))
           endPos = parent.getEnd();
         else {
           const parentContainer = getParentContainerOrThrow(parent);
@@ -253801,14 +253801,14 @@ var require_ts_morph = __commonJS({
       return getPosAtStartOfLineOrNonWhitespace(fullText, endPos);
     }
     function getParentContainerOrThrow(parent) {
-      if (Node2.isModuleDeclaration(parent)) {
+      if (Node3.isModuleDeclaration(parent)) {
         const innerBody = parent._getInnerBody();
         if (innerBody == null)
           throw new common.errors.InvalidOperationError("This operation requires the module to have a body.");
         return innerBody;
-      } else if (Node2.isBodied(parent))
+      } else if (Node3.isBodied(parent))
         return parent.getBody();
-      else if (Node2.isBodyable(parent))
+      else if (Node3.isBodyable(parent))
         return parent.getBodyOrThrow();
       else
         return parent;
@@ -253855,7 +253855,7 @@ var require_ts_morph = __commonJS({
       const result = [];
       for (let i = 0; i < newLength; i++) {
         const currentChild = newChildren[index + i];
-        if (allowCommentNodes || !Node2.isCommentNode(currentChild))
+        if (allowCommentNodes || !Node3.isCommentNode(currentChild))
           result.push(currentChild);
       }
       return result;
@@ -254308,7 +254308,7 @@ var require_ts_morph = __commonJS({
         this.#handler = handler;
       }
       handleNode(currentNode, newNode, newSourceFile) {
-        if (!Node2.isSourceFile(currentNode))
+        if (!Node3.isSourceFile(currentNode))
           throw new common.errors.InvalidOperationError(`Can only use a TryOrForgetNodeHandler with a source file.`);
         try {
           this.#handler.handleNode(currentNode, newNode, newSourceFile);
@@ -254464,7 +254464,7 @@ var require_ts_morph = __commonJS({
         const lowerIndex = Math.min(newIndex, oldIndex);
         const upperIndex = Math.max(newIndex, oldIndex);
         const childrenInNewOrder = getChildrenInNewOrder();
-        const isParentSourceFile = Node2.isSourceFile(parent.getParentOrThrow());
+        const isParentSourceFile = Node3.isSourceFile(parent.getParentOrThrow());
         let finalText = "";
         fillPrefixText();
         fillTextForIndex(lowerIndex);
@@ -254791,14 +254791,14 @@ var require_ts_morph = __commonJS({
         const bodyNode = getBodyNodeOrThrow();
         return [bodyNode.getStart() + 1, bodyNode.getEnd() - 1];
         function getBodyNodeOrThrow() {
-          if (Node2.isModuleDeclaration(node)) {
+          if (Node3.isModuleDeclaration(node)) {
             const bodyNode2 = node._getInnerBody();
             if (bodyNode2 == null)
               throw new common.errors.InvalidOperationError("This operation requires the module to have a body.");
             return bodyNode2;
-          } else if (Node2.isBodied(node))
+          } else if (Node3.isBodied(node))
             return node.getBody();
-          else if (Node2.isBodyable(node))
+          else if (Node3.isBodyable(node))
             return node.getBodyOrThrow();
           else
             common.errors.throwNotImplementedForSyntaxKindError(node.getKind(), node);
@@ -254973,14 +254973,14 @@ Path: ` + sourceFile.getFilePath() + "\nText: " + JSON.stringify(textManipulator
       }
       function getPreviousNonCommentNode() {
         for (let i = insertIndex - 1; i >= 0; i--) {
-          if (!Node2.isCommentNode(currentNodes[i]))
+          if (!Node3.isCommentNode(currentNodes[i]))
             return currentNodes[i];
         }
         return void 0;
       }
       function getNextNonCommentNode() {
         for (let i = insertIndex; i < currentNodes.length; i++) {
-          if (!Node2.isCommentNode(currentNodes[i]))
+          if (!Node3.isCommentNode(currentNodes[i]))
             return currentNodes[i];
         }
         return void 0;
@@ -255032,7 +255032,7 @@ Path: ` + sourceFile.getFilePath() + "\nText: " + JSON.stringify(textManipulator
         function getChild(child) {
           if (child == null)
             return child;
-          else if (Node2.isOverloadable(child))
+          else if (Node3.isOverloadable(child))
             return child.getImplementation() || child;
           else
             return child;
@@ -255063,7 +255063,7 @@ Path: ` + sourceFile.getFilePath() + "\nText: " + JSON.stringify(textManipulator
         let count = 0;
         for (let i = index - 1; i >= 0; i--) {
           const node = startChildren[i];
-          if (Node2.isCommentNode(node)) {
+          if (Node3.isCommentNode(node)) {
             commentCount++;
             if (node.getText().startsWith("/**"))
               count = commentCount;
@@ -255133,12 +255133,12 @@ Path: ` + sourceFile.getFilePath() + "\nText: " + JSON.stringify(textManipulator
       }));
     }
     function removeClassMember(classMember) {
-      if (Node2.isOverloadable(classMember)) {
+      if (Node3.isOverloadable(classMember)) {
         if (classMember.isImplementation())
           removeClassMembers([...classMember.getOverloads(), classMember]);
         else {
           const parent = classMember.getParentOrThrow();
-          if (Node2.isAmbientable(parent) && parent.isAmbient())
+          if (Node3.isAmbientable(parent) && parent.isAmbient())
             removeClassMembers([classMember]);
           else
             removeChildren({ children: [classMember], removeFollowingSpaces: true, removeFollowingNewLines: true });
@@ -255459,7 +255459,7 @@ Path: ` + sourceFile.getFilePath() + "\nText: " + JSON.stringify(textManipulator
         return this.compilerObject.kind;
       }
     };
-    var Node2 = class _Node {
+    var Node3 = class _Node {
       #compilerNode;
       #forgottenText;
       #childStringRanges;
@@ -258150,7 +258150,7 @@ Node text: ${this.#forgottenText}`;
       return condition == null ? void 0 : (c) => condition(thisNode._getNodeFromCompilerNode(c));
     }
     function insertWhiteSpaceTextAtPos(node, insertPos, textOrWriterFunction, methodName) {
-      const parent = Node2.isSourceFile(node) ? node.getChildSyntaxListOrThrow() : node.getParentSyntaxList() || node.getParentOrThrow();
+      const parent = Node3.isSourceFile(node) ? node.getChildSyntaxListOrThrow() : node.getParentSyntaxList() || node.getParentOrThrow();
       const newText = getTextFromStringOrWriter(node._getWriterWithQueuedIndentation(), textOrWriterFunction);
       if (!/^[\s\r\n]*$/.test(newText))
         throw new common.errors.InvalidOperationError(`Cannot insert non-whitespace into ${methodName}.`);
@@ -258193,7 +258193,7 @@ Node text: ${this.#forgottenText}`;
       Scope["Protected"] = "protected";
       Scope["Private"] = "private";
     })(exports2.Scope || (exports2.Scope = {}));
-    var SyntaxList = class extends Node2 {
+    var SyntaxList = class extends Node3 {
       addChildText(textOrWriterFunction) {
         return this.insertChildText(this.getChildCount(), textOrWriterFunction);
       }
@@ -258212,12 +258212,12 @@ Node text: ${this.#forgottenText}`;
           else
             insertText = " " + insertText;
         } else {
-          if (index === 0 && Node2.isSourceFile(parent)) {
+          if (index === 0 && Node3.isSourceFile(parent)) {
             if (!insertText.endsWith("\n"))
               insertText += newLineKind;
           } else {
             insertText = newLineKind + insertText;
-            if (!Node2.isSourceFile(parent) && index === initialChildCount && insertText.endsWith("\n"))
+            if (!Node3.isSourceFile(parent) && index === initialChildCount && insertText.endsWith("\n"))
               insertText = insertText.replace(/\r?\n$/, "");
           }
         }
@@ -258466,7 +258466,7 @@ Node text: ${this.#forgottenText}`;
           if (value2 === hasExclamationToken)
             return this;
           if (value2) {
-            if (Node2.isQuestionTokenable(this))
+            if (Node3.isQuestionTokenable(this))
               this.setHasQuestionToken(false);
             const colonNode = this.getFirstChildByKind(common.SyntaxKind.ColonToken);
             if (colonNode == null)
@@ -258500,11 +258500,11 @@ Node text: ${this.#forgottenText}`;
           return this.getExportKeyword() != null;
         }
         getExportKeyword() {
-          if (Node2.isVariableDeclaration(this)) {
+          if (Node3.isVariableDeclaration(this)) {
             const variableStatement = this.getVariableStatement();
             return variableStatement?.getExportKeyword();
           }
-          if (!Node2.isModifierable(this))
+          if (!Node3.isModifierable(this))
             return throwForNotModifierableNode();
           return this.getFirstModifierByKind(common.SyntaxKind.ExportKeyword);
         }
@@ -258515,11 +258515,11 @@ Node text: ${this.#forgottenText}`;
           return this.getDefaultKeyword() != null;
         }
         getDefaultKeyword() {
-          if (Node2.isVariableDeclaration(this)) {
+          if (Node3.isVariableDeclaration(this)) {
             const variableStatement = this.getVariableStatement();
             return variableStatement?.getDefaultKeyword();
           }
-          if (!Node2.isModifierable(this))
+          if (!Node3.isModifierable(this))
             return throwForNotModifierableNode();
           return this.getFirstModifierByKind(common.SyntaxKind.DefaultKeyword);
         }
@@ -258575,7 +258575,7 @@ Node text: ${this.#forgottenText}`;
         setIsDefaultExport(value2) {
           if (value2 === this.isDefaultExport())
             return this;
-          if (value2 && !Node2.isSourceFile(this.getParentOrThrow()))
+          if (value2 && !Node3.isSourceFile(this.getParentOrThrow()))
             throw new common.errors.InvalidOperationError("The parent must be a source file in order to set this node as a default export.");
           const sourceFile = this.getSourceFile();
           const fileDefaultExportSymbol = sourceFile.getDefaultExportSymbol();
@@ -258583,7 +258583,7 @@ Node text: ${this.#forgottenText}`;
             sourceFile.removeDefaultExport(fileDefaultExportSymbol);
           if (!value2)
             return this;
-          if (Node2.hasName(this) && shouldWriteAsSeparateStatement.call(this)) {
+          if (Node3.hasName(this) && shouldWriteAsSeparateStatement.call(this)) {
             const parentSyntaxList = this.getFirstAncestorByKindOrThrow(common.SyntaxKind.SyntaxList);
             const name2 = this.getName();
             parentSyntaxList.insertChildText(this.getChildIndex() + 1, (writer) => {
@@ -258595,15 +258595,15 @@ Node text: ${this.#forgottenText}`;
           }
           return this;
           function shouldWriteAsSeparateStatement() {
-            if (Node2.isEnumDeclaration(this) || Node2.isModuleDeclaration(this) || Node2.isTypeAliasDeclaration(this))
+            if (Node3.isEnumDeclaration(this) || Node3.isModuleDeclaration(this) || Node3.isTypeAliasDeclaration(this))
               return true;
-            if (Node2.isAmbientable(this) && this.isAmbient())
+            if (Node3.isAmbientable(this) && this.isAmbient())
               return true;
             return false;
           }
         }
         setIsExported(value2) {
-          if (Node2.isSourceFile(this.getParentOrThrow()))
+          if (Node3.isSourceFile(this.getParentOrThrow()))
             this.toggleModifier("default", false);
           this.toggleModifier("export", value2);
           return this;
@@ -261551,8 +261551,8 @@ Node text: ${this.#forgottenText}`;
               this._standardWrite(writer, info, () => {
                 this._context.structurePrinterFactory.forImportDeclaration().printTexts(writer, structures);
               }, {
-                previousNewLine: (previousMember) => Node2.isImportDeclaration(previousMember) || isComment(previousMember.compilerNode),
-                nextNewLine: (nextMember) => Node2.isImportDeclaration(nextMember)
+                previousNewLine: (previousMember) => Node3.isImportDeclaration(previousMember) || isComment(previousMember.compilerNode),
+                nextNewLine: (nextMember) => Node3.isImportDeclaration(nextMember)
               });
             }
           });
@@ -261570,7 +261570,7 @@ Node text: ${this.#forgottenText}`;
           return common.errors.throwIfNullOrUndefined(this.getImportDeclaration(conditionOrModuleSpecifier), message ?? "Expected to find an import with the provided condition.", this);
         }
         getImportDeclarations() {
-          return this.getStatements().filter(Node2.isImportDeclaration);
+          return this.getStatements().filter(Node3.isImportDeclaration);
         }
         addExportDeclaration(structure) {
           return this.addExportDeclarations([structure])[0];
@@ -261590,8 +261590,8 @@ Node text: ${this.#forgottenText}`;
               this._standardWrite(writer, info, () => {
                 this._context.structurePrinterFactory.forExportDeclaration().printTexts(writer, structures);
               }, {
-                previousNewLine: (previousMember) => Node2.isExportDeclaration(previousMember) || isComment(previousMember.compilerNode),
-                nextNewLine: (nextMember) => Node2.isExportDeclaration(nextMember)
+                previousNewLine: (previousMember) => Node3.isExportDeclaration(previousMember) || isComment(previousMember.compilerNode),
+                nextNewLine: (nextMember) => Node3.isExportDeclaration(nextMember)
               });
             }
           });
@@ -261609,7 +261609,7 @@ Node text: ${this.#forgottenText}`;
           return common.errors.throwIfNullOrUndefined(this.getExportDeclaration(conditionOrModuleSpecifier), message ?? "Expected to find an export declaration with the provided condition.", this);
         }
         getExportDeclarations() {
-          return this.getStatements().filter(Node2.isExportDeclaration);
+          return this.getStatements().filter(Node3.isExportDeclaration);
         }
         addExportAssignment(structure) {
           return this.addExportAssignments([structure])[0];
@@ -261629,8 +261629,8 @@ Node text: ${this.#forgottenText}`;
               this._standardWrite(writer, info, () => {
                 this._context.structurePrinterFactory.forExportAssignment().printTexts(writer, structures);
               }, {
-                previousNewLine: (previousMember) => Node2.isExportAssignment(previousMember) || isComment(previousMember.compilerNode),
-                nextNewLine: (nextMember) => Node2.isExportAssignment(nextMember)
+                previousNewLine: (previousMember) => Node3.isExportAssignment(previousMember) || isComment(previousMember.compilerNode),
+                nextNewLine: (nextMember) => Node3.isExportAssignment(nextMember)
               });
             }
           });
@@ -261642,7 +261642,7 @@ Node text: ${this.#forgottenText}`;
           return common.errors.throwIfNullOrUndefined(this.getExportAssignment(condition), message ?? "Expected to find an export assignment with the provided condition.", this);
         }
         getExportAssignments() {
-          return this.getStatements().filter(Node2.isExportAssignment);
+          return this.getStatements().filter(Node3.isExportAssignment);
         }
         getDefaultExportSymbol() {
           const sourceFileSymbol = this.getSymbol();
@@ -261673,23 +261673,23 @@ Node text: ${this.#forgottenText}`;
           }
           return result;
           function* getDeclarationHandlingImportsAndExports(declaration) {
-            if (Node2.isExportSpecifier(declaration)) {
+            if (Node3.isExportSpecifier(declaration)) {
               for (const d of declaration.getLocalTargetDeclarations())
                 yield* getDeclarationHandlingImportsAndExports(d);
-            } else if (Node2.isExportAssignment(declaration)) {
+            } else if (Node3.isExportAssignment(declaration)) {
               const expression = declaration.getExpression();
               if (expression == null || expression.getKind() !== common.SyntaxKind.Identifier) {
                 yield expression;
                 return;
               }
               yield* getDeclarationsForSymbol(expression.getSymbol());
-            } else if (Node2.isImportSpecifier(declaration)) {
+            } else if (Node3.isImportSpecifier(declaration)) {
               const identifier = declaration.getNameNode();
               const symbol = identifier.getSymbol();
               if (symbol == null)
                 return;
               yield* getDeclarationsForSymbol(symbol.getAliasedSymbol() || symbol);
-            } else if (Node2.isImportClause(declaration)) {
+            } else if (Node3.isImportClause(declaration)) {
               const identifier = declaration.getDefaultImport();
               if (identifier == null)
                 return;
@@ -261697,7 +261697,7 @@ Node text: ${this.#forgottenText}`;
               if (symbol == null)
                 return;
               yield* getDeclarationsForSymbol(symbol.getAliasedSymbol() || symbol);
-            } else if (Node2.isNamespaceImport(declaration) || Node2.isNamespaceExport(declaration)) {
+            } else if (Node3.isNamespaceImport(declaration) || Node3.isNamespaceExport(declaration)) {
               const symbol = declaration.getNameNode().getSymbol();
               if (symbol == null)
                 return;
@@ -261720,7 +261720,7 @@ Node text: ${this.#forgottenText}`;
           const declaration = defaultExportSymbol.getDeclarations()[0];
           if (declaration.compilerNode.kind === common.SyntaxKind.ExportAssignment)
             removeChildrenWithFormatting({ children: [declaration], getSiblingFormatting: () => FormattingKind.Newline });
-          else if (Node2.isModifierable(declaration)) {
+          else if (Node3.isModifierable(declaration)) {
             declaration.toggleModifier("default", false);
             declaration.toggleModifier("export", false);
           }
@@ -261760,12 +261760,12 @@ Node text: ${this.#forgottenText}`;
       };
     }
     function getNodeForReferences(node) {
-      if (Node2.isIdentifier(node) || Node2.isStringLiteral(node))
+      if (Node3.isIdentifier(node) || Node3.isStringLiteral(node))
         return node;
       const nameNode = node.getNodeProperty("name");
       if (nameNode != null)
         return nameNode;
-      if (Node2.isExportable(node))
+      if (Node3.isExportable(node))
         return node.getDefaultKeyword() || node;
       return node;
     }
@@ -261775,12 +261775,12 @@ Node text: ${this.#forgottenText}`;
           renameNode(getNodeToRename(this), newName, options);
           return this;
           function getNodeToRename(thisNode) {
-            if (Node2.isIdentifier(thisNode) || Node2.isPrivateIdentifier(thisNode) || Node2.isStringLiteral(thisNode))
+            if (Node3.isIdentifier(thisNode) || Node3.isPrivateIdentifier(thisNode) || Node3.isStringLiteral(thisNode))
               return thisNode;
             else if (thisNode.getNameNode != null) {
               const node = thisNode.getNameNode();
               common.errors.throwIfNullOrUndefined(node, "Expected to find a name node when renaming.");
-              if (Node2.isArrayBindingPattern(node) || Node2.isObjectBindingPattern(node))
+              if (Node3.isArrayBindingPattern(node) || Node3.isObjectBindingPattern(node))
                 throw new common.errors.NotImplementedError(`Not implemented renameable scenario for ${node.getKindName()}.`);
               return node;
             } else {
@@ -261862,7 +261862,7 @@ Node text: ${this.#forgottenText}`;
       };
     }
     function addNameNode(node, newName) {
-      if (Node2.isClassDeclaration(node) || Node2.isClassExpression(node)) {
+      if (Node3.isClassDeclaration(node) || Node3.isClassExpression(node)) {
         const classKeyword = node.getFirstChildByKindOrThrow(common.SyntaxKind.ClassKeyword);
         insertIntoParentTextRange({
           insertPos: classKeyword.getEnd(),
@@ -261984,7 +261984,7 @@ Node text: ${this.#forgottenText}`;
           if (value2 === hasQuestionDotToken)
             return this;
           if (value2) {
-            if (Node2.isPropertyAccessExpression(this))
+            if (Node3.isPropertyAccessExpression(this))
               this.getFirstChildByKindOrThrow(common.SyntaxKind.DotToken).replaceWithText("?.");
             else {
               insertIntoParentTextRange({
@@ -261994,16 +261994,16 @@ Node text: ${this.#forgottenText}`;
               });
             }
           } else {
-            if (Node2.isPropertyAccessExpression(this))
+            if (Node3.isPropertyAccessExpression(this))
               questionDotTokenNode.replaceWithText(".");
             else
               removeChildren({ children: [questionDotTokenNode] });
           }
           return this;
           function getInsertPos2() {
-            if (Node2.isCallExpression(this))
+            if (Node3.isCallExpression(this))
               return this.getFirstChildByKindOrThrow(common.SyntaxKind.OpenParenToken).getStart();
-            if (Node2.isElementAccessExpression(this))
+            if (Node3.isElementAccessExpression(this))
               return this.getFirstChildByKindOrThrow(common.SyntaxKind.OpenBracketToken).getStart();
             common.errors.throwNotImplementedForSyntaxKindError(this.compilerNode.kind);
           }
@@ -262038,7 +262038,7 @@ Node text: ${this.#forgottenText}`;
           if (value2 === hasQuestionToken)
             return this;
           if (value2) {
-            if (Node2.isExclamationTokenable(this))
+            if (Node3.isExclamationTokenable(this))
               this.setHasExclamationToken(false);
             insertIntoParentTextRange({
               insertPos: getInsertPos2.call(this),
@@ -262050,7 +262050,7 @@ Node text: ${this.#forgottenText}`;
           }
           return this;
           function getInsertPos2() {
-            if (Node2.hasName(this))
+            if (Node3.hasName(this))
               return this.getNameNode().getEnd();
             const colonNode = this.getFirstChildByKind(common.SyntaxKind.ColonToken);
             if (colonNode != null)
@@ -262171,7 +262171,7 @@ Node text: ${this.#forgottenText}`;
           const scope = getScopeForNode(this);
           if (scope != null)
             return scope;
-          if (Node2.isParameterDeclaration(this) && this.isReadonly())
+          if (Node3.isParameterDeclaration(this) && this.isReadonly())
             return exports2.Scope.Public;
           return void 0;
         }
@@ -262318,14 +262318,14 @@ Node text: ${this.#forgottenText}`;
     }
     function getValidRange(thisNode) {
       const rangeNode = getRangeNode();
-      const openBrace = Node2.isSourceFile(rangeNode) ? void 0 : rangeNode.getPreviousSiblingIfKind(common.SyntaxKind.OpenBraceToken);
+      const openBrace = Node3.isSourceFile(rangeNode) ? void 0 : rangeNode.getPreviousSiblingIfKind(common.SyntaxKind.OpenBraceToken);
       const closeBrace = openBrace == null ? void 0 : rangeNode.getNextSiblingIfKind(common.SyntaxKind.CloseBraceToken);
       if (openBrace != null && closeBrace != null)
         return [openBrace.getEnd(), closeBrace.getStart()];
       else
         return [rangeNode.getPos(), rangeNode.getEnd()];
       function getRangeNode() {
-        if (Node2.isSourceFile(thisNode))
+        if (Node3.isSourceFile(thisNode))
           return thisNode;
         return thisNode.getChildSyntaxListOrThrow();
       }
@@ -262839,7 +262839,7 @@ Node text: ${this.#forgottenText}`;
       const namedNode = node;
       if (namedNode.getNameNode != null)
         return namedNode.getNameNode().getEnd();
-      else if (Node2.isCallSignatureDeclaration(node) || Node2.isFunctionTypeNode(node))
+      else if (Node3.isCallSignatureDeclaration(node) || Node3.isFunctionTypeNode(node))
         return node.getFirstChildByKindOrThrow(common.SyntaxKind.OpenParenToken).getStart();
       else
         throw new common.errors.NotImplementedError(`Not implemented scenario inserting type parameters for node with kind ${node.getKindName()}.`);
@@ -262851,13 +262851,13 @@ Node text: ${this.#forgottenText}`;
         }
       };
     }
-    var ArrayBindingPattern = class extends Node2 {
+    var ArrayBindingPattern = class extends Node3 {
       getElements() {
         return this.compilerNode.elements.map((e) => this._getNodeFromCompilerNode(e));
       }
     };
     var createBase$F = (ctor) => DotDotDotTokenableNode(InitializerExpressionableNode(BindingNamedNode(ctor)));
-    var BindingElementBase = createBase$F(Node2);
+    var BindingElementBase = createBase$F(Node3);
     var BindingElement = class extends BindingElementBase {
       getPropertyNameNodeOrThrow(message) {
         return common.errors.throwIfNullOrUndefined(this.getPropertyNameNode(), message ?? "Expected to find a property name node.", this);
@@ -262866,7 +262866,7 @@ Node text: ${this.#forgottenText}`;
         return this._getNodeFromCompilerNodeIfExists(this.compilerNode.propertyName);
       }
     };
-    var ObjectBindingPattern = class extends Node2 {
+    var ObjectBindingPattern = class extends Node3 {
       getElements() {
         return this.compilerNode.elements.map((e) => this._getNodeFromCompilerNode(e));
       }
@@ -262899,7 +262899,7 @@ Node text: ${this.#forgottenText}`;
         }
       };
     }
-    var Expression = class extends Node2 {
+    var Expression = class extends Node3 {
       getContextualType() {
         return this._context.typeChecker.getContextualType(this);
       }
@@ -263127,7 +263127,7 @@ Node text: ${this.#forgottenText}`;
     var NonNullExpressionBase = ExpressionedNode(LeftHandSideExpression);
     var NonNullExpression = class extends NonNullExpressionBase {
     };
-    var ObjectLiteralElement = class extends Node2 {
+    var ObjectLiteralElement = class extends Node3 {
       remove() {
         removeCommaSeparatedChild(this);
       }
@@ -263471,7 +263471,7 @@ Node text: ${this.#forgottenText}`;
     var YieldExpressionBase = ExpressionableNode(GeneratorableNode(Expression));
     var YieldExpression = class extends YieldExpressionBase {
     };
-    var StatementBase = ChildOrderableNode(Node2);
+    var StatementBase = ChildOrderableNode(Node3);
     var Statement = class extends StatementBase {
       remove() {
         removeStatementedNodeChild(this);
@@ -263512,7 +263512,7 @@ Node text: ${this.#forgottenText}`;
           return getChildSyntaxList.call(this).insertChildText(index, writerFunction);
           function getChildSyntaxList() {
             const childSyntaxList = this.getChildSyntaxListOrThrow();
-            if (Node2.isCaseClause(this) || Node2.isDefaultClause(this)) {
+            if (Node3.isCaseClause(this) || Node3.isDefaultClause(this)) {
               const block = childSyntaxList.getFirstChildIfKind(common.SyntaxKind.Block);
               if (block != null)
                 return block.getChildSyntaxListOrThrow();
@@ -263552,7 +263552,7 @@ Node text: ${this.#forgottenText}`;
           });
         }
         getClasses() {
-          return this.getStatements().filter(Node2.isClassDeclaration);
+          return this.getStatements().filter(Node3.isClassDeclaration);
         }
         getClass(nameOrFindFunction) {
           return getNodeByNameOrFindFunction(this.getClasses(), nameOrFindFunction);
@@ -263582,7 +263582,7 @@ Node text: ${this.#forgottenText}`;
           });
         }
         getEnums() {
-          return this.getStatements().filter(Node2.isEnumDeclaration);
+          return this.getStatements().filter(Node3.isEnumDeclaration);
         }
         getEnum(nameOrFindFunction) {
           return getNodeByNameOrFindFunction(this.getEnums(), nameOrFindFunction);
@@ -263610,14 +263610,14 @@ Node text: ${this.#forgottenText}`;
                   isAmbient: isNodeAmbientOrInAmbientContext(this)
                 }).printTexts(writer, structures);
               }, {
-                previousNewLine: (previousMember) => structures[0].hasDeclareKeyword === true && Node2.isFunctionDeclaration(previousMember) && previousMember.getBody() == null,
-                nextNewLine: (nextMember) => structures[structures.length - 1].hasDeclareKeyword === true && Node2.isFunctionDeclaration(nextMember) && nextMember.getBody() == null
+                previousNewLine: (previousMember) => structures[0].hasDeclareKeyword === true && Node3.isFunctionDeclaration(previousMember) && previousMember.getBody() == null,
+                nextNewLine: (nextMember) => structures[structures.length - 1].hasDeclareKeyword === true && Node3.isFunctionDeclaration(nextMember) && nextMember.getBody() == null
               });
             }
           });
         }
         getFunctions() {
-          return this.getStatements().filter(Node2.isFunctionDeclaration).filter((f) => f.isAmbient() || f.isImplementation());
+          return this.getStatements().filter(Node3.isFunctionDeclaration).filter((f) => f.isAmbient() || f.isImplementation());
         }
         getFunction(nameOrFindFunction) {
           return getNodeByNameOrFindFunction(this.getFunctions(), nameOrFindFunction);
@@ -263647,7 +263647,7 @@ Node text: ${this.#forgottenText}`;
           });
         }
         getInterfaces() {
-          return this.getStatements().filter(Node2.isInterfaceDeclaration);
+          return this.getStatements().filter(Node3.isInterfaceDeclaration);
         }
         getInterface(nameOrFindFunction) {
           return getNodeByNameOrFindFunction(this.getInterfaces(), nameOrFindFunction);
@@ -263677,7 +263677,7 @@ Node text: ${this.#forgottenText}`;
           });
         }
         getModules() {
-          return this.getStatements().filter(Node2.isModuleDeclaration);
+          return this.getStatements().filter(Node3.isModuleDeclaration);
         }
         getModule(nameOrFindFunction) {
           return getNodeByNameOrFindFunction(this.getModules(), nameOrFindFunction);
@@ -263703,14 +263703,14 @@ Node text: ${this.#forgottenText}`;
               this._standardWrite(writer, info, () => {
                 this._context.structurePrinterFactory.forTypeAliasDeclaration().printTexts(writer, structures);
               }, {
-                previousNewLine: (previousMember) => Node2.isTypeAliasDeclaration(previousMember),
-                nextNewLine: (nextMember) => Node2.isTypeAliasDeclaration(nextMember)
+                previousNewLine: (previousMember) => Node3.isTypeAliasDeclaration(previousMember),
+                nextNewLine: (nextMember) => Node3.isTypeAliasDeclaration(nextMember)
               });
             }
           });
         }
         getTypeAliases() {
-          return this.getStatements().filter(Node2.isTypeAliasDeclaration);
+          return this.getStatements().filter(Node3.isTypeAliasDeclaration);
         }
         getTypeAlias(nameOrFindFunction) {
           return getNodeByNameOrFindFunction(this.getTypeAliases(), nameOrFindFunction);
@@ -263719,7 +263719,7 @@ Node text: ${this.#forgottenText}`;
           return common.errors.throwIfNullOrUndefined(this.getTypeAlias(nameOrFindFunction), () => getNotFoundErrorMessageForNameOrFindFunction("type alias", nameOrFindFunction));
         }
         getVariableStatements() {
-          return this.getStatements().filter(Node2.isVariableStatement);
+          return this.getStatements().filter(Node3.isVariableStatement);
         }
         getVariableStatement(nameOrFindFunction) {
           return this.getVariableStatements().find(getFindFunction());
@@ -263750,8 +263750,8 @@ Node text: ${this.#forgottenText}`;
               this._standardWrite(writer, info, () => {
                 this._context.structurePrinterFactory.forVariableStatement().printTexts(writer, structures);
               }, {
-                previousNewLine: (previousMember) => Node2.isVariableStatement(previousMember),
-                nextNewLine: (nextMember) => Node2.isVariableStatement(nextMember)
+                previousNewLine: (previousMember) => Node3.isVariableStatement(previousMember),
+                nextNewLine: (nextMember) => Node3.isVariableStatement(nextMember)
               });
             }
           });
@@ -263770,11 +263770,11 @@ Node text: ${this.#forgottenText}`;
         }
         getStructure() {
           const structure = {};
-          if (Node2.isBodyable(this) && !this.hasBody())
+          if (Node3.isBodyable(this) && !this.hasBody())
             structure.statements = void 0;
           else {
             structure.statements = this.getStatements().map((s) => {
-              if (Node2._hasStructure(s))
+              if (Node3._hasStructure(s))
                 return s.getStructure();
               return s.getText({ trimLeadingIndentation: true });
             });
@@ -263782,7 +263782,7 @@ Node text: ${this.#forgottenText}`;
           return callBaseGetStructure(Base.prototype, this, structure);
         }
         set(structure) {
-          if (Node2.isBodyable(this) && structure.statements == null && structure.hasOwnProperty(common.nameof(structure, "statements")))
+          if (Node3.isBodyable(this) && structure.statements == null && structure.hasOwnProperty(common.nameof(structure, "statements")))
             this.removeBody();
           else if (structure.statements != null) {
             const statementCount = this._getCompilerStatementsWithComments().length;
@@ -263803,17 +263803,17 @@ Node text: ${this.#forgottenText}`;
           }
         }
         _getCompilerStatementsContainer() {
-          if (Node2.isSourceFile(this) || Node2.isCaseClause(this) || Node2.isDefaultClause(this))
+          if (Node3.isSourceFile(this) || Node3.isCaseClause(this) || Node3.isDefaultClause(this))
             return this.compilerNode;
-          else if (Node2.isModuleDeclaration(this)) {
+          else if (Node3.isModuleDeclaration(this)) {
             const body = this._getInnerBody();
             if (body == null)
               return void 0;
             else
               return body.compilerNode;
-          } else if (Node2.isBodyable(this) || Node2.isBodied(this))
+          } else if (Node3.isBodyable(this) || Node3.isBodied(this))
             return this.getBody()?.compilerNode;
-          else if (Node2.isBlock(this) || Node2.isModuleBlock(this))
+          else if (Node3.isBlock(this) || Node3.isModuleBlock(this))
             return this.compilerNode;
           else
             throw new common.errors.NotImplementedError(`Could not find the statements for node kind: ${this.getKindName()}, text: ${this.getText()}`);
@@ -263830,7 +263830,7 @@ Node text: ${this.#forgottenText}`;
           });
         }
         _standardWrite(writer, info, writeStructures, opts = {}) {
-          if (info.previousMember != null && (opts.previousNewLine == null || !opts.previousNewLine(info.previousMember)) && !Node2.isCommentNode(info.previousMember)) {
+          if (info.previousMember != null && (opts.previousNewLine == null || !opts.previousNewLine(info.previousMember)) && !Node3.isCommentNode(info.previousMember)) {
             writer.blankLine();
           } else if (!info.isStartOfFile) {
             writer.newLineIfLastNot();
@@ -263844,7 +263844,7 @@ Node text: ${this.#forgottenText}`;
       };
     }
     function addBodyIfNotExists(node) {
-      if (Node2.isBodyable(node) && !node.hasBody())
+      if (Node3.isBodyable(node) && !node.hasBody())
         node.addBody();
     }
     var createBase$v = (ctor) => TextInsertableNode(StatementedNode(ctor));
@@ -263859,7 +263859,7 @@ Node text: ${this.#forgottenText}`;
         return common.errors.throwIfNullOrUndefined(this.getLabel(), message ?? "Expected to find a label.", this);
       }
     };
-    var CaseBlockBase = TextInsertableNode(Node2);
+    var CaseBlockBase = TextInsertableNode(Node3);
     var CaseBlock = class extends CaseBlockBase {
       getClauses() {
         const clauses = this.compilerNode.clauses || [];
@@ -263877,13 +263877,13 @@ Node text: ${this.#forgottenText}`;
       }
     };
     var createBase$u = (ctor) => JSDocableNode(ExpressionedNode(TextInsertableNode(StatementedNode(ctor))));
-    var CaseClauseBase = createBase$u(Node2);
+    var CaseClauseBase = createBase$u(Node3);
     var CaseClause = class extends CaseClauseBase {
       remove() {
         removeClausedNodeChild(this);
       }
     };
-    var CatchClauseBase = Node2;
+    var CatchClauseBase = Node3;
     var CatchClause = class extends CatchClauseBase {
       getBlock() {
         return this._getNodeFromCompilerNode(this.compilerNode.block);
@@ -263909,7 +263909,7 @@ Node text: ${this.#forgottenText}`;
     var DebuggerStatement = class extends DebuggerStatementBase {
     };
     var createBase$t = (ctor) => TextInsertableNode(StatementedNode(ctor));
-    var DefaultClauseBase = createBase$t(Node2);
+    var DefaultClauseBase = createBase$t(Node3);
     var DefaultClause = class extends DefaultClauseBase {
       remove() {
         removeClausedNodeChild(this);
@@ -263972,7 +263972,7 @@ Node text: ${this.#forgottenText}`;
       }
       remove() {
         const nodes = [];
-        if (Node2.isIfStatement(this.getParentOrThrow()))
+        if (Node3.isIfStatement(this.getParentOrThrow()))
           nodes.push(this.getPreviousSiblingIfKindOrThrow(common.SyntaxKind.ElseKeyword));
         nodes.push(this);
         removeStatementedNodeChildren(nodes);
@@ -264086,7 +264086,7 @@ Node text: ${this.#forgottenText}`;
       }
       getNamespaceExport() {
         const exportClause = this.getNodeProperty("exportClause");
-        return exportClause != null && Node2.isNamespaceExport(exportClause) ? exportClause : void 0;
+        return exportClause != null && Node3.isNamespaceExport(exportClause) ? exportClause : void 0;
       }
       getNamespaceExportOrThrow(message) {
         return common.errors.throwIfNullOrUndefined(this.getNamespaceExport(), message ?? "Expected to find a namespace export.", this);
@@ -264104,7 +264104,7 @@ Node text: ${this.#forgottenText}`;
               textLength: 1
             }
           });
-        } else if (Node2.isNamespaceExport(exportClause))
+        } else if (Node3.isNamespaceExport(exportClause))
           exportClause.getNameNode().replaceWithText(name2);
         else {
           insertIntoParentTextRange({
@@ -264142,7 +264142,7 @@ Node text: ${this.#forgottenText}`;
         const moduleSpecifier = this._getNodeFromCompilerNodeIfExists(this.compilerNode.moduleSpecifier);
         if (moduleSpecifier == null)
           return void 0;
-        if (!Node2.isStringLiteral(moduleSpecifier))
+        if (!Node3.isStringLiteral(moduleSpecifier))
           throw new common.errors.InvalidOperationError("Expected the module specifier to be a string literal.");
         return moduleSpecifier;
       }
@@ -264161,7 +264161,7 @@ Node text: ${this.#forgottenText}`;
         if (symbol == null)
           return void 0;
         const declaration = symbol.getDeclarations()[0];
-        return declaration != null && Node2.isSourceFile(declaration) ? declaration : void 0;
+        return declaration != null && Node3.isSourceFile(declaration) ? declaration : void 0;
       }
       isModuleSpecifierRelative() {
         const moduleSpecifierValue = this.getModuleSpecifierValue();
@@ -264342,7 +264342,7 @@ Node text: ${this.#forgottenText}`;
         }
       });
     }
-    var ExportSpecifierBase = Node2;
+    var ExportSpecifierBase = Node3;
     var ExportSpecifier = class extends ExportSpecifierBase {
       setName(name2) {
         const nameNode = this.getNameNode();
@@ -264475,7 +264475,7 @@ Node text: ${this.#forgottenText}`;
       }
       getStructure() {
         const alias = this.getAliasNode();
-        return callBaseGetStructure(Node2.prototype, this, {
+        return callBaseGetStructure(Node3.prototype, this, {
           kind: exports2.StructureKind.ExportSpecifier,
           alias: alias ? alias.getText() : void 0,
           name: this.getNameNode().getText(),
@@ -264483,14 +264483,14 @@ Node text: ${this.#forgottenText}`;
         });
       }
     };
-    var ExternalModuleReferenceBase = ExpressionableNode(Node2);
+    var ExternalModuleReferenceBase = ExpressionableNode(Node3);
     var ExternalModuleReference = class extends ExternalModuleReferenceBase {
       getReferencedSourceFileOrThrow(message) {
         return common.errors.throwIfNullOrUndefined(this.getReferencedSourceFile(), message ?? "Expected to find the referenced source file.", this);
       }
       isRelative() {
         const expression = this.getExpression();
-        if (expression == null || !Node2.isStringLiteral(expression))
+        if (expression == null || !Node3.isStringLiteral(expression))
           return false;
         return ModuleUtils.isModuleSpecifierRelative(expression.getLiteralText());
       }
@@ -264504,7 +264504,7 @@ Node text: ${this.#forgottenText}`;
         return ModuleUtils.getReferencedSourceFileFromSymbol(symbol);
       }
     };
-    var ImportAttributeBase = ImportAttributeNamedNode(Node2);
+    var ImportAttributeBase = ImportAttributeNamedNode(Node3);
     var ImportAttribute = class extends ImportAttributeBase {
       getValue() {
         return this._getNodeFromCompilerNode(this.compilerNode.value);
@@ -264522,7 +264522,7 @@ Node text: ${this.#forgottenText}`;
         });
       }
     };
-    var ImportAttributesBase = Node2;
+    var ImportAttributesBase = Node3;
     var ImportAttributes = class extends ImportAttributesBase {
       setElements(elements) {
         this.replaceWithText((writer) => {
@@ -264542,7 +264542,7 @@ Node text: ${this.#forgottenText}`;
         });
       }
     };
-    var ImportClauseBase = Node2;
+    var ImportClauseBase = Node3;
     var ImportClause = class extends ImportClauseBase {
       isTypeOnly() {
         return this.compilerNode.isTypeOnly;
@@ -264582,13 +264582,13 @@ Node text: ${this.#forgottenText}`;
       }
       getNamespaceImport() {
         const namedBindings = this.getNamedBindings();
-        if (namedBindings == null || !Node2.isNamespaceImport(namedBindings))
+        if (namedBindings == null || !Node3.isNamespaceImport(namedBindings))
           return void 0;
         return namedBindings.getNameNode();
       }
       getNamedImports() {
         const namedBindings = this.getNamedBindings();
-        if (namedBindings == null || !Node2.isNamedImports(namedBindings))
+        if (namedBindings == null || !Node3.isNamedImports(namedBindings))
           return [];
         return namedBindings.getElements();
       }
@@ -264616,7 +264616,7 @@ Node text: ${this.#forgottenText}`;
       }
       getModuleSpecifier() {
         const moduleSpecifier = this._getNodeFromCompilerNode(this.compilerNode.moduleSpecifier);
-        if (!Node2.isStringLiteral(moduleSpecifier))
+        if (!Node3.isStringLiteral(moduleSpecifier))
           throw new common.errors.InvalidOperationError("Expected the module specifier to be a string literal.");
         return moduleSpecifier;
       }
@@ -264979,14 +264979,14 @@ Node text: ${this.#forgottenText}`;
       }
       isExternalModuleReferenceRelative() {
         const moduleReference = this.getModuleReference();
-        if (!Node2.isExternalModuleReference(moduleReference))
+        if (!Node3.isExternalModuleReference(moduleReference))
           return false;
         return moduleReference.isRelative();
       }
       setExternalModuleReference(textOrSourceFile) {
         const text = typeof textOrSourceFile === "string" ? textOrSourceFile : this._sourceFile.getRelativePathAsModuleSpecifierTo(textOrSourceFile);
         const moduleReference = this.getModuleReference();
-        if (Node2.isExternalModuleReference(moduleReference) && moduleReference.getExpression() != null)
+        if (Node3.isExternalModuleReference(moduleReference) && moduleReference.getExpression() != null)
           moduleReference.getExpressionOrThrow().replaceWithText((writer) => writer.quote(text));
         else
           moduleReference.replaceWithText((writer) => writer.write("require(").quote(text).write(")"));
@@ -264997,12 +264997,12 @@ Node text: ${this.#forgottenText}`;
       }
       getExternalModuleReferenceSourceFile() {
         const moduleReference = this.getModuleReference();
-        if (!Node2.isExternalModuleReference(moduleReference))
+        if (!Node3.isExternalModuleReference(moduleReference))
           return void 0;
         return moduleReference.getReferencedSourceFile();
       }
     };
-    var ImportSpecifierBase = Node2;
+    var ImportSpecifierBase = Node3;
     var ImportSpecifier = class extends ImportSpecifierBase {
       setName(name2) {
         const nameNode = this.getNameNode();
@@ -265141,7 +265141,7 @@ Node text: ${this.#forgottenText}`;
         }
         getParentModule() {
           let parent = this.getParentOrThrow();
-          if (!Node2.isModuleBlock(parent))
+          if (!Node3.isModuleBlock(parent))
             return void 0;
           while (parent.getParentOrThrow().getKind() === common.SyntaxKind.ModuleDeclaration)
             parent = parent.getParentOrThrow();
@@ -265200,7 +265200,7 @@ Node text: ${this.#forgottenText}`;
       }
       getNameNodes() {
         const name2 = this.getNameNode();
-        if (Node2.isStringLiteral(name2))
+        if (Node3.isStringLiteral(name2))
           return name2;
         else {
           const nodes = [];
@@ -265272,7 +265272,7 @@ Node text: ${this.#forgottenText}`;
       }
       _getInnerBody() {
         let node = this.getBody();
-        while (node != null && Node2.isBodyable(node) && node.compilerNode.statements == null)
+        while (node != null && Node3.isBodyable(node) && node.compilerNode.statements == null)
           node = node.getBody();
         return node;
       }
@@ -265287,19 +265287,19 @@ Node text: ${this.#forgottenText}`;
       if (!namespaceDec.hasDeclareKeyword())
         namespaceDec.setHasDeclareKeyword(true);
     }
-    var NamedExportsBase = Node2;
+    var NamedExportsBase = Node3;
     var NamedExports = class extends NamedExportsBase {
       getElements() {
         return this.compilerNode.elements.map((e) => this._getNodeFromCompilerNode(e));
       }
     };
-    var NamedImportsBase = Node2;
+    var NamedImportsBase = Node3;
     var NamedImports = class extends NamedImportsBase {
       getElements() {
         return this.compilerNode.elements.map((e) => this._getNodeFromCompilerNode(e));
       }
     };
-    var NamespaceExportBase = RenameableNode(Node2);
+    var NamespaceExportBase = RenameableNode(Node3);
     var NamespaceExport = class extends NamespaceExportBase {
       setName(name2) {
         const nameNode = this.getNameNode();
@@ -265322,7 +265322,7 @@ Node text: ${this.#forgottenText}`;
         return this._getNodeFromCompilerNode(this.compilerNode.name);
       }
     };
-    var NamespaceImportBase = RenameableNode(Node2);
+    var NamespaceImportBase = RenameableNode(Node3);
     var NamespaceImport = class extends NamespaceImportBase {
       setName(name2) {
         const nameNode = this.getNameNode();
@@ -265358,7 +265358,7 @@ Node text: ${this.#forgottenText}`;
       else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
       return c > 3 && r && Object.defineProperty(target, key, r), r;
     }
-    var SourceFileBase = ModuledNode(TextInsertableNode(StatementedNode(Node2)));
+    var SourceFileBase = ModuledNode(TextInsertableNode(StatementedNode(Node3)));
     var SourceFile = class extends SourceFileBase {
       #isSaved = false;
       #modifiedEventContainer = new common.EventContainer();
@@ -265855,7 +265855,7 @@ Node text: ${this.#forgottenText}`;
     function getReferencingNodeFromStringLiteral(literal) {
       const parent = literal.getParentOrThrow();
       const grandParent = parent.getParent();
-      if (grandParent != null && Node2.isImportEqualsDeclaration(grandParent))
+      if (grandParent != null && Node3.isImportEqualsDeclaration(grandParent))
         return grandParent;
       else
         return parent;
@@ -266068,7 +266068,7 @@ Node text: ${this.#forgottenText}`;
     var FunctionExpression = class extends FunctionExpressionBase {
     };
     var createBase$m = (ctor) => OverrideableNode(QuestionTokenableNode(DecoratableNode(ScopeableNode(ReadonlyableNode(ModifierableNode(DotDotDotTokenableNode(TypedNode(InitializerExpressionableNode(BindingNamedNode(ctor))))))))));
-    var ParameterDeclarationBase = createBase$m(Node2);
+    var ParameterDeclarationBase = createBase$m(Node3);
     var ParameterDeclaration = class extends ParameterDeclarationBase {
       isRestParameter() {
         return this.compilerNode.dotDotDotToken != null;
@@ -266131,7 +266131,7 @@ Node text: ${this.#forgottenText}`;
       if (isParameterWithoutParens())
         addParens();
       function isParameterWithoutParens() {
-        return Node2.isArrowFunction(parent) && parent.compilerNode.parameters.length === 1 && parameter.getParentSyntaxListOrThrow().getPreviousSiblingIfKind(common.SyntaxKind.OpenParenToken) == null;
+        return Node3.isArrowFunction(parent) && parent.compilerNode.parameters.length === 1 && parameter.getParentSyntaxListOrThrow().getPreviousSiblingIfKind(common.SyntaxKind.OpenParenToken) == null;
       }
       function addParens() {
         const paramText = parameter.getText();
@@ -266148,14 +266148,14 @@ Node text: ${this.#forgottenText}`;
         });
       }
     }
-    var ClassElement = class extends Node2 {
+    var ClassElement = class extends Node3 {
       remove() {
         const parent = this.getParentOrThrow();
-        if (Node2.isClassDeclaration(parent) || Node2.isClassExpression(parent))
+        if (Node3.isClassDeclaration(parent) || Node3.isClassExpression(parent))
           removeClassMember(this);
-        else if (Node2.isObjectLiteralExpression(parent))
+        else if (Node3.isObjectLiteralExpression(parent))
           removeCommaSeparatedChild(this);
-        else if (Node2.isInterfaceDeclaration(parent))
+        else if (Node3.isInterfaceDeclaration(parent))
           removeInterfaceMember(this);
         else
           common.errors.throwNotImplementedForSyntaxKindError(parent.getKind());
@@ -266297,7 +266297,7 @@ Node text: ${this.#forgottenText}`;
             index,
             parent: this,
             write: (writer, info) => {
-              const previousMemberHasBody = !isAmbient && info.previousMember != null && Node2.isBodyable(info.previousMember) && info.previousMember.hasBody();
+              const previousMemberHasBody = !isAmbient && info.previousMember != null && Node3.isBodyable(info.previousMember) && info.previousMember.hasBody();
               const firstStructureHasBody = !isAmbient && members instanceof Array && structureHasBody(members[0]);
               if (previousMemberHasBody || info.previousMember != null && firstStructureHasBody)
                 writer.blankLineIfLastNot();
@@ -266308,7 +266308,7 @@ Node text: ${this.#forgottenText}`;
               memberPrinter.printTexts(memberWriter, members);
               writer.write(memberWriter.toString());
               const lastStructureHasBody = !isAmbient && members instanceof Array && structureHasBody(members[members.length - 1]);
-              const nextMemberHasBody = !isAmbient && info.nextMember != null && Node2.isBodyable(info.nextMember) && info.nextMember.hasBody();
+              const nextMemberHasBody = !isAmbient && info.nextMember != null && Node3.isBodyable(info.nextMember) && info.nextMember.hasBody();
               if (info.nextMember != null && lastStructureHasBody || nextMemberHasBody)
                 writer.blankLineIfLastNot();
               else
@@ -266338,7 +266338,7 @@ Node text: ${this.#forgottenText}`;
             structures,
             expectedKind: common.SyntaxKind.Constructor,
             write: (writer, info) => {
-              if (!isAmbient && info.previousMember != null && !Node2.isCommentNode(info.previousMember))
+              if (!isAmbient && info.previousMember != null && !Node3.isCommentNode(info.previousMember))
                 writer.blankLineIfLastNot();
               else
                 writer.newLineIfLastNot();
@@ -266351,7 +266351,7 @@ Node text: ${this.#forgottenText}`;
           });
         }
         getConstructors() {
-          return this.getMembers().filter((m) => Node2.isConstructorDeclaration(m));
+          return this.getMembers().filter((m) => Node3.isConstructorDeclaration(m));
         }
         addStaticBlock(structure = {}) {
           return this.insertStaticBlock(getEndIndexFromArray(this.getMembersWithComments()), structure);
@@ -266369,7 +266369,7 @@ Node text: ${this.#forgottenText}`;
             structures,
             expectedKind: common.SyntaxKind.ClassStaticBlockDeclaration,
             write: (writer, info) => {
-              if (!isAmbient && info.previousMember != null && !Node2.isCommentNode(info.previousMember))
+              if (!isAmbient && info.previousMember != null && !Node3.isCommentNode(info.previousMember))
                 writer.blankLineIfLastNot();
               else
                 writer.newLineIfLastNot();
@@ -266382,7 +266382,7 @@ Node text: ${this.#forgottenText}`;
           });
         }
         getStaticBlocks() {
-          return this.getMembers().filter((m) => Node2.isClassStaticBlockDeclaration(m));
+          return this.getMembers().filter((m) => Node3.isClassStaticBlockDeclaration(m));
         }
         addGetAccessor(structure) {
           return this.addGetAccessors([structure])[0];
@@ -266399,7 +266399,7 @@ Node text: ${this.#forgottenText}`;
             structures,
             expectedKind: common.SyntaxKind.GetAccessor,
             write: (writer, info) => {
-              if (info.previousMember != null && !Node2.isCommentNode(info.previousMember))
+              if (info.previousMember != null && !Node3.isCommentNode(info.previousMember))
                 writer.blankLineIfLastNot();
               else
                 writer.newLineIfLastNot();
@@ -266428,7 +266428,7 @@ Node text: ${this.#forgottenText}`;
             structures,
             expectedKind: common.SyntaxKind.SetAccessor,
             write: (writer, info) => {
-              if (info.previousMember != null && !Node2.isCommentNode(info.previousMember))
+              if (info.previousMember != null && !Node3.isCommentNode(info.previousMember))
                 writer.blankLineIfLastNot();
               else
                 writer.newLineIfLastNot();
@@ -266457,12 +266457,12 @@ Node text: ${this.#forgottenText}`;
             structures,
             expectedKind: common.SyntaxKind.PropertyDeclaration,
             write: (writer, info) => {
-              if (info.previousMember != null && Node2.hasBody(info.previousMember))
+              if (info.previousMember != null && Node3.hasBody(info.previousMember))
                 writer.blankLineIfLastNot();
               else
                 writer.newLineIfLastNot();
               this._context.structurePrinterFactory.forPropertyDeclaration().printTexts(writer, structures);
-              if (info.nextMember != null && Node2.hasBody(info.nextMember))
+              if (info.nextMember != null && Node3.hasBody(info.nextMember))
                 writer.blankLineIfLastNot();
               else
                 writer.newLineIfLastNot();
@@ -266484,7 +266484,7 @@ Node text: ${this.#forgottenText}`;
           return insertChildren(this, {
             index,
             write: (writer, info) => {
-              if (!isAmbient && info.previousMember != null && !Node2.isCommentNode(info.previousMember))
+              if (!isAmbient && info.previousMember != null && !Node3.isCommentNode(info.previousMember))
                 writer.blankLineIfLastNot();
               else
                 writer.newLineIfLastNot();
@@ -266523,7 +266523,7 @@ Node text: ${this.#forgottenText}`;
           return common.errors.throwIfNullOrUndefined(this.getProperty(nameOrFindFunction), () => getNotFoundErrorMessageForNameOrFindFunction("class property declaration", nameOrFindFunction));
         }
         getProperties() {
-          return this.getMembers().filter((m) => Node2.isPropertyDeclaration(m));
+          return this.getMembers().filter((m) => Node3.isPropertyDeclaration(m));
         }
         getGetAccessor(nameOrFindFunction) {
           return getNodeByNameOrFindFunction(this.getGetAccessors(), nameOrFindFunction);
@@ -266532,7 +266532,7 @@ Node text: ${this.#forgottenText}`;
           return common.errors.throwIfNullOrUndefined(this.getGetAccessor(nameOrFindFunction), () => getNotFoundErrorMessageForNameOrFindFunction("class getAccessor declaration", nameOrFindFunction));
         }
         getGetAccessors() {
-          return this.getMembers().filter((m) => Node2.isGetAccessorDeclaration(m));
+          return this.getMembers().filter((m) => Node3.isGetAccessorDeclaration(m));
         }
         getSetAccessor(nameOrFindFunction) {
           return getNodeByNameOrFindFunction(this.getSetAccessors(), nameOrFindFunction);
@@ -266541,7 +266541,7 @@ Node text: ${this.#forgottenText}`;
           return common.errors.throwIfNullOrUndefined(this.getSetAccessor(nameOrFindFunction), () => getNotFoundErrorMessageForNameOrFindFunction("class setAccessor declaration", nameOrFindFunction));
         }
         getSetAccessors() {
-          return this.getMembers().filter((m) => Node2.isSetAccessorDeclaration(m));
+          return this.getMembers().filter((m) => Node3.isSetAccessorDeclaration(m));
         }
         getMethod(nameOrFindFunction) {
           return getNodeByNameOrFindFunction(this.getMethods(), nameOrFindFunction);
@@ -266550,7 +266550,7 @@ Node text: ${this.#forgottenText}`;
           return common.errors.throwIfNullOrUndefined(this.getMethod(nameOrFindFunction), () => getNotFoundErrorMessageForNameOrFindFunction("class method declaration", nameOrFindFunction));
         }
         getMethods() {
-          return this.getMembers().filter((m) => Node2.isMethodDeclaration(m));
+          return this.getMembers().filter((m) => Node3.isMethodDeclaration(m));
         }
         getInstanceMethod(nameOrFindFunction) {
           return getNodeByNameOrFindFunction(this.getInstanceMethods(), nameOrFindFunction);
@@ -266578,9 +266578,9 @@ Node text: ${this.#forgottenText}`;
         }
         getInstanceMembers() {
           return this.getMembersWithParameterProperties().filter((m) => {
-            if (Node2.isConstructorDeclaration(m))
+            if (Node3.isConstructorDeclaration(m))
               return false;
-            return Node2.isParameterDeclaration(m) || !m.isStatic();
+            return Node3.isParameterDeclaration(m) || !m.isStatic();
           });
         }
         getStaticMember(nameOrFindFunction) {
@@ -266591,14 +266591,14 @@ Node text: ${this.#forgottenText}`;
         }
         getStaticMembers() {
           return this.getMembers().filter((m) => {
-            if (Node2.isConstructorDeclaration(m))
+            if (Node3.isConstructorDeclaration(m))
               return false;
-            return !Node2.isParameterDeclaration(m) && m.isStatic();
+            return !Node3.isParameterDeclaration(m) && m.isStatic();
           });
         }
         getMembersWithParameterProperties() {
           const members = this.getMembers();
-          const implementationCtors = members.filter((c) => Node2.isConstructorDeclaration(c) && c.isImplementation());
+          const implementationCtors = members.filter((c) => Node3.isConstructorDeclaration(c) && c.isImplementation());
           for (const ctor of implementationCtors) {
             let insertIndex = members.indexOf(ctor) + 1;
             for (const param of ctor.getParameters()) {
@@ -266616,7 +266616,7 @@ Node text: ${this.#forgottenText}`;
         getMembersWithComments() {
           const compilerNode = this.compilerNode;
           const members = ExtendedParser.getContainerArray(compilerNode, this.getSourceFile().compilerNode);
-          return getAllMembers(this, members).filter((m) => isSupportedClassMember(m) || Node2.isCommentClassElement(m));
+          return getAllMembers(this, members).filter((m) => isSupportedClassMember(m) || Node3.isCommentClassElement(m));
         }
         getMember(nameOrFindFunction) {
           return getNodeByNameOrFindFunction(this.getMembers(), nameOrFindFunction);
@@ -266654,9 +266654,9 @@ Node text: ${this.#forgottenText}`;
       const isAmbient = isNodeAmbientOrInAmbientContext(classDec);
       const members = compilerMembers.map((m) => classDec._getNodeFromCompilerNode(m));
       return isAmbient ? members : members.filter((m) => {
-        if (!(Node2.isConstructorDeclaration(m) || Node2.isMethodDeclaration(m)))
+        if (!(Node3.isConstructorDeclaration(m) || Node3.isMethodDeclaration(m)))
           return true;
-        if (Node2.isMethodDeclaration(m) && m.isAbstract())
+        if (Node3.isMethodDeclaration(m) && m.isAbstract())
           return true;
         return m.isImplementation();
       });
@@ -266682,10 +266682,10 @@ Node text: ${this.#forgottenText}`;
       return classes;
     }
     function isClassPropertyType(m) {
-      return Node2.isPropertyDeclaration(m) || Node2.isSetAccessorDeclaration(m) || Node2.isGetAccessorDeclaration(m) || Node2.isParameterDeclaration(m);
+      return Node3.isPropertyDeclaration(m) || Node3.isSetAccessorDeclaration(m) || Node3.isGetAccessorDeclaration(m) || Node3.isParameterDeclaration(m);
     }
     function isSupportedClassMember(m) {
-      return Node2.isMethodDeclaration(m) || Node2.isPropertyDeclaration(m) || Node2.isGetAccessorDeclaration(m) || Node2.isSetAccessorDeclaration(m) || Node2.isConstructorDeclaration(m) || Node2.isClassStaticBlockDeclaration(m);
+      return Node3.isMethodDeclaration(m) || Node3.isPropertyDeclaration(m) || Node3.isGetAccessorDeclaration(m) || Node3.isSetAccessorDeclaration(m) || Node3.isConstructorDeclaration(m) || Node3.isClassStaticBlockDeclaration(m);
     }
     function insertChildren(classDeclaration, opts) {
       return insertIntoBracesOrSourceFileWithGetChildren({
@@ -266753,7 +266753,7 @@ Node text: ${this.#forgottenText}`;
           typeParameters: this.getTypeParameters().map((p) => p.getStructure()),
           properties: [
             ...parameterProperties.map((p) => {
-              const jsDocComment = p.getParentOrThrow().getJsDocs().map((j) => j.getTags()).flat().filter(Node2.isJSDocParameterTag).filter((t) => t.getTagName() === "param" && t.getName() === p.getName() && t.getComment() != null).map((t) => t.getCommentText().trim())[0];
+              const jsDocComment = p.getParentOrThrow().getJsDocs().map((j) => j.getTags()).flat().filter(Node3.isJSDocParameterTag).filter((t) => t.getTagName() === "param" && t.getName() === p.getName() && t.getComment() != null).map((t) => t.getCommentText().trim())[0];
               return {
                 kind: exports2.StructureKind.PropertySignature,
                 docs: jsDocComment == null ? [] : [{ kind: exports2.StructureKind.JSDoc, description: jsDocComment }],
@@ -266828,7 +266828,7 @@ Node text: ${this.#forgottenText}`;
         name: getAndSet[0].getName(),
         type: getAndSet[0].getType().getText(getAndSet[0]),
         hasQuestionToken: false,
-        isReadonly: getAndSet.every(Node2.isGetAccessorDeclaration)
+        isReadonly: getAndSet.every(Node3.isGetAccessorDeclaration)
       };
     }
     function getExtractedInterfaceMethodStructure(method) {
@@ -266945,7 +266945,7 @@ Node text: ${this.#forgottenText}`;
         const thisName = this.getName();
         const isStatic = this.isStatic();
         return this.getParentOrThrow().forEachChild((sibling) => {
-          if (Node2.isSetAccessorDeclaration(sibling) && sibling.getName() === thisName && sibling.isStatic() === isStatic)
+          if (Node3.isSetAccessorDeclaration(sibling) && sibling.getName() === thisName && sibling.isStatic() === isStatic)
             return sibling;
           return void 0;
         });
@@ -267002,7 +267002,7 @@ Node text: ${this.#forgottenText}`;
         const thisName = this.getName();
         const isStatic = this.isStatic();
         return this.getParentOrThrow().forEachChild((sibling) => {
-          if (Node2.isGetAccessorDeclaration(sibling) && sibling.getName() === thisName && sibling.isStatic() === isStatic)
+          if (Node3.isGetAccessorDeclaration(sibling) && sibling.getName() === thisName && sibling.isStatic() === isStatic)
             return sibling;
           return void 0;
         });
@@ -267016,7 +267016,7 @@ Node text: ${this.#forgottenText}`;
         });
       }
     };
-    var DecoratorBase = LeftHandSideExpressionedNode(Node2);
+    var DecoratorBase = LeftHandSideExpressionedNode(Node3);
     var Decorator = class extends DecoratorBase {
       getName() {
         return this.getNameNode().getText();
@@ -267029,13 +267029,13 @@ Node text: ${this.#forgottenText}`;
           return getIdentifierFromName(this._getInnerExpression());
         function getIdentifierFromName(expression) {
           const identifier = getNameFromExpression(expression);
-          if (!Node2.isIdentifier(identifier)) {
+          if (!Node3.isIdentifier(identifier)) {
             throw new common.errors.NotImplementedError(`Expected the decorator expression '${identifier.getText()}' to be an identifier. Please deal directly with 'getExpression()' on the decorator to handle more complex scenarios.`);
           }
           return identifier;
         }
         function getNameFromExpression(expression) {
-          if (Node2.isPropertyAccessExpression(expression))
+          if (Node3.isPropertyAccessExpression(expression))
             return expression.getNameNode();
           return expression;
         }
@@ -267047,7 +267047,7 @@ Node text: ${this.#forgottenText}`;
         return this.compilerNode.expression.getText(sourceFile.compilerNode);
       }
       isDecoratorFactory() {
-        return Node2.isCallExpression(this._getInnerExpression());
+        return Node3.isCallExpression(this._getInnerExpression());
       }
       setIsDecoratorFactory(isDecoratorFactory) {
         if (this.isDecoratorFactory() === isDecoratorFactory)
@@ -267089,7 +267089,7 @@ Node text: ${this.#forgottenText}`;
       }
       getCallExpression() {
         const expression = this._getInnerExpression();
-        return Node2.isCallExpression(expression) ? expression : void 0;
+        return Node3.isCallExpression(expression) ? expression : void 0;
       }
       getArguments() {
         return this.getCallExpression()?.getArguments() ?? [];
@@ -267153,7 +267153,7 @@ Node text: ${this.#forgottenText}`;
       }
       _getInnerExpression() {
         let expr = this.getExpression();
-        while (Node2.isParenthesizedExpression(expr))
+        while (Node3.isParenthesizedExpression(expr))
           expr = expr.getExpression();
         return expr;
       }
@@ -267242,7 +267242,7 @@ Node text: ${this.#forgottenText}`;
         return -1;
       }
     }
-    var JSDocBase = Node2;
+    var JSDocBase = Node3;
     var JSDoc = class extends JSDocBase {
       isMultiLine() {
         return this.getText().includes("\n");
@@ -267383,7 +267383,7 @@ Node text: ${this.#forgottenText}`;
         });
       }
     };
-    var TypeNode = class extends Node2 {
+    var TypeNode = class extends Node3 {
     };
     var NodeWithTypeArgumentsBase = TypeArgumentedNode(TypeNode);
     var NodeWithTypeArguments = class extends NodeWithTypeArgumentsBase {
@@ -267422,9 +267422,9 @@ Node text: ${this.#forgottenText}`;
     var ImportTypeNode = class extends NodeWithTypeArguments {
       setArgument(text) {
         const arg = this.getArgument();
-        if (Node2.isLiteralTypeNode(arg)) {
+        if (Node3.isLiteralTypeNode(arg)) {
           const literal = arg.getLiteral();
-          if (Node2.isStringLiteral(literal)) {
+          if (Node3.isStringLiteral(literal)) {
             literal.setLiteralValue(text);
             return this;
           }
@@ -267598,7 +267598,7 @@ Node text: ${this.#forgottenText}`;
       TypeParameterVariance[TypeParameterVariance["InOut"] = 3] = "InOut";
     })(exports2.TypeParameterVariance || (exports2.TypeParameterVariance = {}));
     var createBase$c = (ctor) => ModifierableNode(NamedNode(ctor));
-    var TypeParameterDeclarationBase = createBase$c(Node2);
+    var TypeParameterDeclarationBase = createBase$c(Node3);
     var TypeParameterDeclaration = class extends TypeParameterDeclarationBase {
       isConst() {
         return this.hasModifier(common.SyntaxKind.ConstKeyword);
@@ -267768,7 +267768,7 @@ Node text: ${this.#forgottenText}`;
     };
     var JSDocAllType = class extends JSDocType {
     };
-    var JSDocTagBase = Node2;
+    var JSDocTagBase = Node3;
     var JSDocTag = class extends JSDocTagBase {
       getTagName() {
         return this.getTagNameNode().getText();
@@ -267892,20 +267892,20 @@ Node text: ${this.#forgottenText}`;
     };
     var JSDocImplementsTag = class extends JSDocTag {
     };
-    var JSDocLink = class extends Node2 {
+    var JSDocLink = class extends Node3 {
     };
-    var JSDocLinkCode = class extends Node2 {
+    var JSDocLinkCode = class extends Node3 {
     };
-    var JSDocLinkPlain = class extends Node2 {
+    var JSDocLinkPlain = class extends Node3 {
     };
-    var JSDocMemberName = class extends Node2 {
+    var JSDocMemberName = class extends Node3 {
     };
     var JSDocNamepathType = class extends JSDocType {
       getTypeNode() {
         return this._getNodeFromCompilerNode(this.compilerNode.type);
       }
     };
-    var JSDocNameReference = class extends Node2 {
+    var JSDocNameReference = class extends Node3 {
       getName() {
         return this._getNodeFromCompilerNode(this.compilerNode.name);
       }
@@ -267988,7 +267988,7 @@ Node text: ${this.#forgottenText}`;
         return common.errors.throwIfNullOrUndefined(this.getConstraint(), message ?? "Expected to find the JS doc template tag's constraint.", this);
       }
     };
-    var JSDocText = class extends Node2 {
+    var JSDocText = class extends Node3 {
     };
     var JSDocThisTagBase = JSDocTypeExpressionableTag(JSDocTag);
     var JSDocThisTag = class extends JSDocThisTagBase {
@@ -268028,7 +268028,7 @@ Node text: ${this.#forgottenText}`;
         return this._getNodeFromCompilerNode(this.compilerNode.type);
       }
     };
-    var CommentEnumMember = class extends Node2 {
+    var CommentEnumMember = class extends Node3 {
       remove() {
         removeChildrenWithFormatting({
           children: [this],
@@ -268112,7 +268112,7 @@ Node text: ${this.#forgottenText}`;
       }
     };
     var createBase$a = (ctor) => JSDocableNode(InitializerExpressionableNode(PropertyNamedNode(ctor)));
-    var EnumMemberBase = createBase$a(Node2);
+    var EnumMemberBase = createBase$a(Node3);
     var EnumMember = class extends EnumMemberBase {
       getValue() {
         return this._context.typeChecker.getConstantValue(this);
@@ -268153,7 +268153,7 @@ Node text: ${this.#forgottenText}`;
         });
       }
     };
-    var HeritageClause = class extends Node2 {
+    var HeritageClause = class extends Node3 {
       getTypeNodes() {
         return this.compilerNode.types?.map((t) => this._getNodeFromCompilerNode(t)) ?? [];
       }
@@ -268178,7 +268178,7 @@ Node text: ${this.#forgottenText}`;
         }
       }
     };
-    var TypeElement = class extends Node2 {
+    var TypeElement = class extends Node3 {
       remove() {
         removeInterfaceMember(this);
       }
@@ -268391,7 +268391,7 @@ Node text: ${this.#forgottenText}`;
         }
       };
     }
-    var ComputedPropertyNameBase = ExpressionedNode(Node2);
+    var ComputedPropertyNameBase = ExpressionedNode(Node3);
     var ComputedPropertyName = class extends ComputedPropertyNameBase {
     };
     var IdentifierBase = CommonIdentifierBase(ReferenceFindableNode(RenameableNode(PrimaryExpression)));
@@ -268400,10 +268400,10 @@ Node text: ${this.#forgottenText}`;
         return this._context.languageService.getImplementations(this);
       }
     };
-    var PrivateIdentifierBase = CommonIdentifierBase(ReferenceFindableNode(RenameableNode(Node2)));
+    var PrivateIdentifierBase = CommonIdentifierBase(ReferenceFindableNode(RenameableNode(Node3)));
     var PrivateIdentifier = class extends PrivateIdentifierBase {
     };
-    var QualifiedName = class extends Node2 {
+    var QualifiedName = class extends Node3 {
       getLeft() {
         return this._getNodeFromCompilerNode(this.compilerNode.left);
       }
@@ -268411,7 +268411,7 @@ Node text: ${this.#forgottenText}`;
         return this._getNodeFromCompilerNode(this.compilerNode.right);
       }
     };
-    var JsxAttributeBase = Node2;
+    var JsxAttributeBase = Node3;
     var JsxAttribute = class extends JsxAttributeBase {
       getNameNode() {
         return this._getNodeFromCompilerNode(this.compilerNode.name);
@@ -268488,7 +268488,7 @@ Node text: ${this.#forgottenText}`;
       }
     };
     var createBase$3 = (ctor) => JsxTagNamedNode(ctor);
-    var JsxClosingElementBase = createBase$3(Node2);
+    var JsxClosingElementBase = createBase$3(Node3);
     var JsxClosingElement = class extends JsxClosingElementBase {
     };
     var JsxClosingFragment = class extends Expression {
@@ -268577,7 +268577,7 @@ Node text: ${this.#forgottenText}`;
         return this._getNodeFromCompilerNode(this.compilerNode.closingFragment);
       }
     };
-    var JsxNamespacedNameBase = Node2;
+    var JsxNamespacedNameBase = Node3;
     var JsxNamespacedName = class extends JsxNamespacedNameBase {
       getNamespaceNode() {
         return this._getNodeFromCompilerNode(this.compilerNode.namespace);
@@ -268616,7 +268616,7 @@ Node text: ${this.#forgottenText}`;
         });
       }
     };
-    var JsxSpreadAttributeBase = ExpressionedNode(Node2);
+    var JsxSpreadAttributeBase = ExpressionedNode(Node3);
     var JsxSpreadAttribute = class extends JsxSpreadAttributeBase {
       remove() {
         removeChildren({
@@ -268638,7 +268638,7 @@ Node text: ${this.#forgottenText}`;
         });
       }
     };
-    var JsxTextBase = LiteralLikeNode(Node2);
+    var JsxTextBase = LiteralLikeNode(Node3);
     var JsxText = class extends JsxTextBase {
       containsOnlyTriviaWhiteSpaces() {
         const oldCompilerNode = this.compilerNode;
@@ -268827,23 +268827,23 @@ Node text: ${this.#forgottenText}`;
         return parent.getChildAtIndex(childIndex);
       }
     };
-    var TemplateHeadBase = LiteralLikeNode(Node2);
+    var TemplateHeadBase = LiteralLikeNode(Node3);
     var TemplateHead = class extends TemplateHeadBase {
     };
-    var TemplateMiddleBase = LiteralLikeNode(Node2);
+    var TemplateMiddleBase = LiteralLikeNode(Node3);
     var TemplateMiddle = class extends TemplateMiddleBase {
     };
-    var TemplateSpanBase = ExpressionedNode(Node2);
+    var TemplateSpanBase = ExpressionedNode(Node3);
     var TemplateSpan = class extends TemplateSpanBase {
       getLiteral() {
         return this._getNodeFromCompilerNode(this.compilerNode.literal);
       }
     };
-    var TemplateTailBase = LiteralLikeNode(Node2);
+    var TemplateTailBase = LiteralLikeNode(Node3);
     var TemplateTail = class extends TemplateTailBase {
     };
     var createBase = (ctor) => ExportGetableNode(ExclamationTokenableNode(TypedNode(InitializerExpressionableNode(BindingNamedNode(ctor)))));
-    var VariableDeclarationBase = createBase(Node2);
+    var VariableDeclarationBase = createBase(Node3);
     var VariableDeclaration = class extends VariableDeclarationBase {
       remove() {
         const parent = this.getParentOrThrow();
@@ -268881,7 +268881,7 @@ Node text: ${this.#forgottenText}`;
       }
       getVariableStatement() {
         const grandParent = this.getParentOrThrow().getParentOrThrow();
-        return Node2.isVariableStatement(grandParent) ? grandParent : void 0;
+        return Node3.isVariableStatement(grandParent) ? grandParent : void 0;
       }
       set(structure) {
         callBaseSet(VariableDeclarationBase.prototype, this, structure);
@@ -268893,7 +268893,7 @@ Node text: ${this.#forgottenText}`;
         });
       }
     };
-    var VariableDeclarationListBase = ModifierableNode(Node2);
+    var VariableDeclarationListBase = ModifierableNode(Node3);
     var VariableDeclarationList = class extends VariableDeclarationListBase {
       getDeclarations() {
         return this.compilerNode.declarations.map((d) => this._getNodeFromCompilerNode(d));
@@ -270257,7 +270257,7 @@ Node text: ${this.#forgottenText}`;
         if (symbol == null)
           return false;
         const valueDeclaration = symbol.getValueDeclaration();
-        return valueDeclaration != null && Node2.isEnumDeclaration(valueDeclaration);
+        return valueDeclaration != null && Node3.isEnumDeclaration(valueDeclaration);
       }
       isInterface() {
         return this.#hasObjectFlag(common.ObjectFlags.Interface);
@@ -270342,7 +270342,7 @@ Node text: ${this.#forgottenText}`;
         const declaration = symbol.getDeclarations()[0];
         if (declaration == null)
           return void 0;
-        if (!Node2.isTypeParameterDeclaration(declaration))
+        if (!Node3.isTypeParameterDeclaration(declaration))
           return void 0;
         return declaration;
       }
@@ -271324,13 +271324,13 @@ Node text: ${this.#forgottenText}`;
       [common.SyntaxKind.WhileStatement]: WhileStatement,
       [common.SyntaxKind.WithStatement]: WithStatement,
       [common.SyntaxKind.YieldExpression]: YieldExpression,
-      [common.SyntaxKind.SemicolonToken]: Node2,
+      [common.SyntaxKind.SemicolonToken]: Node3,
       [common.SyntaxKind.AnyKeyword]: Expression,
       [common.SyntaxKind.BooleanKeyword]: Expression,
       [common.SyntaxKind.FalseKeyword]: FalseLiteral,
       [common.SyntaxKind.ImportKeyword]: ImportExpression,
-      [common.SyntaxKind.InferKeyword]: Node2,
-      [common.SyntaxKind.NeverKeyword]: Node2,
+      [common.SyntaxKind.InferKeyword]: Node3,
+      [common.SyntaxKind.NeverKeyword]: Node3,
       [common.SyntaxKind.NullKeyword]: NullLiteral,
       [common.SyntaxKind.NumberKeyword]: Expression,
       [common.SyntaxKind.ObjectKeyword]: Expression,
@@ -271494,7 +271494,7 @@ Node text: ${this.#forgottenText}`;
               return new CommentEnumMember(this.#context, compilerNode, sourceFile);
             return common.errors.throwNotImplementedForNeverValueError(compilerNode);
           }
-          const ctor = kindToWrapperMappings[compilerNode.kind] || Node2;
+          const ctor = kindToWrapperMappings[compilerNode.kind] || Node3;
           return new ctor(this.#context, compilerNode, sourceFile);
         }
         function isCommentNode(node) {
@@ -271625,8 +271625,8 @@ Node text: ${this.#forgottenText}`;
         return this.#jsDocTagInfoCache.getOrCreate(jsDocTagInfo, () => new JSDocTagInfo(jsDocTagInfo));
       }
       replaceCompilerNode(oldNode, newNode) {
-        const nodeToReplace = oldNode instanceof Node2 ? oldNode.compilerNode : oldNode;
-        const node = oldNode instanceof Node2 ? oldNode : this.#nodeCache.get(oldNode);
+        const nodeToReplace = oldNode instanceof Node3 ? oldNode.compilerNode : oldNode;
+        const node = oldNode instanceof Node3 ? oldNode : this.#nodeCache.get(oldNode);
         if (nodeToReplace.kind === common.SyntaxKind.SourceFile && nodeToReplace.fileName !== newNode.fileName) {
           const sourceFile = node;
           this.#removeCompilerNodeFromCache(nodeToReplace);
@@ -271671,12 +271671,12 @@ Node text: ${this.#forgottenText}`;
             for (const node of nodes)
               this.#nodeCache.rememberNode(node);
           });
-          if (Node2.isNode(result))
+          if (Node3.isNode(result))
             this.#nodeCache.rememberNode(result);
           if (isPromise(result)) {
             wasPromise = true;
             return result.then((value2) => {
-              if (Node2.isNode(value2))
+              if (Node3.isNode(value2))
                 this.#nodeCache.rememberNode(value2);
               this.#nodeCache.forgetLastPoint();
               return value2;
@@ -273111,7 +273111,7 @@ Node text: ${this.#forgottenText}`;
     exports2.NewExpressionBase = NewExpressionBase;
     exports2.NoSubstitutionTemplateLiteral = NoSubstitutionTemplateLiteral;
     exports2.NoSubstitutionTemplateLiteralBase = NoSubstitutionTemplateLiteralBase;
-    exports2.Node = Node2;
+    exports2.Node = Node3;
     exports2.NodeWithTypeArguments = NodeWithTypeArguments;
     exports2.NodeWithTypeArgumentsBase = NodeWithTypeArgumentsBase;
     exports2.NonNullExpression = NonNullExpression;
@@ -273296,7 +273296,7 @@ Node text: ${this.#forgottenText}`;
 
 // src/cli.ts
 var import_promises2 = require("node:fs/promises");
-var import_node_path10 = require("node:path");
+var import_node_path11 = require("node:path");
 
 // src/catalog/seed.generated.ts
 var FAMILIES = [
@@ -276762,18 +276762,91 @@ function detectStack(root) {
 var import_node_fs4 = require("node:fs");
 var import_node_path4 = require("node:path");
 var import_ignore = __toESM(require_ignore(), 1);
-var import_ts_morph3 = __toESM(require_ts_morph(), 1);
+var import_ts_morph4 = __toESM(require_ts_morph(), 1);
 
 // src/detect/routes.ts
 var import_node_path3 = require("node:path");
 var import_node_fs3 = require("node:fs");
-var import_ts_morph2 = __toESM(require_ts_morph(), 1);
+var import_ts_morph3 = __toESM(require_ts_morph(), 1);
+
+// src/detect/call-path.ts
+var import_ts_morph = __toESM(require_ts_morph(), 1);
+function functionBody(node) {
+  if (import_ts_morph.Node.isFunctionDeclaration(node) || import_ts_morph.Node.isMethodDeclaration(node) || import_ts_morph.Node.isArrowFunction(node) || import_ts_morph.Node.isFunctionExpression(node) || import_ts_morph.Node.isGetAccessorDeclaration(node) || import_ts_morph.Node.isSetAccessorDeclaration(node)) return node.getBody();
+  if (import_ts_morph.Node.isVariableDeclaration(node) || import_ts_morph.Node.isPropertyAssignment(node) || import_ts_morph.Node.isPropertyDeclaration(node)) {
+    const initializer = node.getInitializer();
+    if (import_ts_morph.Node.isArrowFunction(initializer) || import_ts_morph.Node.isFunctionExpression(initializer)) return initializer.getBody();
+  }
+  return void 0;
+}
+function exportedEntryBodies(file) {
+  return [...file.getExportedDeclarations().values()].flat().map(functionBody).filter((body) => Boolean(body));
+}
+function invokedCallback(node) {
+  const parent = node.getParent();
+  if (!import_ts_morph.Node.isCallExpression(parent)) return false;
+  const name2 = parent.getExpression().getText().split(".").pop() ?? "";
+  if (parent.getExpression() === node) return true;
+  return parent.getArguments().includes(node) && /^(map|flatMap|forEach|reduce|reduceRight|filter|some|every|then|catch|finally)$/.test(name2);
+}
+function callsOnExecutedPath(body) {
+  const calls2 = [];
+  const visit = (node, isRoot = false) => {
+    if (!isRoot && import_ts_morph.Node.isFunctionLikeDeclaration(node) && !invokedCallback(node)) return;
+    if (import_ts_morph.Node.isCallExpression(node)) calls2.push(node);
+    node.forEachChild((child) => visit(child));
+  };
+  visit(body, true);
+  return calls2;
+}
+function callTargetBodies(call) {
+  const expression = call.getExpression();
+  const declarations = [];
+  let symbol = expression.getSymbol();
+  if (symbol) {
+    symbol = symbol.getAliasedSymbol() ?? symbol;
+    declarations.push(...symbol.getDeclarations());
+  }
+  const bodies = declarations.map(functionBody).filter((body) => Boolean(body));
+  return [...new Map(bodies.map((body) => [`${body.getSourceFile().getFilePath()}:${body.getStart()}`, body])).values()];
+}
+function countCallsOnPath(entryBodies, isTarget) {
+  const queue = [...entryBodies];
+  const visitedBodies = /* @__PURE__ */ new Set();
+  let count = 0;
+  while (queue.length) {
+    const body = queue.shift();
+    const bodyKey = `${body.getSourceFile().getFilePath()}:${body.getStart()}`;
+    if (visitedBodies.has(bodyKey)) continue;
+    visitedBodies.add(bodyKey);
+    for (const call of callsOnExecutedPath(body)) {
+      if (isTarget(call)) count++;
+      else queue.push(...callTargetBodies(call));
+    }
+  }
+  return count;
+}
+function callTargetContains(call, isTarget) {
+  const queue = callTargetBodies(call);
+  const visitedBodies = /* @__PURE__ */ new Set();
+  while (queue.length) {
+    const body = queue.shift();
+    const bodyKey = `${body.getSourceFile().getFilePath()}:${body.getStart()}`;
+    if (visitedBodies.has(bodyKey)) continue;
+    visitedBodies.add(bodyKey);
+    for (const nestedCall of callsOnExecutedPath(body)) {
+      if (isTarget(nestedCall)) return true;
+      queue.push(...callTargetBodies(nestedCall));
+    }
+  }
+  return false;
+}
 
 // src/rules/helpers.ts
 var import_node_crypto = require("node:crypto");
 var import_node_fs2 = require("node:fs");
 var import_node_path2 = require("node:path");
-var import_ts_morph = __toESM(require_ts_morph(), 1);
+var import_ts_morph2 = __toESM(require_ts_morph(), 1);
 function fileHash(filePath) {
   return (0, import_node_crypto.createHash)("sha256").update((0, import_node_fs2.readFileSync)(filePath)).digest("hex");
 }
@@ -276818,10 +276891,10 @@ function findingAtFile(ctx, rule, filePath, line, message, evidenceLevel = "stat
 function isCallInsideLoop(node) {
   let parent = node.getParent();
   while (parent) {
-    if (parent.getKind() === import_ts_morph.SyntaxKind.ForStatement || parent.getKind() === import_ts_morph.SyntaxKind.ForOfStatement || parent.getKind() === import_ts_morph.SyntaxKind.ForInStatement || parent.getKind() === import_ts_morph.SyntaxKind.WhileStatement || parent.getKind() === import_ts_morph.SyntaxKind.DoStatement || parent.getKind() === import_ts_morph.SyntaxKind.CallExpression && /^(forEach|map|flatMap)$/.test(parent.getExpression().getText().split(".").pop() ?? "")) return true;
-    if (parent.getKind() === import_ts_morph.SyntaxKind.FunctionDeclaration || parent.getKind() === import_ts_morph.SyntaxKind.ArrowFunction || parent.getKind() === import_ts_morph.SyntaxKind.MethodDeclaration || parent.getKind() === import_ts_morph.SyntaxKind.FunctionExpression) {
+    if (parent.getKind() === import_ts_morph2.SyntaxKind.ForStatement || parent.getKind() === import_ts_morph2.SyntaxKind.ForOfStatement || parent.getKind() === import_ts_morph2.SyntaxKind.ForInStatement || parent.getKind() === import_ts_morph2.SyntaxKind.WhileStatement || parent.getKind() === import_ts_morph2.SyntaxKind.DoStatement || parent.getKind() === import_ts_morph2.SyntaxKind.CallExpression && /^(forEach|map|flatMap)$/.test(parent.getExpression().getText().split(".").pop() ?? "")) return true;
+    if (parent.getKind() === import_ts_morph2.SyntaxKind.FunctionDeclaration || parent.getKind() === import_ts_morph2.SyntaxKind.ArrowFunction || parent.getKind() === import_ts_morph2.SyntaxKind.MethodDeclaration || parent.getKind() === import_ts_morph2.SyntaxKind.FunctionExpression) {
       const callback = parent.getParent();
-      if (callback?.getKind() === import_ts_morph.SyntaxKind.CallExpression && /^(forEach|map|flatMap)$/.test(callback.getExpression().getText().split(".").pop() ?? "")) return true;
+      if (callback?.getKind() === import_ts_morph2.SyntaxKind.CallExpression && /^(forEach|map|flatMap)$/.test(callback.getExpression().getText().split(".").pop() ?? "")) return true;
       return false;
     }
     parent = parent.getParent();
@@ -276864,21 +276937,21 @@ function isClient(file) {
 }
 function sequentialAwaitCount(file) {
   let count = 0;
-  for (const block of file.getDescendantsOfKind(import_ts_morph2.SyntaxKind.Block)) {
+  for (const block of file.getDescendantsOfKind(import_ts_morph3.SyntaxKind.Block)) {
     const statements = block.getStatements();
     for (let index = 1; index < statements.length; index++) {
       const previous = statements[index - 1];
       const current = statements[index];
-      const previousAwaits = previous.getDescendantsOfKind(import_ts_morph2.SyntaxKind.AwaitExpression);
-      const currentAwaits = current.getDescendantsOfKind(import_ts_morph2.SyntaxKind.AwaitExpression);
+      const previousAwaits = previous.getDescendantsOfKind(import_ts_morph3.SyntaxKind.AwaitExpression);
+      const currentAwaits = current.getDescendantsOfKind(import_ts_morph3.SyntaxKind.AwaitExpression);
       if (previousAwaits.length !== 1 || currentAwaits.length !== 1) continue;
-      if (![import_ts_morph2.SyntaxKind.ExpressionStatement, import_ts_morph2.SyntaxKind.VariableStatement].includes(previous.getKind()) || ![import_ts_morph2.SyntaxKind.ExpressionStatement, import_ts_morph2.SyntaxKind.VariableStatement].includes(current.getKind())) continue;
+      if (![import_ts_morph3.SyntaxKind.ExpressionStatement, import_ts_morph3.SyntaxKind.VariableStatement].includes(previous.getKind()) || ![import_ts_morph3.SyntaxKind.ExpressionStatement, import_ts_morph3.SyntaxKind.VariableStatement].includes(current.getKind())) continue;
       if (hasOrderedWrite(previousAwaits[0].getExpression().getText() + " " + currentAwaits[0].getExpression().getText())) continue;
-      const priorNames = previous.getDescendantsOfKind(import_ts_morph2.SyntaxKind.VariableDeclaration).flatMap((declaration) => {
+      const priorNames = previous.getDescendantsOfKind(import_ts_morph3.SyntaxKind.VariableDeclaration).flatMap((declaration) => {
         const nameNode = declaration.getNameNode();
-        return nameNode.getKind() === import_ts_morph2.SyntaxKind.Identifier ? [nameNode.getText()] : nameNode.getDescendantsOfKind(import_ts_morph2.SyntaxKind.Identifier).map((identifier) => identifier.getText());
+        return nameNode.getKind() === import_ts_morph3.SyntaxKind.Identifier ? [nameNode.getText()] : nameNode.getDescendantsOfKind(import_ts_morph3.SyntaxKind.Identifier).map((identifier) => identifier.getText());
       }).filter((name2) => /^[\w$]+$/.test(name2));
-      const currentNames = new Set(current.getDescendantsOfKind(import_ts_morph2.SyntaxKind.Identifier).map((identifier) => identifier.getText()));
+      const currentNames = new Set(current.getDescendantsOfKind(import_ts_morph3.SyntaxKind.Identifier).map((identifier) => identifier.getText()));
       if (priorNames.some((name2) => currentNames.has(name2))) continue;
       count++;
     }
@@ -276980,60 +277053,8 @@ function importTree(project, entry, root, aliases) {
   }
   return [...visited.values()];
 }
-function functionBody(node) {
-  if (import_ts_morph2.Node.isFunctionDeclaration(node) || import_ts_morph2.Node.isMethodDeclaration(node) || import_ts_morph2.Node.isArrowFunction(node) || import_ts_morph2.Node.isFunctionExpression(node)) return node.getBody();
-  if (import_ts_morph2.Node.isVariableDeclaration(node)) {
-    const initializer = node.getInitializer();
-    if (import_ts_morph2.Node.isArrowFunction(initializer) || import_ts_morph2.Node.isFunctionExpression(initializer)) return initializer.getBody();
-  }
-  return void 0;
-}
-function exportedEntryBodies(file) {
-  const declarations = [...file.getExportedDeclarations().values()].flat();
-  return declarations.map(functionBody).filter((body) => Boolean(body));
-}
-function invokedCallback(node) {
-  const parent = node.getParent();
-  if (!import_ts_morph2.Node.isCallExpression(parent)) return false;
-  const name2 = parent.getExpression().getText().split(".").pop() ?? "";
-  if (parent.getExpression() === node) return true;
-  return parent.getArguments().includes(node) && /^(map|flatMap|forEach|reduce|reduceRight|filter|some|every|then|catch|finally)$/.test(name2);
-}
-function callsOnExecutedPath(body) {
-  const calls2 = [];
-  const visit = (node, isRoot = false) => {
-    if (!isRoot && import_ts_morph2.Node.isFunctionLikeDeclaration(node) && !invokedCallback(node)) return;
-    if (import_ts_morph2.Node.isCallExpression(node)) calls2.push(node);
-    node.forEachChild((child) => visit(child));
-  };
-  visit(body, true);
-  return calls2;
-}
-function callTargetBodies(call) {
-  let symbol = call.getExpression().getSymbol();
-  if (symbol) symbol = symbol.getAliasedSymbol() ?? symbol;
-  return (symbol?.getDeclarations() ?? []).map(functionBody).filter((body) => Boolean(body));
-}
 function routeHandlerDbCalls(file) {
-  const queue = exportedEntryBodies(file);
-  const visitedBodies = /* @__PURE__ */ new Set();
-  let count = 0;
-  while (queue.length) {
-    const body = queue.shift();
-    const source = body.getSourceFile();
-    const bodyKey = `${source.getFilePath()}:${body.getStart()}`;
-    if (visitedBodies.has(bodyKey)) continue;
-    visitedBodies.add(bodyKey);
-    for (const call of callsOnExecutedPath(body)) {
-      const method = call.getExpression().getText().split(".").pop() ?? "";
-      if (dbCall.test(method)) {
-        count++;
-        continue;
-      }
-      queue.push(...callTargetBodies(call));
-    }
-  }
-  return count;
+  return countCallsOnPath(exportedEntryBodies(file), (call) => dbCall.test(call.getExpression().getText().split(".").pop() ?? ""));
 }
 function implicitParents(project, sourceFile, detectedKind, root) {
   if (detectedKind !== "page") return [];
@@ -277086,12 +277107,12 @@ function inventoryRoutes(project, sourceFiles, root) {
       sourceRoutes.set(relativePath, reachable);
     }
     const dbCalls = routeHandlerDbCalls(sourceFile);
-    const reachableDbCalls = tree.reduce((total, file) => total + file.getDescendantsOfKind(import_ts_morph2.SyntaxKind.CallExpression).filter((node) => dbCall.test(node.getExpression().getText().split(".").pop() ?? "")).length, 0);
-    const outboundFetches = tree.reduce((total, file) => total + file.getDescendantsOfKind(import_ts_morph2.SyntaxKind.CallExpression).filter((node) => node.getExpression().getText() === "fetch").length, 0);
+    const reachableDbCalls = tree.reduce((total, file) => total + file.getDescendantsOfKind(import_ts_morph3.SyntaxKind.CallExpression).filter((node) => dbCall.test(node.getExpression().getText().split(".").pop() ?? "")).length, 0);
+    const outboundFetches = tree.reduce((total, file) => total + file.getDescendantsOfKind(import_ts_morph3.SyntaxKind.CallExpression).filter((node) => node.getExpression().getText() === "fetch").length, 0);
     const sequentialAwaits = tree.reduce((total, file) => total + sequentialAwaitCount(file), 0);
     const clientComponents = tree.filter(isClient).length;
     const heavyImports = tree.reduce((total, file) => total + file.getImportDeclarations().filter((item) => heavyPackage.test(item.getModuleSpecifierValue())).length, 0);
-    const importance = detected.route === "/" ? 4 : /(?:^|\/)(?:auth|sign-in|sign-up|dashboard|jobs|resumes|applications|profile|bank|settings|cover-letters|chat)(?:\/|$)/i.test(detected.route) ? 3 : /users|posts|search|\/api\//i.test(detected.route) ? 2 : 1;
+    const importance3 = detected.route === "/" ? 4 : /(?:^|\/)(?:auth|sign-in|sign-up|dashboard|jobs|resumes|applications|profile|bank|settings|cover-letters|chat)(?:\/|$)/i.test(detected.route) ? 3 : /users|posts|search|\/api\//i.test(detected.route) ? 2 : 1;
     routes.push({
       ...detected,
       file: (0, import_node_path3.relative)(root, sourceFile.getFilePath()).split(import_node_path3.sep).join("/"),
@@ -277101,7 +277122,7 @@ function inventoryRoutes(project, sourceFiles, root) {
       sequentialAwaits,
       clientComponents,
       heavyImports,
-      priority: importance
+      priority: importance3
     });
   }
   return {
@@ -277182,7 +277203,7 @@ function discoverSourceFiles(root, options) {
 function loadProject(rootPath, options = {}) {
   const root = (0, import_node_path4.resolve)(rootPath);
   const { paths, truncated } = discoverSourceFiles(root, options);
-  const project = new import_ts_morph3.Project({ skipAddingFilesFromTsConfig: true, useInMemoryFileSystem: false });
+  const project = new import_ts_morph4.Project({ skipAddingFilesFromTsConfig: true, useInMemoryFileSystem: false });
   for (let index = 0; index < paths.length; index += BATCH_SIZE) {
     for (const path of paths.slice(index, index + BATCH_SIZE)) project.addSourceFileAtPath(path);
   }
@@ -277203,7 +277224,11 @@ function detect(rootPath, options = {}) {
 }
 
 // src/rules/d1/m1.ts
-var import_ts_morph4 = __toESM(require_ts_morph(), 1);
+var import_ts_morph5 = __toESM(require_ts_morph(), 1);
+function isDatabaseCall(call, orm) {
+  const name2 = call.getExpression().getText().split(".").pop() ?? "";
+  return /^(findMany|findFirst|findUnique|findOne|query|execute|select|\$queryRaw|\$executeRaw)$/i.test(name2) && (name2.toLowerCase() !== "select" || orm === "drizzle");
+}
 var nPlusOneRule = {
   family: "n-plus-one",
   tier: 1,
@@ -277215,10 +277240,11 @@ var nPlusOneRule = {
   detect(ctx) {
     const findings = [];
     for (const sourceFile of ctx.sourceFiles) {
-      for (const call of sourceFile.getDescendantsOfKind(import_ts_morph4.SyntaxKind.CallExpression)) {
-        const name2 = call.getExpression().getText().split(".").pop() ?? "";
-        if (!/^(findMany|findFirst|findUnique|findOne|query|execute|select|\$queryRaw|\$executeRaw)$/i.test(name2) || !isCallInsideLoop(call)) continue;
-        findings.push(finding(ctx, this, call, "Database query runs inside an iteration."));
+      for (const call of sourceFile.getDescendantsOfKind(import_ts_morph5.SyntaxKind.CallExpression)) {
+        if (!isCallInsideLoop(call)) continue;
+        const directDatabaseWork = isDatabaseCall(call, ctx.stack.orm);
+        if (!directDatabaseWork && (!callTargetBodies(call).length || !callTargetContains(call, (nested) => isDatabaseCall(nested, ctx.stack.orm)))) continue;
+        findings.push(finding(ctx, this, call, "A database request runs for each item in this loop."));
       }
     }
     return findings;
@@ -277236,7 +277262,7 @@ var missingTimeoutRule = {
     const findings = [];
     for (const sourceFile of ctx.sourceFiles) {
       const groups = /* @__PURE__ */ new Map();
-      for (const call of sourceFile.getDescendantsOfKind(import_ts_morph4.SyntaxKind.CallExpression)) {
+      for (const call of sourceFile.getDescendantsOfKind(import_ts_morph5.SyntaxKind.CallExpression)) {
         const sdkRequest = /\.messages\.create|\.chat\.completions\.create|\.responses\.create|\b(?:generateText|generateObject|streamText|streamObject)\b/.test(call.getExpression().getText());
         if (!isFetchCall(call) && !(ctx.stack.aiSdk.length > 0 && sdkRequest)) continue;
         const expression = call.getExpression().getText();
@@ -277254,7 +277280,7 @@ var missingTimeoutRule = {
 // src/rules/d1/m2.ts
 var import_node_fs5 = require("node:fs");
 var import_node_path6 = require("node:path");
-var import_ts_morph5 = __toESM(require_ts_morph(), 1);
+var import_ts_morph6 = __toESM(require_ts_morph(), 1);
 function define(family, tier, confidence, whyItHurts, appliesWhen, detector) {
   const rule = {
     family,
@@ -277269,7 +277295,7 @@ function define(family, tier, confidence, whyItHurts, appliesWhen, detector) {
   return rule;
 }
 function calls(file) {
-  return file.getDescendantsOfKind(import_ts_morph5.SyntaxKind.CallExpression);
+  return file.getDescendantsOfKind(import_ts_morph6.SyntaxKind.CallExpression);
 }
 function name(call) {
   return call.getExpression().getText().split(".").pop() ?? "";
@@ -277296,7 +277322,7 @@ function isEffectCall(call) {
   return /^(useEffect|useLayoutEffect)$/.test(name(call));
 }
 function handlerMethod(node) {
-  return node.getKind() === import_ts_morph5.SyntaxKind.MethodDeclaration || node.getKind() === import_ts_morph5.SyntaxKind.FunctionDeclaration || node.getKind() === import_ts_morph5.SyntaxKind.ArrowFunction || node.getKind() === import_ts_morph5.SyntaxKind.FunctionExpression;
+  return node.getKind() === import_ts_morph6.SyntaxKind.MethodDeclaration || node.getKind() === import_ts_morph6.SyntaxKind.FunctionDeclaration || node.getKind() === import_ts_morph6.SyntaxKind.ArrowFunction || node.getKind() === import_ts_morph6.SyntaxKind.FunctionExpression;
 }
 var requestNoAbortRule = define("request-no-abort", 1, "high", "Requests that outlive their component waste work and can update an unmounted view.", (stack) => stack.supported, (ctx, rule) => {
   const out = [];
@@ -277308,9 +277334,9 @@ var requestNoAbortRule = define("request-no-abort", 1, "high", "Requests that ou
 });
 var searchNoDebounceRule = define("search-no-debounce", 2, "medium", "Sending a request for every keystroke creates avoidable upstream traffic and queue pressure.", (stack) => stack.supported, (ctx, rule) => {
   const out = [];
-  for (const file of ctx.sourceFiles) for (const attr of file.getDescendantsOfKind(import_ts_morph5.SyntaxKind.JsxAttribute)) {
+  for (const file of ctx.sourceFiles) for (const attr of file.getDescendantsOfKind(import_ts_morph6.SyntaxKind.JsxAttribute)) {
     if (!/^onChange$/i.test(attr.getNameNode().getText())) continue;
-    const expression = attr.getInitializer()?.asKind(import_ts_morph5.SyntaxKind.JsxExpression)?.getExpression();
+    const expression = attr.getInitializer()?.asKind(import_ts_morph6.SyntaxKind.JsxExpression)?.getExpression();
     const identifier = expression?.getText();
     const declaration = identifier ? file.getVariableDeclaration(identifier) : void 0;
     const variableText = identifier ? sourceText(file).match(new RegExp(`\\b(?:const|let|var)\\s+${identifier}\\s*=([^;]+)`))?.[1] : void 0;
@@ -277341,23 +277367,23 @@ var duplicateFetchRule = define("duplicate-fetch", 2, "medium", "Repeated equiva
 });
 function independentAwaitPairs(file) {
   const out = [];
-  for (const block of file.getDescendantsOfKind(import_ts_morph5.SyntaxKind.Block)) {
+  for (const block of file.getDescendantsOfKind(import_ts_morph6.SyntaxKind.Block)) {
     const statements = block.getStatements();
     for (let i = 1; i < statements.length; i++) {
       const previous = statements[i - 1];
       const current = statements[i];
-      const previousAwaits = previous.getDescendantsOfKind(import_ts_morph5.SyntaxKind.AwaitExpression);
-      const currentAwaits = current.getDescendantsOfKind(import_ts_morph5.SyntaxKind.AwaitExpression);
+      const previousAwaits = previous.getDescendantsOfKind(import_ts_morph6.SyntaxKind.AwaitExpression);
+      const currentAwaits = current.getDescendantsOfKind(import_ts_morph6.SyntaxKind.AwaitExpression);
       if (previousAwaits.length !== 1 || currentAwaits.length !== 1) continue;
-      if (![import_ts_morph5.SyntaxKind.ExpressionStatement, import_ts_morph5.SyntaxKind.VariableStatement].includes(previous.getKind()) || ![import_ts_morph5.SyntaxKind.ExpressionStatement, import_ts_morph5.SyntaxKind.VariableStatement].includes(current.getKind())) continue;
+      if (![import_ts_morph6.SyntaxKind.ExpressionStatement, import_ts_morph6.SyntaxKind.VariableStatement].includes(previous.getKind()) || ![import_ts_morph6.SyntaxKind.ExpressionStatement, import_ts_morph6.SyntaxKind.VariableStatement].includes(current.getKind())) continue;
       const previousText = previousAwaits[0].getExpression().getText();
       const currentText = currentAwaits[0].getExpression().getText();
       if (hasOrderedWrite(previousText + " " + currentText)) continue;
-      const previousNames = previous.getDescendantsOfKind(import_ts_morph5.SyntaxKind.VariableDeclaration).flatMap((declaration) => {
+      const previousNames = previous.getDescendantsOfKind(import_ts_morph6.SyntaxKind.VariableDeclaration).flatMap((declaration) => {
         const nameNode = declaration.getNameNode();
-        return nameNode.getKind() === import_ts_morph5.SyntaxKind.Identifier ? [nameNode.getText()] : nameNode.getDescendantsOfKind(import_ts_morph5.SyntaxKind.Identifier).map((identifier) => identifier.getText());
+        return nameNode.getKind() === import_ts_morph6.SyntaxKind.Identifier ? [nameNode.getText()] : nameNode.getDescendantsOfKind(import_ts_morph6.SyntaxKind.Identifier).map((identifier) => identifier.getText());
       });
-      const currentNames = new Set(current.getDescendantsOfKind(import_ts_morph5.SyntaxKind.Identifier).map((identifier) => identifier.getText()));
+      const currentNames = new Set(current.getDescendantsOfKind(import_ts_morph6.SyntaxKind.Identifier).map((identifier) => identifier.getText()));
       if (previousNames.some((name2) => currentNames.has(name2))) continue;
       out.push({ node: currentAwaits[0], line: currentAwaits[0].getStartLineNumber() });
     }
@@ -277374,7 +277400,7 @@ var overuseUseClientRule = define("overuse-use-client", 2, "medium", "A client b
   for (const file of ctx.sourceFiles) {
     const text = sourceText(file);
     if (!inClient(file)) continue;
-    const clientOnlyApi = /\b(?:useState|useEffect|useLayoutEffect|useRef|useContext|useReducer|useCallback|useMemo|window|document|localStorage|sessionStorage|navigator)\b/.test(text) || [...file.getDescendantsOfKind(import_ts_morph5.SyntaxKind.JsxAttribute)].some((attribute) => /^on[A-Z]/.test(attribute.getNameNode().getText()));
+    const clientOnlyApi = /\b(?:useState|useEffect|useLayoutEffect|useRef|useContext|useReducer|useCallback|useMemo|window|document|localStorage|sessionStorage|navigator)\b/.test(text) || [...file.getDescendantsOfKind(import_ts_morph6.SyntaxKind.JsxAttribute)].some((attribute) => /^on[A-Z]/.test(attribute.getNameNode().getText()));
     if (!clientOnlyApi) out.push(finding(ctx, rule, file, "Client boundary uses no browser API, React client hook, or event handler and may be server-rendered."));
   }
   return out;
@@ -277391,7 +277417,7 @@ var fullLibraryImportRule = define("full-library-import", 2, "medium", "Whole-pa
 });
 var unoptimizedImagesRule = define("unoptimized-images", 2, "medium", "Missing intrinsic dimensions delay layout and can increase image bytes on small screens.", (stack) => stack.supported, (ctx, rule) => {
   const out = [];
-  for (const file of ctx.sourceFiles) for (const image of [...file.getDescendantsOfKind(import_ts_morph5.SyntaxKind.JsxOpeningElement), ...file.getDescendantsOfKind(import_ts_morph5.SyntaxKind.JsxSelfClosingElement)]) {
+  for (const file of ctx.sourceFiles) for (const image of [...file.getDescendantsOfKind(import_ts_morph6.SyntaxKind.JsxOpeningElement), ...file.getDescendantsOfKind(import_ts_morph6.SyntaxKind.JsxSelfClosingElement)]) {
     if (image.getTagNameNode().getText() !== "img") continue;
     const attrs = image.getAttributes().map((attr) => attr.getText()).join(" ");
     if (!/\bwidth\s*=/.test(attrs) || !/\bheight\s*=/.test(attrs)) out.push(finding(ctx, rule, image, "Image has no explicit width and height."));
@@ -277400,7 +277426,7 @@ var unoptimizedImagesRule = define("unoptimized-images", 2, "medium", "Missing i
 });
 var blockingScriptsRule = define("blocking-scripts", 2, "medium", "A synchronous external script can block parsing and delay interaction readiness.", (stack) => stack.supported, (ctx, rule) => {
   const out = [];
-  for (const file of ctx.sourceFiles) for (const script of [...file.getDescendantsOfKind(import_ts_morph5.SyntaxKind.JsxOpeningElement), ...file.getDescendantsOfKind(import_ts_morph5.SyntaxKind.JsxSelfClosingElement)]) {
+  for (const file of ctx.sourceFiles) for (const script of [...file.getDescendantsOfKind(import_ts_morph6.SyntaxKind.JsxOpeningElement), ...file.getDescendantsOfKind(import_ts_morph6.SyntaxKind.JsxSelfClosingElement)]) {
     if (script.getTagNameNode().getText() !== "script") continue;
     const attrs = script.getAttributes().map((attr) => attr.getText()).join(" ");
     if (/\bsrc\s*=/.test(attrs) && !/\basync\b|\bdefer\b|\bstrategy\s*=/.test(attrs)) out.push(finding(ctx, rule, script, "External script has no async, defer, or framework loading strategy."));
@@ -277435,10 +277461,10 @@ var unvirtualizedListRule = define("unvirtualized-long-list", 2, "medium", "Rend
   for (const file of ctx.sourceFiles) if (inClient(file)) for (const call of calls(file).filter((item) => name(item) === "map")) {
     const text = sourceText(file);
     if (/react-window|react-virtualized|@tanstack\/virtual|useVirtualizer/.test(text)) continue;
-    const receiver = call.getExpression().getKind() === import_ts_morph5.SyntaxKind.PropertyAccessExpression ? call.getExpression().asKind(import_ts_morph5.SyntaxKind.PropertyAccessExpression)?.getExpression().getText() ?? "" : "";
-    const declaration = /^[\w$]+$/.test(receiver) ? file.getDescendantsOfKind(import_ts_morph5.SyntaxKind.VariableDeclaration).find((item) => item.getName() === receiver) : void 0;
+    const receiver = call.getExpression().getKind() === import_ts_morph6.SyntaxKind.PropertyAccessExpression ? call.getExpression().asKind(import_ts_morph6.SyntaxKind.PropertyAccessExpression)?.getExpression().getText() ?? "" : "";
+    const declaration = /^[\w$]+$/.test(receiver) ? file.getDescendantsOfKind(import_ts_morph6.SyntaxKind.VariableDeclaration).find((item) => item.getName() === receiver) : void 0;
     const initializer = declaration?.getInitializer()?.getText() ?? "";
-    const literalArraySize = declaration?.getInitializerIfKind(import_ts_morph5.SyntaxKind.ArrayLiteralExpression)?.getElements().length ?? 0;
+    const literalArraySize = declaration?.getInitializerIfKind(import_ts_morph6.SyntaxKind.ArrayLiteralExpression)?.getElements().length ?? 0;
     const stateSource = /^[\w$]+$/.test(receiver) && stateLoadedFromUnboundedApi(ctx, file, receiver);
     const sourceLooksUnbounded = /\.findMany\s*\(|\.select\s*\(/.test(initializer) && !/\b(?:take|limit|cursor)\s*:|\.limit\s*\(|\.slice\s*\(/.test(initializer);
     const knownLarge = literalArraySize >= 100 || /Array\.from\s*\(\s*\{\s*length\s*:\s*(?:[1-9]\d{2,})\b|new\s+Array\s*\(\s*(?:[1-9]\d{2,})\s*\)/.test(initializer);
@@ -277484,7 +277510,7 @@ var missingFkIndexRule = define("missing-fk-index", 1, "medium", "Unindexed fore
 });
 var serverlessPoolRule = define("serverless-pool", 1, "medium", "Creating a new database client per request can multiply connection pools under serverless concurrency.", (stack) => stack.orm !== "none", (ctx, rule) => {
   const out = [];
-  for (const file of ctx.sourceFiles) if (isApiRoute(ctx, file)) for (const expression of file.getDescendantsOfKind(import_ts_morph5.SyntaxKind.NewExpression)) {
+  for (const file of ctx.sourceFiles) if (isApiRoute(ctx, file)) for (const expression of file.getDescendantsOfKind(import_ts_morph6.SyntaxKind.NewExpression)) {
     if (/PrismaClient|Pool|Client/.test(expression.getExpression().getText()) && isCallInsideLoop(expression)) out.push(finding(ctx, rule, expression, "Database client is constructed in a request handler or repeated execution path."));
     else if (/PrismaClient/.test(expression.getExpression().getText()) && /\b(?:GET|POST|PUT|DELETE)\s*\(/.test(file.getText().slice(0, expression.getStart()))) out.push(finding(ctx, rule, expression, "Prisma client is constructed after a route handler begins."));
   }
@@ -277535,14 +277561,14 @@ var publicCacheRule = define("public-cache-of-user-data", 1, "high", "A shared c
   const out = [];
   for (const file of ctx.sourceFiles) {
     const text = sourceText(file);
-    const cacheHeader = file.getDescendants().find((node) => node.getKind() === import_ts_morph5.SyntaxKind.StringLiteral && /cache-control/i.test(node.getText()));
+    const cacheHeader = file.getDescendants().find((node) => node.getKind() === import_ts_morph6.SyntaxKind.StringLiteral && /cache-control/i.test(node.getText()));
     if (/public\s*,\s*max-age|s-maxage\s*=|public/i.test(text) && /cookies\(|getServerSession|session\.user|currentUser|userId/.test(text) && /Cache-Control|cache\s*:\s*["']force-cache/.test(text)) out.push(finding(ctx, rule, cacheHeader ?? file, "Shared or public response caching is combined with session-dependent data.", "critical"));
   }
   return out;
 });
 var retryNoBackoffRule = define("retry-no-backoff", 2, "medium", "Immediate retries can synchronize failures and multiply request load during an outage.", (stack) => stack.supported, (ctx, rule) => {
   const out = [];
-  for (const file of ctx.sourceFiles) for (const loop of [...file.getDescendantsOfKind(import_ts_morph5.SyntaxKind.WhileStatement), ...file.getDescendantsOfKind(import_ts_morph5.SyntaxKind.ForStatement)]) {
+  for (const file of ctx.sourceFiles) for (const loop of [...file.getDescendantsOfKind(import_ts_morph6.SyntaxKind.WhileStatement), ...file.getDescendantsOfKind(import_ts_morph6.SyntaxKind.ForStatement)]) {
     const text = loop.getText();
     if (/fetch\s*\(|\.retry\s*\(|retryCount|attempts/.test(text) && !/setTimeout|sleep\s*\(|backoff|jitter|Retry-After/i.test(text)) out.push(finding(ctx, rule, loop, "Retry loop has no visible delay, jitter, Retry-After handling, or cap."));
   }
@@ -277621,7 +277647,7 @@ function drizzleChain(call) {
   let current = call;
   while (true) {
     const parent = current.getParent();
-    if (!parent || ![import_ts_morph5.SyntaxKind.CallExpression, import_ts_morph5.SyntaxKind.PropertyAccessExpression, import_ts_morph5.SyntaxKind.ElementAccessExpression, import_ts_morph5.SyntaxKind.ParenthesizedExpression].includes(parent.getKind())) break;
+    if (!parent || ![import_ts_morph6.SyntaxKind.CallExpression, import_ts_morph6.SyntaxKind.PropertyAccessExpression, import_ts_morph6.SyntaxKind.ElementAccessExpression, import_ts_morph6.SyntaxKind.ParenthesizedExpression].includes(parent.getKind())) break;
     current = parent;
   }
   return current.getText();
@@ -277685,7 +277711,7 @@ var m2Rules = [
 ];
 
 // src/rules/d2/health-checks.ts
-var import_ts_morph6 = __toESM(require_ts_morph(), 1);
+var import_ts_morph7 = __toESM(require_ts_morph(), 1);
 var import_node_path7 = require("node:path");
 var healthChecksRule = {
   family: "health-checks",
@@ -277700,7 +277726,7 @@ var healthChecksRule = {
     for (const route of ctx.routes.filter((entry) => entry.kind === "api" && /(?:health|healthz|ready|readiness|live|liveness)/i.test(entry.route))) {
       const file = ctx.sourceFiles.find((sourceFile) => (0, import_node_path7.relative)(ctx.root, sourceFile.getFilePath()).split(import_node_path7.sep).join("/") === route.file);
       if (!file) continue;
-      const call = file.getDescendantsOfKind(import_ts_morph6.SyntaxKind.CallExpression).find((node) => {
+      const call = file.getDescendantsOfKind(import_ts_morph7.SyntaxKind.CallExpression).find((node) => {
         const name2 = node.getExpression().getText().split(".").pop() ?? "";
         return /^(findMany|findFirst|findUnique|query|execute|select|\$queryRaw|\$executeRaw)$/.test(name2) || node.getExpression().getText() === "fetch";
       });
@@ -277802,9 +277828,9 @@ function scaleWeight(scale) {
   const ratios = [(scale.expectedUsers ?? 0) / 1e4, (scale.targetRps ?? 0) / 100];
   return Math.max(0.5, Math.min(3, Math.sqrt(Math.max(0.25, ...ratios))));
 }
-function severityFor(finding2, importance, scale) {
+function severityFor(finding2, importance3, scale) {
   if (finding2.confidence !== "high" || scale.expectedUsers === null || scale.targetRps === null) return "medium";
-  const score = 3 * importance * scaleWeight(scale);
+  const score = 3 * importance3 * scaleWeight(scale);
   return score >= 24 ? "critical" : score >= 9 ? "high" : "medium";
 }
 function runRules(families, ctx, scale = { expectedUsers: null, targetRps: null }) {
@@ -277814,11 +277840,14 @@ function runRules(families, ctx, scale = { expectedUsers: null, targetRps: null 
     if (!rule || rule.planned || !rule.appliesWhen(ctx.stack, scale)) continue;
     findings.push(...rule.detect(ctx));
   }
-  const severityWeight3 = { critical: 3, high: 2, medium: 1 };
-  const confidenceWeight3 = { high: 3, medium: 2, low: 1 };
-  for (const item of findings) item.severity = severityFor(item, routeImportance(ctx, item), scale);
-  const score = (item) => severityWeight3[item.severity] * confidenceWeight3[item.confidence] * routeImportance(ctx, item);
-  return findings.sort((a, b) => score(b) - score(a) || routeImportance(ctx, b) - routeImportance(ctx, a) || confidenceWeight3[b.confidence] - confidenceWeight3[a.confidence] || a.tier - b.tier || a.route.localeCompare(b.route) || a.evidence.file.localeCompare(b.evidence.file) || a.evidence.line - b.evidence.line || a.ruleId.localeCompare(b.ruleId));
+  const severityWeight2 = { critical: 4, high: 3, medium: 2, info: 1 };
+  const confidenceWeight2 = { high: 3, medium: 2, low: 1 };
+  for (const item of findings) {
+    item.severity = severityFor(item, routeImportance(ctx, item), scale);
+    if (item.family === "over-fetching" && /export|download/i.test(item.route)) item.severity = "info";
+  }
+  const score = (item) => severityWeight2[item.severity] * confidenceWeight2[item.confidence] * routeImportance(ctx, item);
+  return findings.sort((a, b) => score(b) - score(a) || routeImportance(ctx, b) - routeImportance(ctx, a) || confidenceWeight2[b.confidence] - confidenceWeight2[a.confidence] || a.tier - b.tier || a.route.localeCompare(b.route) || a.evidence.file.localeCompare(b.evidence.file) || a.evidence.line - b.evidence.line || a.ruleId.localeCompare(b.ruleId));
 }
 
 // src/report/coverage.ts
@@ -277882,7 +277911,7 @@ function renderCoverage(items, families, scale = "unknown", supported = true, ha
 
 // src/report/scan-output.ts
 function severityWeight(finding2) {
-  return finding2.severity === "critical" ? 3 : finding2.severity === "high" ? 2 : 1;
+  return finding2.severity === "critical" ? 4 : finding2.severity === "high" ? 3 : finding2.severity === "medium" ? 2 : 1;
 }
 function confidenceWeight(finding2) {
   return finding2.confidence === "high" ? 3 : finding2.confidence === "medium" ? 2 : 1;
@@ -277930,29 +277959,142 @@ function ruleSummary(findings, ruleFilter) {
   return names.map((rule) => ({ rule, count: counts.get(rule) ?? 0, confidence: getRule(rule)?.confidence ?? "unknown" })).sort((a, b) => weight[b.confidence] - weight[a.confidence] || a.count - b.count || a.rule.localeCompare(b.rule));
 }
 
-// src/report/render.ts
-function groupKey(finding2) {
-  return `${finding2.family}:${finding2.evidence.file}`;
+// src/report/finding-id.ts
+var import_node_crypto2 = require("node:crypto");
+
+// src/report/plain-language.ts
+var PLAIN_LANGUAGE_RULES = {
+  "blocking-scripts": { title: "Waits for extra startup work", whatUsersFeel: "Your page can take longer before it responds.", howToFix: "Load optional outside services only after the page is ready.", group: "Slow pages" },
+  "cache-no-invalidation": { title: "Shows old saved copies", whatUsersFeel: "You can see old information after a change.", howToFix: "Refresh saved copies whenever the information changes.", group: "Slow pages" },
+  "cpu-work-in-handler": { title: "Uses too much computer time", whatUsersFeel: "Your page can feel stuck while this work runs.", howToFix: "Move long calculations out of the part that handles each visit.", group: "Could break under load" },
+  "dockerfile-quality": { title: "Makes each release take longer", whatUsersFeel: "You wait longer when your app is prepared for release.", howToFix: "Keep the release setup small and reuse completed build steps.", group: "Could break under load" },
+  "duplicate-fetch": { title: "Repeats the same request", whatUsersFeel: "Your page waits while the same information is fetched again.", howToFix: "Share one result when several parts need the same information.", group: "Slow pages" },
+  "duplicate-llm-calls": { title: "Repeats the same AI work", whatUsersFeel: "Your AI answer takes longer and costs more than needed.", howToFix: "Reuse the first answer when the same request comes back.", group: "AI features" },
+  "full-library-import": { title: "Loads extra tools", whatUsersFeel: "Your pages take longer to open, especially on phones.", howToFix: "Bring in only the small parts your page uses.", group: "Slow pages" },
+  "health-checks": { title: "Can miss that your app is down", whatUsersFeel: "People may see failures before your app notices.", howToFix: "Check one simple response that confirms your app can help people.", group: "Could break under load" },
+  "llm-no-timeout-or-429-handling": { title: "Waits too long on AI", whatUsersFeel: "Your AI feature can hang when the service is slow or busy.", howToFix: "Set a time limit and explain what happens when the service cannot answer.", group: "AI features" },
+  "missing-fk-index": { title: "Finds related records slowly", whatUsersFeel: "Your lists take longer to load as your information grows.", howToFix: "Help the database find linked records faster.", group: "Heavy database use" },
+  "missing-timeout": { title: "Waits too long when a service stops", whatUsersFeel: "Your page can stay stuck while another service is slow.", howToFix: "Set a time limit and show a helpful message if it cannot answer.", group: "Could break under load" },
+  "n-plus-one": { title: "Repeats a database request for every item", whatUsersFeel: "Your page slows down as you show more items.", howToFix: "Load related information in one group when you can.", group: "Heavy database use" },
+  "no-upstream-cancel": { title: "Keeps work running after you leave", whatUsersFeel: "Your visit uses resources for work you no longer need.", howToFix: "Stop the work when the person who started it goes away.", group: "Could break under load" },
+  "non-streaming-llm-response": { title: "Makes you wait for the full answer", whatUsersFeel: "You see nothing while the AI prepares a long answer.", howToFix: "Show parts of the answer as they arrive.", group: "AI features" },
+  "offset-pagination-large": { title: "Later pages take longer", whatUsersFeel: "Your search slows down when you move deeper into results.", howToFix: "Continue from the last result instead of counting from the start.", group: "Heavy database use" },
+  "over-fetching": { title: "Loads more information than needed", whatUsersFeel: "Your page waits longer and moves information it never uses.", howToFix: "Ask for only the information you show.", group: "Heavy database use" },
+  "overuse-use-client": { title: "Sends extra code to your device", whatUsersFeel: "Your pages take longer to open, especially on a phone.", howToFix: "Keep browser-only work in the parts that need it.", group: "Slow pages" },
+  "public-cache-of-user-data": { title: "Can show someone else's information", whatUsersFeel: "You could see another person's private information.", howToFix: "Keep private pages out of copies shared with everyone.", group: "Could break under load" },
+  "region-mismatch": { title: "Keeps your app and information far apart", whatUsersFeel: "Your pages wait longer because information has farther to travel.", howToFix: "Keep your app close to the information it uses.", group: "Slow pages" },
+  "request-no-abort": { title: "Keeps working after you leave", whatUsersFeel: "Your page spends time on work you no longer need.", howToFix: "Stop the request when you leave or start a new one.", group: "Could break under load" },
+  "retry-no-backoff": { title: "Tries again too quickly", whatUsersFeel: "A struggling service can slow down for everyone.", howToFix: "Wait longer between tries and stop after a few attempts.", group: "Could break under load" },
+  "search-no-debounce": { title: "Searches after every keystroke", whatUsersFeel: "Your search can feel slow while you type.", howToFix: "Wait a moment after typing before searching.", group: "Slow pages" },
+  "sequential-awaits": { title: "Runs steps one by one", whatUsersFeel: "Your pages wait longer than needed.", howToFix: "Start unrelated work together when it is safe.", group: "Slow pages" },
+  "serverless-pool": { title: "Opens too many database connections", whatUsersFeel: "Your pages can stop responding when many people visit.", howToFix: "Reuse a smaller number of open connections.", group: "Could break under load" },
+  "stale-response-race": { title: "Can show an older answer", whatUsersFeel: "You can see old results after asking a new question.", howToFix: "Ignore answers that belong to an earlier search.", group: "Slow pages" },
+  "unbounded-history": { title: "Saves every old record", whatUsersFeel: "Your pages slow down as old records pile up.", howToFix: "Keep only the history people still need.", group: "Heavy database use" },
+  "unbounded-promise-all": { title: "Starts too many tasks together", whatUsersFeel: "Your app can run out of room when too much work starts at once.", howToFix: "Limit how many tasks run at one time.", group: "Could break under load" },
+  "unbounded-query": { title: "Loads a whole list at once", whatUsersFeel: "Your page gets slower or may stop as the list grows.", howToFix: "Show a small batch and let people ask for more.", group: "Heavy database use" },
+  "unoptimized-images": { title: "Loads pictures too slowly", whatUsersFeel: "Your pages take longer to appear, especially on phones.", howToFix: "Resize pictures to match the space where they appear.", group: "Slow pages" },
+  "unvirtualized-long-list": { title: "Shows every row at once", whatUsersFeel: "Long lists make your screen work harder.", howToFix: "Show only the rows people can see.", group: "Slow pages" }
+};
+function titleCase(value2) {
+  return value2.split(/[\s-]+/).filter(Boolean).map((word) => word[0].toUpperCase() + word.slice(1)).join(" ");
 }
-function diffSnapshots(previous, current) {
+function placeNameFromRoute(route, labels = {}) {
+  const override = labels[route]?.trim();
+  if (override) return override;
+  if (route.startsWith("(shared") || route === "(shared)") return "Shared app feature";
+  if (route.startsWith("action:")) return "App actions";
+  const normalized = route.replace(/^\/?api\/v\d+\/?/i, "").replace(/^\/?api\/?/i, "").replace(/^\/+|\/+$/g, "");
+  if (!normalized) return "Home page";
+  if (/^export\/account(?:\.json)?$/i.test(normalized)) return "Account export";
+  if (/^bank\/entries\/[^/]+\/bullets\/reorder$/i.test(normalized)) return "Bank entries: reorder bullets";
+  if (/^bank\/entries\/[^/]+\/bullets$/i.test(normalized)) return "Bank entries: add bullets";
+  if (/^bank\/entries(?:\/|$)/i.test(normalized)) return "Bank entries";
+  if (/^bank\/bullets\/[^/]+\/rewrite$/i.test(normalized)) return "Bank bullets: rewrite";
+  if (/^bank\/bullets(?:\/|$)/i.test(normalized)) return "Bank bullets";
+  if (/^public\/u(?:\/|$)/i.test(normalized)) return "Public profile";
+  if (/^jobs\/[^/]+\/match-score$/i.test(normalized)) return "Job match score";
+  if (/^jobs\/[^/]+\/analyze$/i.test(normalized)) return "Job analysis";
+  if (/^applications\/[^/]+\/follow-up$/i.test(normalized)) return "Application follow-up";
+  if (/^applications\/[^/]+\/interviews/i.test(normalized)) return "Interview practice";
+  if (/^applications(?:\/|$)/i.test(normalized)) return "Applications";
+  if (/^jobs(?:\/|$)/i.test(normalized)) return "Job applications";
+  if (/^resumes\/[^/]+\/print$/i.test(normalized)) return "Resume print view";
+  if (/^resumes\/[^/]+\/edit$/i.test(normalized)) return "Resume editor";
+  if (/^resumes(?:\/|$)/i.test(normalized)) return "Resumes";
+  if (/^me$/i.test(normalized)) return "Your account";
+  if (/^ocr$/i.test(normalized)) return "Document import";
+  const parts = normalized.split("/").filter((part) => part && !/^:/.test(part) && !/^\[.*\]$/.test(part));
+  const names = { bank: "Bank", entries: "entries", bullets: "bullet points", reorder: "reorder", profile: "profile", users: "people", user: "person", jobs: "jobs", applications: "applications", resumes: "resumes", settings: "settings", imports: "imports", interviews: "interviews", analyze: "analysis", rewrite: "rewrite", export: "export", account: "account", search: "search", chat: "chat" };
+  const words = parts.map((part) => names[part.toLowerCase()] ?? titleCase(part.replace(/\.[^.]+$/, "")));
+  if (!words.length) return "App feature";
+  if (words.length === 1) return titleCase(words[0]);
+  return `${titleCase(words[0])}: ${words.slice(1).join(" ")}`;
+}
+
+// src/report/finding-id.ts
+function findingId(finding2, labels = {}) {
+  const fallbackHash = (0, import_node_crypto2.createHash)("sha256").update(finding2.message.replace(/\s+/g, " ").trim()).digest("hex").slice(0, 24);
+  const identity = [
+    finding2.family,
+    placeNameFromRoute(finding2.route, labels),
+    finding2.identity?.enclosingFunction ?? "unknown",
+    finding2.identity?.normalizedCodeHash ?? fallbackHash
+  ].join("\0");
+  return `rh-${(0, import_node_crypto2.createHash)("sha256").update(identity).digest("hex").slice(0, 8)}`;
+}
+
+// src/report/issues.ts
+function issueGroupKey(finding2, labels = {}) {
+  return JSON.stringify([finding2.family, placeNameFromRoute(finding2.route, labels), finding2.evidence.file]);
+}
+function importance(finding2) {
+  const severity = finding2.severity === "critical" ? 4 : finding2.severity === "high" ? 3 : finding2.severity === "medium" ? 2 : 1;
+  const confidence = finding2.confidence === "high" ? 3 : finding2.confidence === "medium" ? 2 : 1;
+  return severity * confidence;
+}
+function groupFindingsIntoIssues(findings, labels = {}) {
+  const groups = /* @__PURE__ */ new Map();
+  for (const finding2 of findings) {
+    if (finding2.family === "budgets-and-ci") continue;
+    const key = issueGroupKey(finding2, labels);
+    const group = groups.get(key);
+    if (group) group.push(finding2);
+    else groups.set(key, [finding2]);
+  }
+  return [...groups.values()].map((locations) => {
+    const ordered = [...locations].sort((a, b) => importance(b) - importance(a) || findingId(a, labels).localeCompare(findingId(b, labels)));
+    const representative = ordered[0];
+    return {
+      id: findingId(representative, labels),
+      family: representative.family,
+      place: placeNameFromRoute(representative.route, labels),
+      file: representative.evidence.file,
+      representative,
+      locations: [...locations].sort((a, b) => a.evidence.line - b.evidence.line)
+    };
+  });
+}
+
+// src/report/render.ts
+function diffSnapshots(previous, current, labels = {}) {
   if (!previous) return { resolved: [], needsReview: [], new: [], routeDeltas: [] };
-  const oldGroups = /* @__PURE__ */ new Map();
-  const currentGroups = /* @__PURE__ */ new Map();
-  for (const finding2 of previous.findings.filter((item) => item.family !== "budgets-and-ci")) oldGroups.set(groupKey(finding2), [...oldGroups.get(groupKey(finding2)) ?? [], finding2]);
-  for (const finding2 of current.findings.filter((item) => item.family !== "budgets-and-ci")) currentGroups.set(groupKey(finding2), [...currentGroups.get(groupKey(finding2)) ?? [], finding2]);
+  const oldGroups = new Map(groupFindingsIntoIssues(previous.findings, labels).map((issue) => [issueGroupKey(issue.representative, labels), issue]));
+  const currentGroups = new Map(groupFindingsIntoIssues(current.findings, labels).map((issue) => [issueGroupKey(issue.representative, labels), issue]));
   const resolved = [];
   const needsReview = [];
   const newFindings = [];
   for (const group of /* @__PURE__ */ new Set([...oldGroups.keys(), ...currentGroups.keys()])) {
-    const oldItems = (oldGroups.get(group) ?? []).sort((a, b) => a.evidence.line - b.evidence.line);
-    const currentItems = (currentGroups.get(group) ?? []).sort((a, b) => a.evidence.line - b.evidence.line);
-    const unmatchedOld = oldItems.slice(currentItems.length);
-    const unmatchedCurrent = currentItems.slice(oldItems.length);
-    for (const finding2 of unmatchedOld) {
-      if (current.fileHashes[finding2.evidence.file] !== finding2.evidence.hash) needsReview.push(finding2);
-      else resolved.push(finding2);
+    const oldIssue = oldGroups.get(group);
+    const currentIssue = currentGroups.get(group);
+    const sourceChanged = oldIssue && currentIssue ? Boolean(previous.fileHashes[oldIssue.file] && current.fileHashes[currentIssue.file] && previous.fileHashes[oldIssue.file] !== current.fileHashes[currentIssue.file]) : Boolean(oldIssue && previous.fileHashes[oldIssue.file] && current.fileHashes[oldIssue.file] && previous.fileHashes[oldIssue.file] !== current.fileHashes[oldIssue.file]);
+    if (oldIssue && !currentIssue) {
+      if (sourceChanged) needsReview.push(oldIssue.representative);
+      else resolved.push(oldIssue.representative);
     }
-    newFindings.push(...unmatchedCurrent);
+    if (!oldIssue && currentIssue) newFindings.push(currentIssue.representative);
+    if (oldIssue && currentIssue && sourceChanged) {
+      needsReview.push(currentIssue.representative);
+    }
   }
   const metricKeys = ["dbCalls", "outboundFetches", "sequentialAwaits", "clientComponents", "heavyImports"];
   const oldRoutes = new Map(previous.routes.map((route) => [route.route, route]));
@@ -278095,433 +278237,257 @@ function ratchetBudgets(previous, routes) {
   return { config: { version: 1, routes: Object.fromEntries(Object.entries(nextRoutes).sort(([a], [b]) => a.localeCompare(b))) }, statuses };
 }
 
-// src/report/finding-id.ts
-var import_node_crypto2 = require("node:crypto");
-function findingId(finding2) {
-  const identity = [finding2.family, finding2.route, finding2.evidence.file, finding2.evidence.line].join("\0");
-  return `rh-${(0, import_node_crypto2.createHash)("sha256").update(identity).digest("hex").slice(0, 8)}`;
-}
-
 // src/cli.ts
-var import_node_crypto3 = require("node:crypto");
+var import_node_crypto4 = require("node:crypto");
 var import_node_child_process = require("node:child_process");
 var import_node_url = require("node:url");
 
 // src/report/dashboard.ts
-var categories = {
-  Database: /* @__PURE__ */ new Set(["n-plus-one", "unbounded-query", "over-fetching", "missing-fk-index", "offset-pagination-large", "expensive-joins", "missing-bulk-ops", "unnecessary-count"]),
-  Requests: /* @__PURE__ */ new Set(["request-no-abort", "missing-timeout", "retry-no-backoff", "duplicate-fetch", "stale-response-race", "unbounded-promise-all", "sequential-awaits", "no-rate-limit", "upstream-failure-handling"]),
-  Rendering: /* @__PURE__ */ new Set(["overuse-use-client", "unvirtualized-long-list", "large-component-trees", "large-payloads", "unoptimized-images", "missing-code-splitting", "css-bloat", "font-loading", "hydration-mismatch"]),
-  AI: /* @__PURE__ */ new Set(["duplicate-llm-calls", "llm-no-timeout-or-429-handling", "non-streaming-llm-response", "token-budget", "prompt-caching", "rag-efficiency", "tool-call-waterfall"])
-};
+var groupNames = ["Slow pages", "Heavy database use", "Could break under load", "AI features"];
+var databaseFamilies = /* @__PURE__ */ new Set(["n-plus-one", "unbounded-query", "over-fetching", "missing-fk-index", "offset-pagination-large", "expensive-joins", "missing-bulk-ops", "unnecessary-count", "unbounded-history"]);
 function escapeHtml(value2) {
   return value2.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
-}
-function plainText(value2) {
-  return value2.replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim();
 }
 function isWaived(finding2, waivers, today) {
   return waivers.some((waiver) => waiver.family === finding2.family && (!waiver.route || waiver.route === finding2.route) && /^\d{4}-\d{2}-\d{2}$/.test(waiver.expires) && waiver.expires >= today && waiver.reason.trim());
 }
-function categoryFor(family) {
-  return Object.keys(categories).find((category) => categories[category].has(family)) ?? "Requests";
-}
-function titleFor(finding2) {
-  if (/export\/account/i.test(finding2.route) && finding2.family === "unbounded-query") return "Account export may load every row at once";
-  const titles = {
-    "n-plus-one": "A loop may query the database once per item",
-    "unbounded-query": "A list query has no visible result limit",
-    "over-fetching": "The query loads more data than this route needs",
-    "missing-fk-index": "A foreign-key lookup may lack an index",
-    "offset-pagination-large": "Deep offset pagination may get slower over time",
-    "request-no-abort": "A request can keep running after the view closes",
-    "missing-timeout": "An upstream request has no visible timeout",
-    "retry-no-backoff": "Retries may repeat without enough delay",
-    "duplicate-fetch": "The same data may be fetched more than once",
-    "stale-response-race": "An older response may overwrite newer data",
-    "unbounded-promise-all": "Parallel work may grow with the whole collection",
-    "sequential-awaits": "Independent work may be waiting in sequence",
-    "unvirtualized-long-list": "A long list may render every row at once",
-    "overuse-use-client": "This page may send avoidable code to the browser"
+function copyFor(issue) {
+  return PLAIN_LANGUAGE_RULES[issue.family] ?? {
+    title: "May make this part of your app slower",
+    whatUsersFeel: "Your app may take longer to respond as it gets busier.",
+    howToFix: "Review the technical details with your developer or coding assistant.",
+    group: "Could break under load"
   };
-  return titles[finding2.family] ?? plainText(finding2.message).replace(/[.!?]$/, "");
 }
-function confidenceLabel(finding2) {
-  return `${finding2.confidence} confidence`;
+function titleFor(issue) {
+  return issue.place + ": " + copyFor(issue).title;
 }
-function severityWeight2(finding2) {
-  return finding2.severity === "critical" ? 4 : finding2.severity === "high" ? 2 : 1;
+function howSure(finding2) {
+  if (finding2.confidence === "high") return "Very sure";
+  if (finding2.confidence === "medium") return "Fairly sure";
+  return "Needs another look";
 }
-function confidenceWeight2(finding2) {
-  return finding2.confidence === "high" ? 3 : finding2.confidence === "medium" ? 2 : 1;
+function databaseCount(issue) {
+  const count = issue.locations.length;
+  if (databaseFamilies.has(issue.family)) return count + " database " + (count === 1 ? "request" : "requests");
+  return count + " " + (count === 1 ? "place to check" : "places to check");
 }
-function findingCard(finding2) {
-  const command = `/rushhour fix ${findingId(finding2)}`;
-  const route = plainText(finding2.route);
-  const why = plainText(finding2.whyItHurts).replace(/[.!?]$/, "");
-  return `<article class="fix-card"><div class="fix-card-head"><span class="priority">Fix now</span><span class="confidence" title="Confidence describes how directly the source pattern supports this finding">${escapeHtml(confidenceLabel(finding2))}</span></div><h3>${escapeHtml(titleFor(finding2))}</h3><p class="finding-route">${escapeHtml(route)}</p><p class="why">${escapeHtml(why)}.</p><p class="location"><code>${escapeHtml(finding2.evidence.file)}:${finding2.evidence.line}</code><span>${escapeHtml(finding2.evidenceLevel)} evidence</span></p><div class="command-row"><code>${escapeHtml(command)}</code><button type="button" data-copy="${escapeHtml(command)}" aria-label="Copy ${escapeHtml(command)}">Copy</button></div></article>`;
-}
-function groupByRoute(findings, routePriorities) {
-  const grouped = /* @__PURE__ */ new Map();
-  for (const finding2 of findings) grouped.set(finding2.route, [...grouped.get(finding2.route) ?? [], finding2]);
-  return [...grouped.entries()].map(([route, routeFindings]) => ({
-    route,
-    findings: routeFindings,
-    risk: routeFindings.reduce((sum, finding2) => sum + severityWeight2(finding2) * confidenceWeight2(finding2), 0) * (routePriorities.get(route) ?? 1)
-  })).sort((a, b) => b.risk - a.risk || a.route.localeCompare(b.route));
-}
-function routeLane(group, maxRisk, route) {
-  const familyGroups = /* @__PURE__ */ new Map();
-  for (const finding2 of group.findings) familyGroups.set(finding2.family, [...familyGroups.get(finding2.family) ?? [], finding2]);
-  const segments = [...familyGroups.entries()].map(([family, findings]) => ({
-    family,
-    findings,
-    weight: findings.reduce((sum, finding2) => sum + severityWeight2(finding2) * confidenceWeight2(finding2), 0)
-  })).sort((a, b) => b.weight - a.weight || a.family.localeCompare(b.family)).map(({ family, findings, weight }, index) => `<span class="lane-segment segment-${index % 5}" style="flex-grow:${weight}" title="${escapeHtml(`${family}: ${findings.length} finding${findings.length === 1 ? "" : "s"}`)}"><span>${escapeHtml(family)}</span><b>${findings.length}</b></span>`).join("");
-  const length = Math.max(14, Math.round(group.risk / maxRisk * 100));
-  const riskText = `${group.findings.length} finding${group.findings.length === 1 ? "" : "s"}`;
-  const importCalls = route?.reachableDbCalls === void 0 ? "not available in this snapshot" : String(route.reachableDbCalls);
-  return `<details class="route-lane"><summary><span class="lane-toggle" aria-hidden="true">+</span><span class="lane-route">${escapeHtml(group.route)}</span><span class="lane-track" style="--lane-width:${length}%">${segments}</span><span class="lane-count">${riskText}</span></summary><div class="lane-details"><p>Lane length compares static risk across routes. It does not represent measured traffic.</p><p><strong>DB calls on invoked route code:</strong> ${route?.dbCalls ?? 0}. <strong>Calls in reachable imported files:</strong> ${escapeHtml(importCalls)} <span class="muted">(upper bound; not every call necessarily runs)</span></p><ul>${group.findings.map((finding2) => `<li><strong>${escapeHtml(titleFor(finding2))}</strong><span>${escapeHtml(finding2.family)}</span><code>${escapeHtml(finding2.evidence.file)}:${finding2.evidence.line}</code></li>`).join("")}</ul></div></details>`;
-}
-function reviewGroups(findings) {
-  return Object.keys(categories).map((category) => {
-    const group = findings.filter((finding2) => categoryFor(finding2.family) === category);
-    if (!group.length) return "";
-    return `<details class="review-group"><summary><span>${category}</span><span class="review-count">${group.length} to review</span></summary><ul>${group.map((finding2) => `<li><strong>${escapeHtml(titleFor(finding2))}</strong><span class="review-route">${escapeHtml(finding2.route)}</span><small><code>${escapeHtml(finding2.evidence.file)}:${finding2.evidence.line}</code><span>${escapeHtml(confidenceLabel(finding2))}</span></small></li>`).join("")}</ul></details>`;
+function technicalDetails(issue) {
+  const locations = issue.locations.map((finding2) => {
+    const route = escapeHtml(finding2.route);
+    const file = escapeHtml(finding2.evidence.file);
+    const rule = escapeHtml(finding2.ruleId);
+    const message = escapeHtml(finding2.message);
+    const line = finding2.evidence.line;
+    return "<li><strong>" + file + ":" + line + "</strong><span>" + route + "</span><code>" + rule + "</code><p>" + message + "</p></li>";
   }).join("");
+  return '<details class="technical"><summary>Technical details</summary><p>Issue ID: <code>' + escapeHtml(issue.id) + "</code></p><ul>" + locations + "</ul></details>";
 }
-function budgetSection(statuses) {
-  const increased = statuses.filter((status) => status.status === "increased");
-  const routes = new Set(statuses.map((status) => status.route)).size;
-  const summary = increased.length ? `${increased.length} route metric${increased.length === 1 ? "" : "s"} increased` : `${routes} routes tracked \xB7 no increases`;
-  const rows = (increased.length ? increased : statuses.filter((status) => status.status === "recorded" || status.status === "improved")).slice(0, 30);
-  const content = rows.length ? `<ul>${rows.map((status) => {
-    const label = status.metric === "dbCalls" ? "DB calls on invoked path" : status.metric;
-    const change = status.status === "increased" ? `increased to ${status.current} (ratchet ${status.budget})` : status.status === "recorded" ? `recorded at ${status.budget}` : `improved; ratchet now ${status.budget}`;
-    return `<li><strong>${escapeHtml(status.route)}</strong><span>${escapeHtml(label)}</span><span>${escapeHtml(change)}</span></li>`;
-  }).join("")}</ul>${increased.length === 0 ? `<p class="muted budget-explainer">First observed values become each route's ratchet. Improvements tighten it; increases never raise it automatically.</p>` : ""}${increased.length > 30 || statuses.length > 30 ? `<p class="muted budget-explainer">Showing ${rows.length} of ${increased.length || statuses.length} entries.</p>` : ""}` : `<p class="muted budget-explainer">No route budgets have been recorded yet. The first report creates them from observed route values.</p>`;
-  return `<details class="fold"><summary><span>Budgets</span><span class="fold-count">${escapeHtml(summary)}</span></summary>${content}</details>`;
+function issueCard(issue, prominent) {
+  const rule = copyFor(issue);
+  const where = issue.place;
+  const title = titleFor(issue);
+  const locationCount = databaseCount(issue);
+  const certainty = howSure(issue.representative);
+  return '<article class="issue-card' + (prominent ? " prominent" : "") + '"><div class="issue-topline"><span class="place">' + escapeHtml(where) + '</span><span class="certainty"><span aria-hidden="true">' + (certainty === "Very sure" ? "\u25CF" : certainty === "Fairly sure" ? "\u25D0" : "\u25CB") + "</span> How sure we are: " + escapeHtml(certainty) + "</span></div><h3>" + escapeHtml(title) + '</h3><p class="feeling">' + escapeHtml(rule.whatUsersFeel) + '</p><p class="fix-hint"><strong>How to fix:</strong> ' + escapeHtml(rule.howToFix) + '</p><p class="location-count">' + escapeHtml(locationCount) + "</p>" + technicalDetails(issue) + "</article>";
 }
-function changesSection(diff, waivers, today) {
-  const isCodeFinding = (finding2) => finding2.family !== "budgets-and-ci";
-  const visible = (finding2) => isCodeFinding(finding2) && !isWaived(finding2, waivers, today);
-  const resolved = diff.resolved.filter(visible);
-  const needsReview = diff.needsReview.filter(visible);
-  const newFindings = diff.new.filter(visible);
-  const oneLine2 = `${newFindings.length} new \xB7 ${resolved.length} resolved \xB7 ${needsReview.length} need review`;
-  const list = (label, findings) => findings.length ? `<div class="change-group"><h3>${label}<span>${findings.length}</span></h3><ul>${findings.map((finding2) => `<li><span>${escapeHtml(titleFor(finding2))}</span><span>${escapeHtml(finding2.route)}</span><code>${escapeHtml(finding2.evidence.file)}:${finding2.evidence.line}</code></li>`).join("")}</ul></div>` : "";
-  const body = list("New", newFindings) + list("Resolved", resolved) + list("Needs review", needsReview);
-  return `<details class="fold"><summary><span>Changes since last run</span><span class="fold-count">${escapeHtml(oneLine2)}</span></summary>${body || `<p class="muted budget-explainer">Nothing changed in the finding set since the last run.</p>`}</details>`;
+function importance2(issue, priorities) {
+  const finding2 = issue.representative;
+  const severity = finding2.severity === "critical" ? 4 : finding2.severity === "high" ? 3 : finding2.severity === "medium" ? 2 : 1;
+  const confidence = finding2.confidence === "high" ? 3 : finding2.confidence === "medium" ? 2 : 1;
+  const routeNames = [...finding2.route.matchAll(/\/(?:[^, )]+)/g)].map((match) => match[0]);
+  const routeImportance2 = priorities.get(finding2.route) ?? Math.max(1, ...routeNames.map((name2) => priorities.get(name2) ?? 1));
+  return severity * confidence * routeImportance2;
 }
-var dashboardCss = `
-:root {
-  color-scheme: light dark;
-  font-family: "Aptos", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  font-feature-settings: "tnum" 1, "ss01" 1;
-  --bg: #f3f1eb;
-  --paper: #fffefa;
-  --paper-2: #f8f6f0;
-  --ink: #19231e;
-  --muted: #647069;
-  --line: #d9ded7;
-  --accent: #ce512e;
-  --accent-strong: #a93b20;
-  --accent-soft: #f8e9e2;
-  --gold: #93651d;
-  --gold-soft: #f7efd9;
-  --green: #356d53;
-  --green-soft: #e7f1e8;
-  --deep: #15231c;
-  --deep-2: #203229;
-  --chip: #eceee8;
-  --shadow: 0 12px 32px rgba(28, 40, 32, .055);
+function groupFor(issue) {
+  return copyFor(issue).group;
 }
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 18px; }
-body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5; }
-button, code { font: inherit; }
-button, a, summary { -webkit-tap-highlight-color: transparent; }
-a { color: inherit; }
-.skip-link { position: fixed; z-index: 5; top: 10px; left: 10px; transform: translateY(-160%); padding: 9px 12px; color: #fff; background: var(--deep); border-radius: 7px; }
-.skip-link:focus { transform: translateY(0); }
-.hero { color: #f7f7f1; background: radial-gradient(ellipse at 86% 0%, rgba(74, 107, 83, .25), transparent 38%), var(--deep); }
-.hero-inner, .shell { width: min(1160px, calc(100% - 48px)); margin: 0 auto; }
-.hero-inner { padding: 25px 0 29px; }
-.masthead { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
-.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-size: 12px; font-weight: 800; letter-spacing: .14em; }
-.brandmark { display: grid; place-items: center; width: 33px; height: 33px; border: 1px solid rgba(248, 249, 240, .35); border-radius: 9px; color: #ff9b72; font-size: 15px; letter-spacing: -.04em; }
-.meta { display: flex; align-items: center; gap: 9px; color: #c3d0c6; font-size: 11px; }
-.meta-chip { border: 1px solid rgba(227, 237, 225, .16); border-radius: 6px; padding: 5px 8px; }
-.hero-copy { max-width: 790px; margin-top: 27px; }
-.eyebrow { color: #ff9b72; font-size: 10px; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
-.hero h1 { margin: 7px 0 8px; font-size: clamp(30px, 4vw, 43px); line-height: 1.08; letter-spacing: -.045em; text-wrap: balance; }
-.verdict { max-width: 720px; margin: 0; color: #f3f4ee; font-size: clamp(15px, 1.8vw, 18px); font-weight: 620; line-height: 1.45; text-wrap: pretty; }
-.disclaimer { margin: 7px 0 0; color: #b4c1b8; font-size: 11px; }
-.shell { padding: 0 0 42px; }
-.report-nav { display: flex; gap: 22px; overflow-x: auto; margin: 0 0 19px; padding: 12px 1px 10px; border-bottom: 1px solid var(--line); }
-.report-nav a { flex: none; color: var(--muted); font-size: 11px; font-weight: 650; text-decoration: none; }
-.report-nav a:hover { color: var(--accent); }
-.scale-banner { display: grid; grid-template-columns: 36px minmax(200px, 1fr) minmax(320px, 1.15fr); align-items: center; gap: 13px; margin: 0 0 18px; padding: 14px 16px; border: 1px solid #e6d5ad; border-left: 4px solid var(--gold); border-radius: 11px; background: var(--gold-soft); }
-.scale-icon { display: grid; place-items: center; width: 31px; height: 31px; border: 1px solid currentColor; border-radius: 8px; color: var(--gold); font-size: 14px; font-weight: 800; }
-.scale-copy h2 { margin: 0 0 3px; color: var(--ink); font-size: 13px; letter-spacing: -.01em; }
-.scale-copy p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
-.scale-command { min-width: 0; }
-.scale-command code { display: block; flex: 1; min-width: 0; overflow: auto; max-width: 100%; padding: 8px 10px; border: 1px solid rgba(100, 86, 52, .13); border-radius: 7px; background: rgba(255, 255, 255, .7); color: var(--ink); font-size: 10px; line-height: 1.45; white-space: nowrap; }
-.scale-command-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.scale-command button { flex: none; border: 1px solid rgba(100, 86, 52, .22); border-radius: 7px; background: transparent; color: var(--ink); padding: 6px 8px; font-size: 10px; font-weight: 700; cursor: pointer; }
-.scale-help { margin: 4px 0 0; color: var(--muted); font-size: 9px; }
-.score-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 20px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); box-shadow: var(--shadow); }
-.score { position: relative; display: grid; grid-template-columns: auto 1fr; align-content: center; align-items: baseline; column-gap: 11px; min-height: 92px; padding: 13px 19px; }
-.score + .score { border-left: 1px solid var(--line); }
-.score-label { grid-column: 1 / -1; color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
-.score-number { grid-column: 1; grid-row: 2; font-size: 31px; line-height: 1.1; letter-spacing: -.05em; font-weight: 780; }
-.score-help { grid-column: 2; grid-row: 2; color: var(--muted); font-size: 10px; }
-.score.fix .score-number { color: var(--accent); }
-.score.review .score-number { color: var(--gold); }
-.score.resolved .score-number { color: var(--green); }
-.tooltip { border-bottom: 1px dotted currentColor; cursor: help; text-decoration: none; }
-.section { margin: 0 0 16px; padding: 20px 21px; border: 1px solid var(--line); border-radius: 13px; background: var(--paper); box-shadow: var(--shadow); }
-.section-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin: 0 0 15px; }
-.section h2 { margin: 0; font-size: 17px; line-height: 1.25; letter-spacing: -.025em; }
-.section-description { max-width: 680px; margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
-.section-count { flex: none; color: var(--muted); font-size: 10px; font-weight: 700; text-align: right; }
-.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
-.fix-card { display: flex; flex-direction: column; min-width: 0; padding: 15px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 9px; background: var(--paper-2); }
-.fix-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.priority, .confidence { display: inline-flex; align-items: center; width: fit-content; padding: 4px 7px; border-radius: 5px; font-size: 9px; font-weight: 750; }
-.priority { background: var(--accent-soft); color: var(--accent-strong); letter-spacing: .06em; text-transform: uppercase; }
-.confidence { border: 1px solid var(--line); background: var(--paper); color: var(--muted); }
-.fix-card h3 { margin: 12px 0 4px; font-size: 14px; line-height: 1.35; letter-spacing: -.015em; }
-.finding-route { overflow-wrap: anywhere; margin: 0; color: var(--accent-strong); font-size: 11px; font-weight: 650; }
-.why { margin: 8px 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
-.location { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin: auto 0 10px; padding-top: 5px; color: var(--muted); font-size: 10px; }
-.location code, .review-group code, .lane-details code, .change-group code { overflow-wrap: anywhere; }
-.command-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 9px; border-top: 1px solid var(--line); }
-.command-row code { color: var(--ink); font-size: 10px; overflow-wrap: anywhere; }
-.command-row button, .scale-command button { transition: background .16s ease, color .16s ease, transform .16s ease; }
-.command-row button { flex: none; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); padding: 6px 9px; font-size: 10px; font-weight: 700; cursor: pointer; }
-.command-row button:hover, .scale-command button:hover { background: var(--deep); color: #fff; }
-button:active { transform: translateY(1px); }
-button:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.empty-note { margin: 0; padding: 10px 12px; border-left: 3px solid var(--green); background: var(--paper-2); color: var(--muted); font-size: 11px; }
-.routes { display: grid; }
-.route-lane { border-top: 1px solid var(--line); }
-.route-lane:last-child { border-bottom: 1px solid var(--line); }
-.route-lane summary { display: grid; grid-template-columns: 20px minmax(190px, 1.05fr) minmax(200px, 2fr) 94px; align-items: center; gap: 11px; padding: 10px 2px; cursor: pointer; list-style: none; }
-.route-lane summary::-webkit-details-marker, .fold summary::-webkit-details-marker, .review-group summary::-webkit-details-marker, .all-routes summary::-webkit-details-marker { display: none; }
-.lane-toggle { display: grid; place-items: center; width: 17px; height: 17px; border: 1px solid var(--line); border-radius: 5px; color: var(--muted); font-size: 12px; line-height: 1; }
-.route-lane[open] .lane-toggle { border-color: var(--accent); color: var(--accent); }
-.route-lane[open] .lane-toggle::before { content: "\u2212"; font-size: 12px; }
-.route-lane[open] .lane-toggle { font-size: 0; }
-.lane-route { min-width: 0; overflow-wrap: anywhere; color: var(--ink); font-size: 11px; font-weight: 650; }
-.lane-track { display: flex; width: var(--lane-width); min-width: 96px; max-width: 100%; height: 25px; overflow: hidden; border: 1px solid var(--line); border-radius: 5px; background: var(--paper-2); transition: width .2s ease; }
-.lane-segment { display: flex; min-width: 23px; align-items: center; justify-content: space-between; gap: 5px; overflow: hidden; padding: 0 6px; color: #253229; font-size: 9px; font-weight: 650; white-space: nowrap; }
-.segment-0 { background: repeating-linear-gradient(135deg, #f1d3c3, #f1d3c3 5px, #e8c5b3 5px, #e8c5b3 10px); }
-.segment-1 { background: repeating-linear-gradient(45deg, #dce8d9, #dce8d9 5px, #ccddca 5px, #ccddca 10px); }
-.segment-2 { background: repeating-linear-gradient(135deg, #e8e2c9, #e8e2c9 5px, #ded7b8 5px, #ded7b8 10px); }
-.segment-3 { background: repeating-linear-gradient(45deg, #d7e2e2, #d7e2e2 5px, #c8d8d8 5px, #c8d8d8 10px); }
-.segment-4 { background: repeating-linear-gradient(135deg, #e2d9ce, #e2d9ce 5px, #d8cdc0 5px, #d8cdc0 10px); }
-.lane-count { color: var(--muted); font-size: 10px; text-align: right; white-space: nowrap; }
-.lane-details { padding: 2px 10px 13px 43px; color: var(--muted); font-size: 10px; }
-.lane-details p { margin: 4px 0 8px; }
-.lane-details ul { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
-.lane-details li { display: grid; grid-template-columns: minmax(190px, 1fr) 180px minmax(180px, 1.2fr); gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); }
-.lane-details li strong { color: var(--ink); }
-.lane-details li span { color: var(--muted); }
-.show-all { display: inline-flex; margin-top: 12px; color: var(--accent-strong); font-size: 11px; font-weight: 700; text-decoration: none; }
-.show-all:hover { text-decoration: underline; }
-.all-routes { margin-top: 5px; }
-.all-routes > summary { display: inline-flex; padding: 8px 0; color: var(--accent-strong); font-size: 11px; font-weight: 700; cursor: pointer; list-style: none; }
-.all-routes > summary:hover { text-decoration: underline; }
-.empty-state { margin: 0; color: var(--muted); font-size: 11px; }
-.review-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.review-group { overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--paper-2); }
-.review-group summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 12px; color: var(--ink); font-size: 11px; font-weight: 700; cursor: pointer; list-style: none; }
-.review-group summary::after { content: "+"; color: var(--accent); font-size: 15px; }
-.review-group[open] summary::after { content: "\u2212"; }
-.review-count { margin-left: auto; color: var(--muted); font-size: 10px; font-weight: 500; }
-.review-group ul { margin: 0; padding: 0 12px 5px; list-style: none; }
-.review-group li { display: grid; gap: 3px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 11px; }
-.review-group li strong { line-height: 1.35; }
-.review-route { overflow-wrap: anywhere; color: var(--muted); font-size: 10px; }
-.review-group li small { display: flex; flex-wrap: wrap; gap: 8px; color: var(--muted); font-size: 9px; }
-.fold { overflow: hidden; margin-top: 9px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); }
-.fold > summary { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 12px 14px; color: var(--ink); font-size: 11px; font-weight: 750; cursor: pointer; list-style: none; }
-.fold > summary::before { content: "+"; color: var(--accent); font-size: 15px; }
-.fold[open] > summary::before { content: "\u2212"; }
-.fold-count { margin-left: auto; color: var(--muted); font-size: 10px; font-weight: 500; text-align: right; }
-.fold > ul, .fold > p { margin: 0; padding: 11px 15px 13px; border-top: 1px solid var(--line); }
-.fold ul { display: grid; gap: 6px; list-style: none; }
-.fold li { display: grid; grid-template-columns: minmax(200px, 1fr) 180px minmax(190px, 1.2fr); gap: 10px; font-size: 10px; }
-.budget-explainer { color: var(--muted); font-size: 10px; line-height: 1.5; }
-.change-group { padding: 12px 15px; border-top: 1px solid var(--line); }
-.change-group h3 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; font-size: 11px; }
-.change-group h3 span { color: var(--muted); font-size: 10px; font-weight: 500; }
-.change-group ul { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
-.change-group li { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(150px, .8fr) minmax(180px, 1fr); gap: 10px; font-size: 10px; }
-.change-group li > span:nth-child(2), .change-group code { color: var(--muted); }
-.footer { display: flex; justify-content: space-between; gap: 12px; padding: 16px 2px 0; color: var(--muted); font-size: 10px; }
-.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-@media (prefers-color-scheme: dark) {
-  :root { color-scheme: dark; --bg: #101613; --paper: #171f1b; --paper-2: #1c2621; --ink: #f0f3ed; --muted: #a1aea5; --line: #303d35; --accent: #ff8965; --accent-strong: #ff9a78; --accent-soft: #39251f; --gold: #e9c476; --gold-soft: #302b1e; --green: #8bc6a0; --green-soft: #1e3125; --deep: #111a15; --deep-2: #1c2a21; --chip: #25312a; --shadow: 0 14px 34px rgba(0, 0, 0, .15); }
-  .scale-banner { border-color: #594a2d; }
-  .scale-command code { border-color: #534a36; background: #20251d; }
-  .scale-command button { border-color: #62563a; }
-  .lane-segment { color: #f4f3e9; }
-  .segment-0 { background: repeating-linear-gradient(135deg, #684233, #684233 5px, #59392d 5px, #59392d 10px); }
-  .segment-1 { background: repeating-linear-gradient(45deg, #365541, #365541 5px, #2e4838 5px, #2e4838 10px); }
-  .segment-2 { background: repeating-linear-gradient(135deg, #625a38, #625a38 5px, #514c30 5px, #514c30 10px); }
-  .segment-3 { background: repeating-linear-gradient(45deg, #345050, #345050 5px, #2b4141 5px, #2b4141 10px); }
-  .segment-4 { background: repeating-linear-gradient(135deg, #5b4b3c, #5b4b3c 5px, #4d4135 5px, #4d4135 10px); }
+function filterOpen(findings, waivers, today, labels) {
+  return groupFindingsIntoIssues(findings.filter((finding2) => finding2.family !== "budgets-and-ci" && !isWaived(finding2, waivers, today)), labels);
 }
-@media (max-width: 820px) {
-  .hero-inner, .shell { width: min(100% - 32px, 680px); }
-  .scale-banner { grid-template-columns: 32px 1fr; }
-  .scale-command { grid-column: 2; }
-  .route-lane summary { grid-template-columns: 19px minmax(140px, 1fr) minmax(120px, 1.2fr) 78px; gap: 8px; }
-  .lane-segment { font-size: 8px; padding: 0 4px; }
+function simpleChangeItems(findings, labels, mark) {
+  if (!findings.length) return '<p class="quiet">None this time.</p>';
+  const issues = groupFindingsIntoIssues(findings, labels);
+  return '<ul class="change-list">' + issues.map((issue) => '<li><span class="change-mark" aria-hidden="true">' + mark + "</span><span><strong>" + escapeHtml(titleFor(issue)) + "</strong><small>" + escapeHtml(copyFor(issue).whatUsersFeel) + "</small></span></li>").join("") + "</ul>";
 }
-@media (max-width: 560px) {
-  .hero-inner, .shell { width: calc(100% - 28px); }
-  .hero-inner { padding: 18px 0 22px; }
-  .masthead { align-items: flex-start; }
-  .meta { flex-direction: column; align-items: flex-end; gap: 4px; }
-  .hero-copy { margin-top: 23px; }
-  .report-nav { gap: 17px; margin-bottom: 13px; }
-  .scale-banner { grid-template-columns: 28px minmax(0, 1fr); gap: 9px; padding: 12px; }
-  .scale-icon { width: 26px; height: 26px; }
-  .scale-command { grid-column: 1 / -1; }
-  .scale-command code { width: 100%; }
-  .scale-command-row { align-items: stretch; flex-direction: column; }
-  .scale-command button { align-self: flex-end; }
-  .score-strip { grid-template-columns: 1fr; }
-  .score { grid-template-columns: 55px 1fr; min-height: 68px; padding: 9px 13px; }
-  .score + .score { border-top: 1px solid var(--line); border-left: 0; }
-  .score-label { grid-column: 2; grid-row: 1; }
-  .score-number { grid-column: 1; grid-row: 1 / 3; font-size: 26px; }
-  .score-help { grid-column: 2; grid-row: 2; }
-  .section { padding: 15px 13px; }
-  .section-header { gap: 9px; }
-  .section h2 { font-size: 16px; }
-  .section-count { max-width: 115px; white-space: normal; }
-  .cards, .review-groups { grid-template-columns: 1fr; }
-  .route-lane summary { grid-template-columns: 18px minmax(0, 1fr) auto; gap: 7px; }
-  .lane-route { grid-column: 2; }
-  .lane-track { grid-column: 2 / 4; grid-row: 2; width: 100%; }
-  .lane-count { grid-column: 3; grid-row: 1; }
-  .lane-details { padding-left: 25px; }
-  .lane-details li, .fold li, .change-group li { grid-template-columns: 1fr; gap: 3px; }
-  .fold > summary { align-items: flex-start; }
-  .fold-count { max-width: 60%; }
-  .footer { flex-direction: column; gap: 4px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
-}
-`;
-function renderDashboard(current, previous, diff, config, waivers = [], budgetStatuses = current.budgetStatuses ?? [], cliPath = "") {
-  const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
-  const isOpen = (finding2) => !isWaived(finding2, waivers, today);
-  const isCodeFinding = (finding2) => finding2.family !== "budgets-and-ci";
-  const openFindings = current.findings.filter((finding2) => isCodeFinding(finding2) && isOpen(finding2));
-  const resolved = diff.resolved.filter((finding2) => isCodeFinding(finding2) && isOpen(finding2));
-  const needsReview = diff.needsReview.filter((finding2) => isCodeFinding(finding2) && isOpen(finding2));
-  const newFindings = diff.new.filter((finding2) => isCodeFinding(finding2) && isOpen(finding2));
-  const hasScale = Number.isFinite(config?.expectedUsers) && (config?.expectedUsers ?? 0) > 0 && Number.isFinite(config?.targetRps) && (config?.targetRps ?? 0) > 0;
-  const fixNow = hasScale ? openFindings.filter((finding2) => (finding2.severity === "high" || finding2.severity === "critical") && finding2.confidence === "high") : [];
-  const fixKeys = new Set(fixNow.map(findingId));
-  const reviewFindings = [...openFindings.filter((finding2) => !fixKeys.has(findingId(finding2))), ...needsReview];
-  const comparisonSentence = !previous ? "No previous run to compare." : newFindings.length ? `${newFindings.length} new since last run.` : "Nothing new since last run.";
-  const sentence = `${fixNow.length} ${fixNow.length === 1 ? "issue" : "issues"} worth fixing now, ${reviewFindings.length} to review. ${comparisonSentence}`;
-  const priorities = new Map(current.routes.map((route) => [route.route, route.priority]));
-  const allRouteGroups = groupByRoute(openFindings, priorities);
-  const topRoutes = allRouteGroups.slice(0, 10);
-  const maxRisk = Math.max(1, ...topRoutes.map((group) => group.risk));
-  const priorityCards = [...fixNow].sort((a, b) => {
-    const score = (finding2) => severityWeight2(finding2) * confidenceWeight2(finding2) * (priorities.get(finding2.route) ?? 1);
-    return score(b) - score(a) || a.route.localeCompare(b.route) || a.evidence.file.localeCompare(b.evidence.file) || a.evidence.line - b.evidence.line;
-  }).slice(0, 5);
-  const countByCategory = (category) => reviewFindings.filter((finding2) => categoryFor(finding2.family) === category).length;
-  const routePriority = new Map(current.routes.map((route) => [route.route, route]));
-  const routeList = topRoutes.length ? topRoutes.map((group) => routeLane(group, maxRisk, routePriority.get(group.route))).join("") : `<p class="empty-state">No route has open findings in the implemented checks.</p>`;
-  const fixes = priorityCards.length ? `<div class="cards">${priorityCards.map(findingCard).join("")}</div>` : `<p class="empty-note">${hasScale ? "No open finding currently meets the fix-first bar: high severity and high confidence." : "Severity is capped at medium until you set a scale target. The open findings are listed below for review."}</p>`;
-  const reviewContent = reviewGroups(reviewFindings) || `<p class="empty-state">Nothing needs review.</p>`;
-  const budgetContent = budgetSection(budgetStatuses);
-  const changesContent = changesSection(diff, waivers, today);
-  const scaleCommand = `node "${cliPath || "rushhour.js"}" config --expected-users 10000 --target-rps 100 --root .`;
-  const generatedAt = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
-  const routeDetails = allRouteGroups.length > 10 ? `<a class="show-all" href="#all-routes">Show all ${allRouteGroups.length} routes \u2193</a><details id="all-routes" class="all-routes"><summary>All ${allRouteGroups.length} routes</summary>${allRouteGroups.map((group) => routeLane(group, maxRisk, routePriority.get(group.route))).join("")}</details>` : "";
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Static performance and scalability review generated by Rushhour.">
-<title>${PRODUCT_NAME} \xB7 Performance review</title>
-<style>${dashboardCss}</style>
-</head>
-<body>
-<a class="skip-link" href="#main">Skip to report</a>
-<header class="hero">
-  <div class="hero-inner">
-    <div class="masthead">
-      <a class="brand" href="#main" aria-label="Rushhour report home"><span class="brandmark" aria-hidden="true">R</span><span>${PRODUCT_NAME}</span></a>
-      <div class="meta"><span class="meta-chip">${escapeHtml(current.stack.framework)}${current.stack.orm !== "none" ? ` \xB7 ${escapeHtml(current.stack.orm)}` : ""}</span><span class="meta-chip">${current.routes.length} routes</span></div>
-    </div>
-    <div class="hero-copy">
-      <div class="eyebrow">Performance &amp; scalability</div>
-      <h1>Performance review</h1>
-      <p class="verdict">${escapeHtml(sentence)}</p>
-      <p class="disclaimer">Static code and config evidence only; no runtime timings were measured.</p>
-    </div>
-  </div>
-</header>
-<main id="main" class="shell">
-  <nav class="report-nav" aria-label="Report sections"><a href="#summary">Summary</a><a href="#fix-first">Fix first</a><a href="#routes">Routes</a><a href="#review-later">Review later</a><a href="#changes">Changes</a></nav>
-  ${!hasScale ? `<aside class="scale-banner" aria-labelledby="scale-title"><span class="scale-icon" aria-hidden="true">!</span><div class="scale-copy"><h2 id="scale-title">Set your scale target</h2><p>Severity stays capped at medium until expected users and peak requests per second are set.</p></div><div class="scale-command"><div class="scale-command-row"><code>${escapeHtml(scaleCommand)}</code><button type="button" data-copy="${escapeHtml(scaleCommand)}" aria-label="Copy scale configuration command">Copy command</button></div><p class="scale-help">Run from the app root; replace the example values with your expected peak scale.</p></div></aside>` : ""}
-  <section id="summary" class="score-strip" aria-label="Issue summary">
-    <article class="score fix"><span class="score-label"><abbr class="tooltip" tabindex="0" title="High severity and high confidence findings only.">Fix now</abbr></span><strong class="score-number">${fixNow.length}</strong><span class="score-help">High severity \xB7 high confidence</span></article>
-    <article class="score review"><span class="score-label"><abbr class="tooltip" tabindex="0" title="All other open findings, plus changed evidence that needs another look.">Review</abbr></span><strong class="score-number">${reviewFindings.length}</strong><span class="score-help">Other open items \xB7 changed evidence</span></article>
-    <article class="score resolved"><span class="score-label"><abbr class="tooltip" tabindex="0" title="A finding disappeared while its source file stayed unchanged.">Resolved</abbr></span><strong class="score-number">${resolved.length}</strong><span class="score-help">Since the last run</span></article>
-  </section>
-  <section id="fix-first" class="section">
-    <div class="section-header"><div><h2>Fix first</h2><p class="section-description">Up to five high-confidence findings, ranked by severity and route importance.</p></div><span class="section-count">${Math.min(5, fixNow.length)} of ${fixNow.length}</span></div>
-    ${fixes}
-  </section>
-  <section id="routes" class="section">
-    <div class="section-header"><div><h2>Routes</h2><p class="section-description">Longer lanes mean higher relative static risk. Labeled segments show finding types; expand a route for source locations.</p></div><span class="section-count">Top ${Math.min(10, allRouteGroups.length)} \xB7 ${allRouteGroups.length} total</span></div>
-    <div class="routes">${routeList}</div>${routeDetails}
-  </section>
-  <section id="review-later" class="section">
-    <div class="section-header"><div><h2>Review later</h2><p class="section-description">Open findings grouped by area. Expand a group to see routes and exact source lines.</p></div><span class="section-count">${reviewFindings.length} items</span></div>
-    <div class="review-groups">${reviewContent}</div>
-  </section>
-  <section id="changes" class="section changes-section">
-    <div class="section-header"><div><h2>Run history</h2><p class="section-description">Each item is counted once as new, resolved, or needing review.</p></div></div>
-    ${budgetContent}${changesContent}
-  </section>
-  <footer class="footer"><span>${PRODUCT_NAME} \xB7 generated ${escapeHtml(generatedAt)}</span><span>${openFindings.length} open code findings</span></footer>
-</main>
-<script>
-document.addEventListener("click", async (event) => {
-  const button = event.target.closest("button[data-copy]");
-  if (!button) return;
-  const value = button.getAttribute("data-copy") || "";
-  try {
-    await navigator.clipboard.writeText(value);
-  } catch {
-    const field = document.createElement("textarea");
-    field.value = value; field.style.position = "fixed"; field.style.opacity = "0";
-    document.body.appendChild(field); field.select(); document.execCommand("copy"); field.remove();
+function comparisonSection(current, previous, diff, labels, hasPrevious, previousDiff) {
+  if (!hasPrevious) {
+    return '<section class="section comparison"><div class="section-heading"><div><p class="kicker">Your progress</p><h2>Now</h2></div><p class="comparison-number"><strong>' + current.length + '</strong><span>things to look at</span></p></div><p class="first-run">Run again after fixing something to see what changed.</p></section>';
   }
-  const label = button.textContent; button.textContent = "Copied";
-  setTimeout(() => { button.textContent = label; }, 1200);
-});
-</script>
-</body>
-</html>`;
+  const nowFixed = diff.resolved.length;
+  const nowNew = diff.new.length;
+  const lastFixed = previousDiff?.resolved.length ?? 0;
+  const lastNew = previousDiff?.new.length ?? 0;
+  const card = (label, count, fixed, fresh, currentCard) => '<article class="comparison-card' + (currentCard ? " current" : "") + '"><p class="comparison-label">' + label + '</p><p class="comparison-number"><strong>' + count + '</strong><span>things to look at</span></p><div class="mini-counts"><span><b>' + fixed + "</b> fixed</span><span><b>" + fresh + "</b> new</span></div></article>";
+  return '<section class="section comparison"><div class="section-heading"><div><p class="kicker">Your progress</p><h2>Before and now</h2></div></div><div class="comparison-grid">' + card("Last check", previous.length, lastFixed, lastNew, false) + card("Now", current.length, nowFixed, nowNew, true) + '</div><div class="change-columns"><div><h3><span aria-hidden="true">\u2713</span> What got better</h3>' + simpleChangeItems(diff.resolved, labels, "\u2713") + '</div><div><h3><span aria-hidden="true">+</span> What got worse</h3>' + simpleChangeItems(diff.new, labels, "+") + "</div></div></section>";
+}
+function hiddenIssues(issues) {
+  if (!issues.length) return "";
+  const byReason = {
+    "Needs another look": [],
+    "May be less noticeable": [],
+    "More to review": []
+  };
+  for (const issue of issues) {
+    if (issue.representative.confidence === "low") byReason["Needs another look"].push(issue);
+    else if (issue.representative.severity === "medium" || issue.representative.severity === "info") byReason["May be less noticeable"].push(issue);
+    else byReason["More to review"].push(issue);
+  }
+  const groups = Object.entries(byReason).filter(([, group]) => group.length).map(([reason, group]) => '<details class="hidden-group"><summary>' + reason + " <span>" + group.length + '</span></summary><div class="issue-list">' + group.map((issue) => issueCard(issue, false)).join("") + "</div></details>").join("");
+  const count = issues.length;
+  return '<details class="section hidden-section"><summary><span>' + count + " more " + (count === 1 ? "issue" : "issues") + ' hidden</span><span>Show by reason</span></summary><div class="hidden-content">' + groups + "</div></details>";
+}
+function budgetName(metric) {
+  const names = {
+    dbCalls: "database requests",
+    outboundFetches: "calls to other services",
+    sequentialAwaits: "steps that wait",
+    clientComponents: "browser-heavy parts",
+    heavyImports: "large add-ons"
+  };
+  return names[metric];
+}
+function budgetSection(statuses, labels) {
+  const visible = statuses.filter((status) => status.current > 0 || status.status === "increased" || status.status === "improved");
+  const changed = visible.filter((status) => status.status === "increased" || status.status === "improved").length;
+  const summary = visible.length ? visible.length + (visible.length === 1 ? " entry" : " entries") + " \xB7 " + changed + " changed" : "Nothing above zero";
+  const rows = visible.slice(0, 30).map((status) => {
+    const place = placeNameFromRoute(status.route, labels);
+    let value2 = status.status === "increased" ? "went up to " + status.current + " (limit " + status.budget + ")" : status.status === "recorded" ? "starting point: " + status.budget : status.status === "improved" ? "improved; new limit " + status.budget : "current: " + status.current + " (limit " + status.budget + ")";
+    return "<li><strong>" + escapeHtml(place) + "</strong><span>" + escapeHtml(budgetName(status.metric)) + "</span><span>" + escapeHtml(value2) + "</span></li>";
+  }).join("");
+  const content = rows ? '<ul class="budget-list">' + rows + "</ul>" : '<p class="quiet">No saved limits to show yet.</p>';
+  return '<details class="fold"><summary><span>Saved limits</span><span class="fold-note">' + escapeHtml(summary) + "</span></summary>" + content + "</details>";
+}
+function changesSection(diff, labels) {
+  const summary = diff.new.length + " new \xB7 " + diff.resolved.length + " fixed \xB7 " + diff.needsReview.length + " need another look";
+  const groups = [
+    ["New", diff.new, "+"],
+    ["Fixed", diff.resolved, "\u2713"],
+    ["Need another look", diff.needsReview, "\u2022"]
+  ];
+  const content = groups.filter(([, findings]) => findings.length).map(([name2, findings, mark]) => '<section class="change-group"><h3>' + name2 + " \xB7 " + findings.length + "</h3>" + simpleChangeItems([...findings], labels, mark) + "</section>").join("");
+  return '<details class="fold"><summary><span>Changes since your last check</span><span class="fold-note">' + escapeHtml(summary) + "</span></summary>" + (content || '<p class="quiet">Nothing changed.</p>') + "</details>";
+}
+var css = [
+  ":root{color-scheme:light dark;font-family:Inter,'Segoe UI',system-ui,sans-serif;font-synthesis:none;text-rendering:optimizeLegibility;--bg:#f3f5f2;--paper:#fff;--paper-soft:#f7f9f6;--ink:#17241d;--muted:#617067;--line:#dce4de;--green:#176c4b;--green-soft:#e5f3eb;--amber:#8a5712;--amber-soft:#fff2d6;--red:#a4422e;--red-soft:#fbe8e1;--hero:#10251c;--shadow:0 14px 36px rgba(22,42,30,.06}",
+  "*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);line-height:1.5}button,summary{font:inherit}a{color:inherit}.hero{background:var(--hero);color:#f5fbf6}.hero-inner,.shell{width:min(1020px,calc(100% - 40px));margin:auto}.hero-inner{padding:24px 0 30px}.masthead,.brand,.hero-meta,.section-heading,.issue-topline,.section-header,.comparison-grid,.mini-counts,.change-columns,.fold>summary{display:flex;justify-content:space-between;align-items:center;gap:16px}.brand{text-decoration:none;font-size:13px;font-weight:850;letter-spacing:.13em}.brand-icon{width:34px;height:34px;border:1px solid #6fa58a;border-radius:10px;display:grid;place-items:center;color:#84d6ae;font-size:17px}.hero-meta{font-size:12px;color:#c4d6ca}.hero-copy{max-width:760px;margin-top:35px}.kicker{text-transform:uppercase;letter-spacing:.13em;color:#168052;font-size:10px;font-weight:800;margin:0 0 5px}.hero .kicker{color:#7bd3a4}.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.03;letter-spacing:-.055em;margin:0 0 12px}.verdict{font-size:clamp(16px,2.4vw,21px);font-weight:650;max-width:720px;margin:0}.disclaimer{font-size:12px;color:#c4d6ca;margin:11px 0 0}.shell{padding:22px 0 50px}.section{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px;margin:0 0 16px;box-shadow:var(--shadow)}.section-heading{align-items:flex-end;margin-bottom:15px}.section-heading h2,.section-header h2{font-size:21px;letter-spacing:-.035em;margin:0}.section-heading .kicker{margin:0 0 5px}.comparison-grid{align-items:stretch}.comparison-card{flex:1;min-width:0;padding:17px 19px;border:1px solid var(--line);border-radius:12px;background:var(--paper-soft)}.comparison-card.current{border-color:#75bb91;background:var(--green-soft)}.comparison-label{margin:0 0 10px;color:var(--muted);font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.08em}.comparison-number{display:flex;align-items:baseline;gap:9px;margin:0}.comparison-number strong{font-size:43px;line-height:1;font-weight:800;letter-spacing:-.06em}.comparison-number span{color:var(--muted);font-size:13px}.mini-counts{justify-content:flex-start;margin-top:13px;color:var(--muted);font-size:12px}.mini-counts span{padding:5px 8px;border:1px solid var(--line);border-radius:20px}.mini-counts b{color:var(--ink)}.first-run{margin:14px 0 0;padding:12px 14px;border-radius:9px;background:var(--paper-soft);color:var(--muted);font-size:13px}.change-columns{align-items:flex-start;margin-top:20px}.change-columns>div{flex:1;min-width:0}.change-columns h3{margin:0 0 9px;font-size:14px}.change-columns h3 span{color:var(--green);margin-right:5px}.change-columns>div:last-child h3 span{color:var(--amber)}.change-list{list-style:none;margin:0;padding:0}.change-list li{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.change-mark{flex:none;width:22px;height:22px;display:grid;place-items:center;border:1px solid currentColor;border-radius:50%;font-size:12px;font-weight:800;color:var(--green)}.change-columns>div:last-child .change-mark{color:var(--amber)}.change-list strong{display:block;font-size:12px}.change-list small{display:block;color:var(--muted);font-size:11px;margin-top:2px}.section-header{align-items:flex-end;margin-bottom:14px}.section-header p{margin:5px 0 0;color:var(--muted);font-size:13px}.section-count{color:var(--muted);font-size:12px}.issue-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.issue-card{min-width:0;padding:17px;border:1px solid var(--line);border-radius:12px;background:var(--paper-soft)}.issue-card.prominent{border-left:4px solid var(--green)}.issue-topline{align-items:flex-start;font-size:11px}.place{color:var(--green);font-weight:750}.certainty{color:var(--muted);text-align:right}.certainty span{font-size:12px}.issue-card h3{font-size:16px;line-height:1.3;letter-spacing:-.02em;margin:13px 0 5px}.feeling{margin:0;color:var(--muted);font-size:13px}.fix-hint{margin:11px 0 0;font-size:12px}.fix-hint strong{color:var(--green)}.location-count{display:inline-flex;margin:12px 0 0;padding:5px 9px;border-radius:6px;background:#eaf0eb;color:#364b3d;font-size:11px;font-weight:700}.technical{margin-top:12px;border-top:1px solid var(--line);padding-top:9px}.technical summary{cursor:pointer;color:var(--muted);font-size:11px;font-weight:650}.technical p{font-size:10px;color:var(--muted)}.technical ul{list-style:none;padding:0;margin:8px 0}.technical li{padding:9px 0;border-top:1px solid var(--line);font-size:10px;overflow-wrap:anywhere}.technical li strong,.technical li span,.technical li code{display:block}.technical li span{color:var(--muted);margin:2px 0}.technical li p{margin:3px 0}.quiet{color:var(--muted);font-size:12px;margin:0;padding:8px 0}.hidden-section{padding:0;overflow:hidden}.hidden-section>summary{cursor:pointer;list-style:none;padding:16px 20px;font-size:14px;font-weight:750}.hidden-section>summary::-webkit-details-marker,.fold>summary::-webkit-details-marker{display:none}.hidden-section>summary span:last-child{font-size:11px;color:var(--muted);font-weight:500}.hidden-content{padding:0 18px 16px}.hidden-group{border-top:1px solid var(--line)}.hidden-group summary{padding:12px 2px;cursor:pointer;font-size:12px;font-weight:700;list-style:none}.hidden-group summary span{float:right;color:var(--muted)}.hidden-group .issue-list{padding:0 0 12px}.scale-note{display:flex;gap:13px;align-items:flex-start;margin:0 0 16px;padding:15px 17px;border:1px solid #ebd09a;border-radius:12px;background:var(--amber-soft)}.scale-mark{width:24px;height:24px;border:1px solid var(--amber);color:var(--amber);border-radius:50%;display:grid;place-items:center;flex:none;font-weight:800}.scale-note h2{font-size:14px;margin:0 0 4px}.scale-note p{font-size:12px;color:var(--muted);margin:0}.scale-top{margin:10px 0 0!important;padding-left:18px}.scale-top li{margin:4px 0}.fold{overflow:hidden;margin-top:9px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}.fold>summary{padding:13px 15px;cursor:pointer;list-style:none;font-size:12px;font-weight:750}.fold>summary:before{content:'+';margin-right:9px;color:var(--green)}.fold[open]>summary:before{content:'\u2212'}.fold-note{margin-left:auto;color:var(--muted);font-size:11px;font-weight:500;text-align:right}.budget-list{display:grid;gap:7px;list-style:none;margin:0;padding:12px 15px;border-top:1px solid var(--line)}.budget-list li{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;font-size:11px}.budget-list li span{color:var(--muted)}.change-group{padding:12px 15px;border-top:1px solid var(--line)}.change-group h3{font-size:12px;margin:0 0 6px}.footer{padding:12px 2px;color:var(--muted);font-size:11px}.skip-link{position:absolute;left:-10000px}.skip-link:focus{left:10px;top:10px;background:var(--paper);padding:8px;z-index:2}button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #168052;outline-offset:3px}",
+  "@media(prefers-color-scheme:dark){:root{--bg:#101713;--paper:#17211b;--paper-soft:#1d2a22;--ink:#eff7f0;--muted:#aabbb0;--line:#34453a;--green:#83d1a1;--green-soft:#20382a;--amber:#f0c878;--amber-soft:#352e1e;--red:#ff987a;--red-soft:#39251f;--hero:#0d2018;--shadow:0 16px 38px rgba(0,0,0,.18)}.location-count{background:#2b3c31;color:#e7f2e9}}",
+  ".area-list{list-style:none;display:grid;gap:7px;padding:10px 14px 13px;margin:0}.area-list li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:11px}.area-list li span{flex:none;color:var(--muted)}",
+  "@media(max-width:680px){.hero-inner,.shell{width:calc(100% - 28px)}.hero-inner{padding:18px 0 23px}.hero-copy{margin-top:27px}.hero-meta{font-size:10px}.section{padding:16px 14px;border-radius:13px}.section-heading{align-items:flex-start}.comparison-grid,.change-columns{flex-direction:column}.comparison-card{width:100%}.issue-list{grid-template-columns:1fr}.issue-topline{gap:8px}.certainty{max-width:55%}.budget-list li{grid-template-columns:1fr;gap:2px;padding:7px 0;border-bottom:1px solid var(--line)}.fold>summary{align-items:flex-start}.fold-note{max-width:55%}.scale-note{padding:12px}.section-header{gap:8px}.section-count{max-width:100px;text-align:right}}",
+  "@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}"
+].join("\n");
+function renderDashboard(current, previous, diff, config, waivers = [], budgetStatuses = current.budgetStatuses ?? [], _cliPath = "", labels = {}) {
+  const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  const currentIssues = filterOpen(current.findings, waivers, today, labels);
+  const previousIssues = previous ? filterOpen(previous.findings, waivers, today, labels) : [];
+  const priorities = new Map(current.routes.map((route) => [route.route, route.priority]));
+  const ranked = [...currentIssues].sort((a, b) => importance2(b, priorities) - importance2(a, priorities) || titleFor(a).localeCompare(titleFor(b)) || a.file.localeCompare(b.file));
+  const top = ranked.slice(0, 5);
+  const hidden = ranked.slice(5);
+  const hasScale = Number.isFinite(config?.expectedUsers) && (config?.expectedUsers ?? 0) > 0 && Number.isFinite(config?.targetRps) && (config?.targetRps ?? 0) > 0;
+  const highItems = currentIssues.filter((issue) => ["critical", "high"].includes(issue.representative.severity) && issue.representative.confidence === "high");
+  const status = currentIssues.length === 0 ? "Looking good" : !hasScale ? "Okay for now" : highItems.length ? "Needs attention" : "Okay for now";
+  const reason = currentIssues.length === 0 ? "Your current check found no problems in the patterns it knows." : !hasScale ? "Without an idea of how busy your app will be, we cannot sort these by impact. " + currentIssues.length + " " + (currentIssues.length === 1 ? "thing may slow" : "things may slow") + " your app as more people use it." : highItems.length ? highItems.length + " things are likely to slow your app down as more people use it." : currentIssues.length + " things are worth reviewing before your app gets busier.";
+  const verdict = '<p class="verdict">' + escapeHtml(reason) + "</p>";
+  const items = top.length ? '<div class="issue-list">' + top.map((issue) => issueCard(issue, true)).join("") + "</div>" : '<p class="quiet">You have nothing to fix from this check.</p>';
+  const scaleTop = !hasScale && ranked.length ? '<p class="scale-top-label"><strong>Start with these first:</strong></p><ol class="scale-top">' + ranked.slice(0, 3).map((issue) => "<li>" + escapeHtml(titleFor(issue)) + "</li>").join("") + "</ol>" : "";
+  const scaleNote = !hasScale ? '<aside class="scale-note"><span class="scale-mark" aria-hidden="true">i</span><div><h2>Help us sort these by what matters most</h2><p>Tell your coding assistant how many people you expect and how busy your app might get. It can save this once in your project settings.</p>' + scaleTop + "</div></aside>" : "";
+  const generatedAt = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  const checkCount = current.routes.length;
+  const basics = '<header class="hero"><div class="hero-inner"><div class="masthead"><a class="brand" href="#main" aria-label="Rushhour report home"><span class="brand-icon" aria-hidden="true">\u2197</span><span>' + escapeHtml(PRODUCT_NAME.toUpperCase()) + '</span></a><div class="hero-meta"><span>' + checkCount + " " + (checkCount === 1 ? "part" : "parts") + ' of your app checked</span></div></div><div class="hero-copy"><p class="kicker">Your app at a glance</p><h1>' + escapeHtml(status) + "</h1>" + verdict + '<p class="disclaimer">This check reads your code; it does not measure live speed.</p></div></div></header>';
+  const progress = comparisonSection(currentIssues, previousIssues, diff, labels, Boolean(previous), previous?.lastDiff);
+  const left = '<section class="section"><div class="section-header"><div><p class="kicker">Next steps</p><h2>What\u2019s left</h2><p>Start with these. They are the issues people are most likely to notice.</p></div><span class="section-count">' + top.length + " shown</span></div>" + items + "</section>";
+  const extra = hiddenIssues(hidden);
+  const technicalCategories = groupNames.map((group) => {
+    const matches = currentIssues.filter((issue) => groupFor(issue) === group);
+    if (!matches.length) return "";
+    const text = matches.length + " " + (matches.length === 1 ? "issue" : "issues");
+    const rows = matches.map((issue) => "<li><strong>" + escapeHtml(titleFor(issue)) + "</strong><span>" + escapeHtml(databaseCount(issue)) + "</span></li>").join("");
+    return '<details class="hidden-group"><summary>' + escapeHtml(group) + " <span>" + text + '</span></summary><ul class="area-list">' + rows + "</ul></details>";
+  }).join("");
+  const remaining = '<details class="fold"><summary><span>Browse all by area</span><span class="fold-note">' + currentIssues.length + ' total</span></summary><div class="hidden-content">' + (technicalCategories || '<p class="quiet">Nothing else to show.</p>') + "</div></details>";
+  const history = previous ? changesSection(diff, labels) : "";
+  const otherDetails = extra + remaining + budgetSection(budgetStatuses, labels) + history;
+  return [
+    "<!doctype html>",
+    '<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="A plain-language summary of your app performance review."><title>' + escapeHtml(PRODUCT_NAME) + " \xB7 Your app at a glance</title><style>" + css + "</style></head><body>",
+    '<a class="skip-link" href="#main">Skip to report</a>',
+    basics,
+    '<main id="main" class="shell">',
+    scaleNote,
+    progress,
+    left,
+    otherDetails,
+    '<footer class="footer">' + escapeHtml(PRODUCT_NAME) + " \xB7 checked " + escapeHtml(generatedAt) + "</footer>",
+    "</main></body></html>"
+  ].join("\n");
+}
+
+// src/report/finding-identity.ts
+var import_node_crypto3 = require("node:crypto");
+var import_node_path10 = require("node:path");
+var import_ts_morph8 = __toESM(require_ts_morph(), 1);
+function normalizedHash(code) {
+  const normalized = code.replace(/\s+/g, " ").trim();
+  return (0, import_node_crypto3.createHash)("sha256").update(normalized).digest("hex").slice(0, 24);
+}
+function functionName(node) {
+  if (!node) return "unknown";
+  if (import_ts_morph8.Node.isConstructorDeclaration(node)) return "constructor";
+  if (import_ts_morph8.Node.isFunctionDeclaration(node) || import_ts_morph8.Node.isMethodDeclaration(node) || import_ts_morph8.Node.isGetAccessorDeclaration(node) || import_ts_morph8.Node.isSetAccessorDeclaration(node)) return node.getName() || "callback";
+  const parent = node.getParent();
+  if (import_ts_morph8.Node.isVariableDeclaration(parent)) return parent.getName();
+  if (import_ts_morph8.Node.isPropertyAssignment(parent) || import_ts_morph8.Node.isPropertyDeclaration(parent)) return parent.getName();
+  if (import_ts_morph8.Node.isParameterDeclaration(parent)) return parent.getName();
+  return "callback";
+}
+function positionIndex(sourceFile) {
+  const text = sourceFile.getFullText();
+  const lineStarts = [0];
+  for (let index = 0; index < text.length; index++) if (text[index] === "\n") lineStarts.push(index + 1);
+  return { text, lineStarts };
+}
+function identityAt(sourceFile, line, index) {
+  const lineStart = index.lineStarts[line - 1] ?? 0;
+  const lineEnd = index.text.indexOf("\n", lineStart);
+  const lineText = index.text.slice(lineStart, lineEnd < 0 ? index.text.length : lineEnd);
+  const firstCodeCharacter = lineText.search(/\S/);
+  const character = firstCodeCharacter < 0 ? 0 : firstCodeCharacter;
+  let node;
+  try {
+    node = sourceFile.getDescendantAtPos(lineStart + character);
+  } catch {
+    node = void 0;
+  }
+  while (node && !import_ts_morph8.Node.isStatement(node)) node = node.getParent();
+  const statement = node;
+  const owner = statement?.getAncestors().find(import_ts_morph8.Node.isFunctionLikeDeclaration);
+  const code = statement?.getText() ?? sourceFile.getFullText();
+  return { enclosingFunction: functionName(owner), normalizedCodeHash: normalizedHash(code) };
+}
+function attachFindingIdentity(findings, sourceFiles, root) {
+  const files = new Map(sourceFiles.map((file) => [(0, import_node_path10.resolve)(file.getFilePath()), file]));
+  const lineCache = /* @__PURE__ */ new Map();
+  const indexes = /* @__PURE__ */ new Map();
+  return findings.map((finding2) => {
+    const filePath = (0, import_node_path10.resolve)(root, finding2.evidence.file);
+    const key = `${filePath}:${finding2.evidence.line}`;
+    let identity = lineCache.get(key);
+    if (!identity) {
+      const sourceFile = files.get(filePath);
+      if (sourceFile) {
+        let index = indexes.get(filePath);
+        if (!index) {
+          index = positionIndex(sourceFile);
+          indexes.set(filePath, index);
+        }
+        identity = identityAt(sourceFile, finding2.evidence.line, index);
+      } else identity = { enclosingFunction: "unknown", normalizedCodeHash: normalizedHash(finding2.family + " " + finding2.message) };
+      lineCache.set(key, identity);
+    }
+    return { ...finding2, identity };
+  });
 }
 
 // src/cli.ts
@@ -278538,12 +278504,17 @@ function scanOptions(args) {
   if (maxFiles !== void 0 && (!Number.isInteger(maxFiles) || maxFiles < 1)) throw new Error("--max-files must be a positive integer.");
   return { maxFiles, includeTests: args.includes("--include-tests") };
 }
+async function readPlaceLabels(root) {
+  const raw = await readJson((0, import_node_path11.join)(root, "." + PRODUCT_NAME, "labels.json"), {});
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  return Object.fromEntries(Object.entries(raw).filter((entry) => typeof entry[1] === "string").map(([route, label]) => [route, label.trim()]).filter(([, label]) => Boolean(label)));
+}
 async function makeSnapshot(root, options = scanOptions([])) {
   const result = detect(root, options);
   try {
-    const config = await readJson((0, import_node_path10.join)(root, `.${PRODUCT_NAME}`, "config.json"), null);
+    const config = await readJson((0, import_node_path11.join)(root, `.${PRODUCT_NAME}`, "config.json"), null);
     const scale = { expectedUsers: config?.expectedUsers ?? null, targetRps: config?.targetRps ?? null };
-    const findings = result.stack.supported ? runRules(FAMILIES, {
+    const rawFindings = result.stack.supported ? runRules(FAMILIES, {
       root: result.root,
       stack: result.stack,
       project: result.project.project,
@@ -278552,15 +278523,16 @@ async function makeSnapshot(root, options = scanOptions([])) {
       sourceRoutes: result.project.sourceRoutes,
       items: CATALOG_ITEMS
     }, scale) : [];
+    const findings = attachFindingIdentity(rawFindings, result.project.sourceFiles, root);
     const fileHashes = {};
     for (const file of result.project.sourceFiles) {
-      const rel = (0, import_node_path10.relative)(root, file.getFilePath()).split(import_node_path10.sep).join("/");
-      fileHashes[rel] = (0, import_node_crypto3.createHash)("sha256").update(await (0, import_promises2.readFile)(file.getFilePath())).digest("hex");
+      const rel = (0, import_node_path11.relative)(root, file.getFilePath()).split(import_node_path11.sep).join("/");
+      fileHashes[rel] = (0, import_node_crypto4.createHash)("sha256").update(await (0, import_promises2.readFile)(file.getFilePath())).digest("hex");
     }
     for (const finding2 of findings) {
       if (fileHashes[finding2.evidence.file]) continue;
       try {
-        fileHashes[finding2.evidence.file] = (0, import_node_crypto3.createHash)("sha256").update(await (0, import_promises2.readFile)((0, import_node_path10.resolve)(root, finding2.evidence.file))).digest("hex");
+        fileHashes[finding2.evidence.file] = (0, import_node_crypto4.createHash)("sha256").update(await (0, import_promises2.readFile)((0, import_node_path11.resolve)(root, finding2.evidence.file))).digest("hex");
       } catch {
       }
     }
@@ -278575,10 +278547,10 @@ async function makeSnapshot(root, options = scanOptions([])) {
     disposeProject(result.project);
   }
 }
-function compactFindings(findings, limit) {
+function compactFindings(findings, limit, labels = {}) {
   return findings.slice(0, limit).map((finding2) => ({
     rule: finding2.ruleId,
-    id: findingId(finding2),
+    id: findingId(finding2, labels),
     route: redact(finding2.route),
     file: redact(finding2.evidence.file),
     line: finding2.evidence.line,
@@ -278612,7 +278584,7 @@ function isCurrentDiff(diff) {
 async function main() {
   const args = process.argv.slice(2);
   const command = args[0] && !args[0].startsWith("-") ? args[0] : "scan";
-  const root = (0, import_node_path10.resolve)(value(args, "--root") ?? process.cwd());
+  const root = (0, import_node_path11.resolve)(value(args, "--root") ?? process.cwd());
   const options = scanOptions(args);
   if (command === "config") {
     const usersRaw = value(args, "--expected-users");
@@ -278623,7 +278595,7 @@ async function main() {
       throw new Error("config requires --expected-users <positive integer> and --target-rps <positive number>.");
     }
     await initializeState(root);
-    const path = (0, import_node_path10.join)(root, `.${PRODUCT_NAME}`, "config.json");
+    const path = (0, import_node_path11.join)(root, `.${PRODUCT_NAME}`, "config.json");
     const config = await readJson(path, { expectedUsers: null, targetRps: null, scaleNotes: "", scaleGate: { expectedUsers: 1e4, targetRps: 100 } });
     const updated = { ...config, expectedUsers, targetRps, scaleNotes: "Scale target configured by the developer." };
     await (0, import_promises2.writeFile)(path, JSON.stringify(updated, null, 2) + "\n", "utf8");
@@ -278631,9 +278603,9 @@ async function main() {
     return;
   }
   if (command === "coverage" || args.includes("--coverage")) {
-    const config = await readJson((0, import_node_path10.join)(root, `.${PRODUCT_NAME}`, "config.json"), null);
+    const config = await readJson((0, import_node_path11.join)(root, `.${PRODUCT_NAME}`, "config.json"), null);
     const result = detect(root, options);
-    const budgets = await readJson((0, import_node_path10.join)(root, `.${PRODUCT_NAME}`, "budgets.json"), { version: 1, routes: {} });
+    const budgets = await readJson((0, import_node_path11.join)(root, `.${PRODUCT_NAME}`, "budgets.json"), { version: 1, routes: {} });
     const hasBudgets = Object.keys(budgets.routes ?? {}).length > 0;
     try {
       const scaleContext = { expectedUsers: config?.expectedUsers ?? null, targetRps: config?.targetRps ?? null };
@@ -278663,6 +278635,7 @@ Warnings: ${result.project.warnings.join(" ")}` : "") + "\n");
     return;
   }
   if (["scan", "audit", "fix"].includes(command)) {
+    const labels = await readPlaceLabels(root);
     const snapshot = await makeSnapshot(root, options);
     const ruleFilter = value(args, "--rule");
     const findings = ruleFilter ? snapshot.findings.filter((finding2) => finding2.family === ruleFilter) : snapshot.findings;
@@ -278678,12 +278651,12 @@ Warnings: ${result.project.warnings.join(" ")}` : "") + "\n");
       ...snapshot.scanWarnings ? { warnings: snapshot.scanWarnings } : {},
       ruleSummary: ruleSummary(findings, ruleFilter),
       byRoute: byRoute(selectedFindings),
-      findings: compactFindings(selectedFindings, limit),
+      findings: compactFindings(selectedFindings, limit, labels),
       truncated: findings.length > limit
     };
     if (args.includes("--ci")) {
       const previous = await readSnapshot(root);
-      const diff = diffSnapshots(previous, snapshot);
+      const diff = diffSnapshots(previous, snapshot, labels);
       const failOn = (value(args, "--fail-on") ?? "critical").split(",").map((part) => part.trim());
       const critical = snapshot.findings.some((finding2) => finding2.severity === "critical");
       const failOnNew = failOn.includes("new") || failOn.includes("regression");
@@ -278699,21 +278672,22 @@ Warnings: ${result.project.warnings.join(" ")}` : "") + "\n");
   if (command === "report" || command === "recheck") {
     await initializeState(root);
     const previous = await readSnapshot(root);
-    const snapshot = await makeSnapshot(root);
+    const labels = await readPlaceLabels(root);
+    const snapshot = await makeSnapshot(root, scanOptions([]));
     const unchanged = previous && snapshotSignature(previous) === snapshotSignature(snapshot);
-    const diff = command === "report" && unchanged && isCurrentDiff(previous?.lastDiff) ? previous.lastDiff : diffSnapshots(previous, snapshot);
-    const config = await readJson((0, import_node_path10.join)(root, `.${PRODUCT_NAME}`, "config.json"), null);
-    const waivers = await readJson((0, import_node_path10.join)(root, `.${PRODUCT_NAME}`, "waivers.json"), []);
-    const budgetPath = (0, import_node_path10.join)(root, `.${PRODUCT_NAME}`, "budgets.json");
+    const diff = command === "report" && unchanged && isCurrentDiff(previous?.lastDiff) ? previous.lastDiff : diffSnapshots(previous, snapshot, labels);
+    const config = await readJson((0, import_node_path11.join)(root, `.${PRODUCT_NAME}`, "config.json"), null);
+    const waivers = await readJson((0, import_node_path11.join)(root, `.${PRODUCT_NAME}`, "waivers.json"), []);
+    const budgetPath = (0, import_node_path11.join)(root, `.${PRODUCT_NAME}`, "budgets.json");
     const existingBudgets = await readJson(budgetPath, { version: 1, routes: {} });
     const { config: budgets, statuses: budgetStatuses } = ratchetBudgets(existingBudgets, snapshot.routes);
     await (0, import_promises2.writeFile)(budgetPath, JSON.stringify(budgets, null, 2) + "\n", "utf8");
     const state = { ...snapshot, budgetStatuses, lastDiff: diff };
     await writeSnapshot(root, state);
     const report = renderReport(state, FAMILIES, CATALOG_ITEMS, diff, scaleState(config), waivers, budgetStatuses);
-    await (0, import_promises2.writeFile)((0, import_node_path10.join)(root, `.${PRODUCT_NAME}`, "report.md"), report, "utf8");
-    const dashboardPath = (0, import_node_path10.join)(root, `.${PRODUCT_NAME}`, "report.html");
-    await (0, import_promises2.writeFile)(dashboardPath, renderDashboard(state, previous, diff, config, waivers, budgetStatuses, (0, import_node_path10.resolve)(process.argv[1] ?? "rushhour.js")), "utf8");
+    await (0, import_promises2.writeFile)((0, import_node_path11.join)(root, `.${PRODUCT_NAME}`, "report.md"), report, "utf8");
+    const dashboardPath = (0, import_node_path11.join)(root, `.${PRODUCT_NAME}`, "report.html");
+    await (0, import_promises2.writeFile)(dashboardPath, renderDashboard(state, previous, diff, config, waivers, budgetStatuses, (0, import_node_path11.resolve)(process.argv[1] ?? "rushhour.js"), labels), "utf8");
     if (args.includes("--open")) openDashboard(dashboardPath);
     process.stdout.write(JSON.stringify({ product: PRODUCT_NAME, report: `.${PRODUCT_NAME}/report.md`, dashboard: `.${PRODUCT_NAME}/report.html`, opened: args.includes("--open"), findings: snapshot.findings.length, resolved: diff.resolved.length, needsReview: diff.needsReview.length, new: diff.new.length }) + "\n");
     return;

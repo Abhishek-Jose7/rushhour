@@ -1,6 +1,13 @@
 import { SyntaxKind, type CallExpression } from "ts-morph";
 import type { RuleDefinition } from "../types.js";
+import { callTargetBodies, callTargetContains } from "../../detect/call-path.js";
 import { finding, hasTimeoutOrSignal, isCallInsideLoop, isFetchCall } from "../helpers.js";
+
+function isDatabaseCall(call: CallExpression, orm: string): boolean {
+  const name = call.getExpression().getText().split(".").pop() ?? "";
+  return /^(findMany|findFirst|findUnique|findOne|query|execute|select|\$queryRaw|\$executeRaw)$/i.test(name)
+    && (name.toLowerCase() !== "select" || orm === "drizzle");
+}
 
 export const nPlusOneRule: RuleDefinition = {
   family: "n-plus-one", tier: 1, minEvidence: "static", confidence: "high",
@@ -11,9 +18,10 @@ export const nPlusOneRule: RuleDefinition = {
     const findings = [];
     for (const sourceFile of ctx.sourceFiles) {
       for (const call of sourceFile.getDescendantsOfKind(SyntaxKind.CallExpression)) {
-        const name = call.getExpression().getText().split(".").pop() ?? "";
-        if (!/^(findMany|findFirst|findUnique|findOne|query|execute|select|\$queryRaw|\$executeRaw)$/i.test(name) || !isCallInsideLoop(call)) continue;
-        findings.push(finding(ctx, this, call, "Database query runs inside an iteration."));
+        if (!isCallInsideLoop(call)) continue;
+        const directDatabaseWork = isDatabaseCall(call, ctx.stack.orm);
+        if (!directDatabaseWork && (!callTargetBodies(call).length || !callTargetContains(call, (nested) => isDatabaseCall(nested, ctx.stack.orm)))) continue;
+        findings.push(finding(ctx, this, call, "A database request runs for each item in this loop."));
       }
     }
     return findings;

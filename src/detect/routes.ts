@@ -1,7 +1,8 @@
 import { dirname, relative, resolve, sep } from "node:path";
 import { existsSync, readFileSync } from "node:fs";
-import { Node, SyntaxKind, type CallExpression, type Node as MorphNode, type Project, type SourceFile } from "ts-morph";
+import { SyntaxKind, type Project, type SourceFile } from "ts-morph";
 import type { RouteInventory } from "./types.js";
+import { countCallsOnPath, exportedEntryBodies } from "./call-path.js";
 import { hasOrderedWrite } from "../rules/helpers.js";
 
 const dbCall = /^(findMany|findFirst|findUnique|findOne|create|update|delete|upsert|query|execute|select|insert|updateTable|deleteFrom|\$queryRaw|\$executeRaw)$/i;
@@ -144,65 +145,8 @@ function importTree(project: Project, entry: SourceFile, root: string, aliases: 
   return [...visited.values()];
 }
 
-function functionBody(node: MorphNode): MorphNode | undefined {
-  if (Node.isFunctionDeclaration(node) || Node.isMethodDeclaration(node) || Node.isArrowFunction(node) || Node.isFunctionExpression(node)) return node.getBody();
-  if (Node.isVariableDeclaration(node)) {
-    const initializer = node.getInitializer();
-    if (Node.isArrowFunction(initializer) || Node.isFunctionExpression(initializer)) return initializer.getBody();
-  }
-  return undefined;
-}
-
-function exportedEntryBodies(file: SourceFile): MorphNode[] {
-  const declarations = [...file.getExportedDeclarations().values()].flat();
-  return declarations.map(functionBody).filter((body): body is MorphNode => Boolean(body));
-}
-
-function invokedCallback(node: MorphNode): boolean {
-  const parent = node.getParent();
-  if (!Node.isCallExpression(parent)) return false;
-  const name = parent.getExpression().getText().split(".").pop() ?? "";
-  if (parent.getExpression() === node) return true; // IIFE
-  return parent.getArguments().includes(node) && /^(map|flatMap|forEach|reduce|reduceRight|filter|some|every|then|catch|finally)$/.test(name);
-}
-
-function callsOnExecutedPath(body: MorphNode): CallExpression[] {
-  const calls: CallExpression[] = [];
-  const visit = (node: MorphNode, isRoot = false) => {
-    if (!isRoot && Node.isFunctionLikeDeclaration(node) && !invokedCallback(node)) return;
-    if (Node.isCallExpression(node)) calls.push(node);
-    node.forEachChild((child) => visit(child));
-  };
-  visit(body, true);
-  return calls;
-}
-
-function callTargetBodies(call: CallExpression): MorphNode[] {
-  let symbol = call.getExpression().getSymbol();
-  if (symbol) symbol = symbol.getAliasedSymbol() ?? symbol;
-  return (symbol?.getDeclarations() ?? []).map(functionBody).filter((body): body is MorphNode => Boolean(body));
-}
-
 function routeHandlerDbCalls(file: SourceFile): number {
-  const queue = exportedEntryBodies(file);
-  const visitedBodies = new Set<string>();
-  let count = 0;
-  while (queue.length) {
-    const body = queue.shift()!;
-    const source = body.getSourceFile();
-    const bodyKey = `${source.getFilePath()}:${body.getStart()}`;
-    if (visitedBodies.has(bodyKey)) continue;
-    visitedBodies.add(bodyKey);
-    for (const call of callsOnExecutedPath(body)) {
-      const method = call.getExpression().getText().split(".").pop() ?? "";
-      if (dbCall.test(method)) {
-        count++;
-        continue;
-      }
-      queue.push(...callTargetBodies(call));
-    }
-  }
-  return count;
+  return countCallsOnPath(exportedEntryBodies(file), (call) => dbCall.test(call.getExpression().getText().split(".").pop() ?? ""));
 }
 
 function implicitParents(project: Project, sourceFile: SourceFile, detectedKind: RouteInventory["kind"], root: string): SourceFile[] {

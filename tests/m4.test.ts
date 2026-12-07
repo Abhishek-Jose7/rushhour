@@ -8,6 +8,7 @@ import { ratchetBudgets } from "../src/state/budgets.js";
 import type { Finding } from "../src/rules/types.js";
 import type { Snapshot, ToolConfig } from "../src/state/state.js";
 import { CATALOG_ITEMS, FAMILIES } from "../src/catalog/seed.generated.js";
+import { runRules } from "../src/rules/registry.js";
 
 describe("M4 route budgets and rechecks", () => {
   it("normalizes App Router groups and dynamic segments to URL routes", () => {
@@ -32,6 +33,27 @@ describe("M4 route budgets and rechecks", () => {
       const route = result.project.routes.find((entry) => entry.route === "/api/users");
       expect(route?.dbCalls).toBe(1);
       expect(route?.reachableDbCalls).toBe(3);
+    } finally { disposeProject(result.project); }
+  });
+
+  it("follows route calls through service, repository class, and object methods", () => {
+    const result = detect("fixtures/drizzle-repository-bad");
+    try {
+      const route = result.project.routes.find((entry) => entry.route === "/api/users");
+      expect(route?.dbCalls).toBe(4);
+      expect(route?.dbCalls).toBeGreaterThan(0);
+      expect(route?.reachableDbCalls).toBeGreaterThanOrEqual(route!.dbCalls);
+      const findings = runRules(FAMILIES, {
+        root: result.root,
+        stack: result.stack,
+        project: result.project.project,
+        sourceFiles: result.project.sourceFiles,
+        routes: result.project.routes,
+        sourceRoutes: result.project.sourceRoutes,
+        items: CATALOG_ITEMS,
+      });
+      expect(findings.some((finding) => finding.family === "n-plus-one" && finding.route === "/api/users" && finding.evidence.file.endsWith("user-service.ts"))).toBe(true);
+      expect(findings.some((finding) => finding.family === "sequential-awaits" && finding.route === "/api/users" && finding.evidence.file.endsWith("user-service.ts"))).toBe(true);
     } finally { disposeProject(result.project); }
   });
 
